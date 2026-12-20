@@ -1,0 +1,97 @@
+# 多言語の辞書（その4：コマンド・アップデート履歴）
+# コマンドそのもの（!乗る など）は配信で打つ文字なので訳さない
+配信のチャットに打つだけ。「!」の代わりに「/」でも使えます。英語のコマンドだと英語で答えます。	Just type these in the stream chat. You can use "/" instead of "!". Commands in English get answers in English.	只要在直播聊天中输入即可。也可以用“/”代替“!”。用英文指令会以英文回复。	방송 채팅에 입력하기만 하면 됩니다. '!' 대신 '/'도 쓸 수 있습니다. 영어 명령어에는 영어로 답합니다.
+できること	What it does	功能	할 수 있는 것
+見る	View	查看	보기
+その他	Other	其他	기타
+車に乗って日本一周に参加（作業名はなくてもOK）	Get in the car and join the trip (task name optional)	上车参加环游日本（作业名可省略）	차에 타서 일본 일주에 참가 (작업명은 없어도 OK)
+作業名を変える	Change your task name	更改作业名	작업명 바꾸기
+車を降りる	Get out of the car	下车	차에서 내리기
+今どの町にいるか	Which town you're in now	现在在哪个城镇	지금 어느 마을에 있는지
+レベル・順位・おみやげの数	Level, rank and souvenir count	等级・排名・伴手礼数量	레벨・순위・기념품 수
+今日・今週・今月・通算の順位と距離	Rank and distance for today, this week, this month and all time	今天・本周・本月・累计的排名与距离	오늘・이번 주・이번 달・누적 순위와 거리
+豆の数（走った{n}kmで{n}粒）	Your beans ({n} km driven = {n} bean)	咖啡豆数量（跑{n}km得{n}颗）	원두 수 (달린 {n}km에 {n}알)
+豆{n}粒で{n}回	{n} beans per {n} pull	{n}颗咖啡豆抽{n}次	원두 {n}알에 {n}회
+持っている飾りの一覧	List of decorations you own	拥有的装饰一览	가진 장식 목록
+飾りをつける	Equip a decoration	装备装饰	장식 달기
+屋根／しっぽ／オーラ／名札／全部 をはずす	Remove roof / tail / aura / name tag / all	卸下车顶／尾巴／光环／名牌／全部	지붕／꼬리／오라／이름표／전부 떼기
+かけら{n}個で好きな飾りと交換（URレア以外）	Trade {n} shards for any decoration (except UR rares)	{n}个碎片换任意装饰（UR稀有除外）	조각 {n}개로 원하는 장식과 교환 (UR 레어 제외)
+その場所の飾りを全部見る（持っている物はくっきり）	See all decorations for that slot (owned ones shown clearly)	查看该部位的全部装饰（拥有的会清晰显示）	그 부위의 장식 모두 보기 (가진 것은 선명하게)
+キャラを助手席に乗せる（乗せ換えは{n}分に{n}回）	Seat a character as passenger (one swap per {n} min)	让角色坐上副驾驶（每{n}分钟可换{n}次）	캐릭터를 조수석에 태우기 ({n}분에 {n}번 교체)
+おみやげを渡す（数なしで{n}個、「全部」で全部）	Give souvenirs (no number = {n}, "全部" = all)	送伴手礼（不写数量为{n}个，“全部”为全部）	기념품 건네기 (숫자 없으면 {n}개, '全部'면 전부)
+助手席のキャラを降ろす	Let the passenger out	让副驾驶的角色下车	조수석 캐릭터 내리기
+全キャラの好感度の一覧	Affection list for all characters	所有角色的好感度一览	모든 캐릭터의 호감도 목록
+今の段階までの好きな絵にする	Use any art you've unlocked	换成当前阶段为止喜欢的图片	지금 단계까지의 원하는 그림으로
+表示する名前を変える	Change your display name	更改显示名字	표시 이름 바꾸기
+車の色を変える	Change your car color	更改车的颜色	차 색 바꾸기
+自分の記録を消す（サイトの本人用データと連携も消えます）	Delete your records (also removes your private site data and link)	删除自己的记录（网站的本人数据和关联也会删除）	자신의 기록 지우기 (사이트의 본인용 데이터와 연동도 지워집니다)
+サイトの「自分のページ」とつなぐ（{n}桁はサイトで出す）	Link with "My Page" on the site (get the {n}-digit code on the site)	与网站的“我的页面”关联（{n}位数字在网站上获取）	사이트의 '내 페이지'와 연결 ({n}자리는 사이트에서 발급)
+乗っている時間で距離・レベル・豆がたまります。乗車{n}分で経験値{n}、Lv{n}はおよそ{n}時間です。	Riding time earns distance, levels and beans. {n} min of riding = {n} XP; Lv{n} takes about {n} hours.	乘车时间会累积距离、等级和咖啡豆。乘车{n}分钟得{n}经验值，Lv{n}大约需要{n}小时。	타는 시간으로 거리・레벨・원두가 쌓입니다. 탑승 {n}분에 경험치 {n}, Lv{n}은 약 {n}시간입니다.
+アップデート履歴	Update history	更新记录	업데이트 기록
+配信に入った新しい機能とサイトの更新です。新しい順に並んでいます。	New stream features and site updates, newest first.	直播新增的功能和网站更新，按新到旧排列。	방송에 들어간 새 기능과 사이트 업데이트입니다. 최신순으로 나열되어 있습니다.
+{n}/{n}/{n}・サイト	{n}/{n}/{n} · Site	{n}/{n}/{n}・网站	{n}/{n}/{n}・사이트
+{n}/{n}/{n}・好感度	{n}/{n}/{n} · Affection	{n}/{n}/{n}・好感度	{n}/{n}/{n}・호감도
+{n}/{n}/{n}・配信	{n}/{n}/{n} · Stream	{n}/{n}/{n}・直播	{n}/{n}/{n}・방송
+サイト	Site	网站	사이트
+配信	Stream	直播	방송
+日本地図・実績・旅の日記ができました	Japan map, achievements and travel diary are here	日本地图・成就・旅行日记上线了	일본 지도・업적・여행 일기가 생겼습니다
+日本地図：ドライバー全員が、それぞれ今いる町に点で出ます。乗っていた人は光ります。点を押すと、その人と近くの仲間が分かります。	Japan map: every driver appears as a dot at their current town. Riders glow. Tap a dot to see who it is and who's nearby.	日本地图：所有车手都以点显示在各自当前的城镇。正在乘车的人会发光。点一下就能看到此人和附近的伙伴。	일본 지도: 모든 드라이버가 지금 있는 마을에 점으로 나옵니다. 타고 있던 분은 빛납니다. 점을 누르면 그 사람과 근처 동료를 알 수 있습니다.
+実績：走った距離・都道府県・乗った日・ガチャ・好感度などで、自動でもらえます。持っている人の割合も出ます。	Achievements: earned automatically through distance, prefectures, days ridden, gacha, affection and more, with the share of drivers who have each.	成就：通过行驶距离、都道府县、乘车天数、扭蛋、好感度等自动获得，还会显示拥有者比例。	업적: 달린 거리・도도부현・탄 날・가챠・호감도 등으로 자동으로 받습니다. 가진 사람 비율도 나옵니다.
+旅の日記（自分のページ）：どの県にいつ入ったかが、自分の年表になって残ります。	Travel diary (My Page): when you entered each prefecture becomes your own timeline.	旅行日记（我的页面）：何时进入了哪个县，会成为你自己的年表。	여행 일기(내 페이지): 어느 현에 언제 들어갔는지가 나만의 연표로 남습니다.
+近くを走っている仲間：自分の前後{n}町を走っている人が分かります。	Friends nearby: see who's driving within {n} towns of you.	附近的伙伴：可以看到在你前后{n}个城镇行驶的人。	근처 동료: 내 앞뒤 {n}개 마을을 달리는 사람을 알 수 있습니다.
+トップの「注目のドライバー」に、部門ごとの注目と、みんなのできごとを足しました。	Added category highlights and happenings to "Featured Drivers" on the top page.	在首页的“焦点车手”中加入了分类焦点和大家的动态。	톱의 '주목할 드라이버'에 부문별 주목과 모두의 소식을 더했습니다.
+データベースサイトができました	The database site is live	数据库网站上线了	데이터베이스 사이트가 생겼습니다
+ドライバーを名前で探して、距離・段位・おみやげ・飾り・好感度を見られるようになりました。	Search drivers by name to see distance, rank, souvenirs, decorations and affection.	可以按名字搜索车手，查看距离・段位・伴手礼・装饰・好感度。	드라이버를 이름으로 찾아 거리・단위・기념품・장식・호감도를 볼 수 있게 되었습니다.
+「次の目標」で、次の車・次の段位・次の好感度まであとどれくらいかが分かります。	"Next goals" shows how far you are from your next car, rank and affection level.	“下一个目标”可以看到距离下一辆车・下一个段位・下一级好感度还差多少。	'다음 목표'에서 다음 차・다음 단위・다음 호감도까지 얼마나 남았는지 알 수 있습니다.
+飾りの試着：車・色・飾りを選ぶと、配信と同じ絵で見られます。	Try on decorations: pick a car, color and decorations to preview them as on the stream.	装饰试装：选择车辆、颜色和装饰，即可看到与直播相同的效果。	장식 시착: 차・색・장식을 고르면 방송과 같은 그림으로 볼 수 있습니다.
+キャラのセリフが{n}倍に。天気や土地の話も	{n}× more character lines, including weather and local talk	角色台词增加到{n}倍。还会聊天气和当地话题	캐릭터 대사가 {n}배로. 날씨와 지역 이야기도
+{n}人のセリフがそれぞれ{n}倍になりました。	Each of the {n} characters now has {n}× more lines.	{n}位角色的台词各增加到{n}倍。	{n}명의 대사가 각각 {n}배가 되었습니다.
+天気が変わったとき、新しい地方や県に入ったとき、季節の話題で、助手席のキャラが話すようになりました。	Your passenger now talks when the weather changes, when you enter a new region or prefecture, and about the season.	天气变化时、进入新地区或新县时、以及季节话题，副驾驶的角色都会说话了。	날씨가 바뀔 때, 새 지방이나 현에 들어갈 때, 계절 화제로 조수석 캐릭터가 말하게 되었습니다.
+!好感度 の一覧が新しくなりました。助手席のキャラが大きく出て、時間帯に合わせたひとことを話します。	The !好感度 list was refreshed. Your passenger appears large and says something fitting the time of day.	!好感度 的一览更新了。副驾驶的角色会大大地出现，并说一句符合时段的话。	!好感度 목록이 새로워졌습니다. 조수석 캐릭터가 크게 나오고 시간대에 맞는 한마디를 합니다.
+好感度システムがはじまりました	The affection system has started	好感度系统开始了	호감도 시스템이 시작되었습니다
+{t}・{t}・{t}・{t}・{t}・{t}・{t}の{n}人を助手席に乗せられます（!乗せる {t}）。	{t}, {t}, {t}, {t}, {t}, {t} and {t} — {n} characters — can ride as your passenger (!乗せる {t}).	{t}・{t}・{t}・{t}・{t}・{t}・{t}这{n}人可以坐上副驾驶（!乗せる {t}）。	{t}・{t}・{t}・{t}・{t}・{t}・{t} {n}명을 조수석에 태울 수 있습니다 (!乗せる {t}).
+おみやげを渡すと好感度が上がります（!渡す {n}）。Lv{n}まであり、Lv{n}で名前を覚えてくれます。Lv{n}から私服、Lv{n}からカフェ店員の姿に。	Giving souvenirs raises affection (!渡す {n}). It goes up to Lv{n}; at Lv{n} they remember your name. Casual clothes from Lv{n}, café uniform from Lv{n}.	送伴手礼会提升好感度（!渡す {n}）。最高Lv{n}，Lv{n}时会记住你的名字。Lv{n}起换便服，Lv{n}起变成咖啡店员的样子。	기념품을 건네면 호감도가 오릅니다 (!渡す {n}). Lv{n}까지 있고, Lv{n}에서 이름을 기억해 줍니다. Lv{n}부터 사복, Lv{n}부터 카페 점원 모습으로.
+毎週月曜{n}時に、先週いちばん多く渡した人がそのキャラの「今週のお供」になります。	Every Monday at {n}:00, whoever gave the most last week becomes that character's "Companion of the Week".	每周一{n}点，上周送得最多的人会成为该角色的“本周旅伴”。	매주 월요일 {n}시에 지난주 가장 많이 건넨 분이 그 캐릭터의 '이번 주 동행'이 됩니다.
+地図の車に、助手席のキャラの顔が出るようになりました。!絵 {t} {n} で、今の段階までの好きな絵にできます。	Cars on the map now show the passenger's face. Use !絵 {t} {n} to pick any art you've unlocked.	地图上的车会显示副驾驶角色的脸了。用 !絵 {t} {n} 可以换成当前阶段为止喜欢的图片。	지도의 차에 조수석 캐릭터의 얼굴이 나오게 되었습니다. !絵 {t} {n} 로 지금 단계까지의 원하는 그림으로 바꿀 수 있습니다.
+図鑑が見やすく、コマンドが打ちやすく	Easier-to-read books, easier commands	图鉴更易看，指令更好输入	도감은 보기 쉽게, 명령어는 치기 쉽게
+図鑑の待ち時間を、種類ごとに{n}分にしました（屋根を見たあと、すぐしっぽも見られます）。	The book cooldown is now {n} min per category (you can view tails right after roofs).	图鉴的等待时间改为每类{n}分钟（看完车顶后马上就能看尾巴）。	도감 대기 시간을 종류별 {n}분으로 했습니다 (지붕을 본 뒤 바로 꼬리도 볼 수 있습니다).
+まだ持っていないURレアも、図鑑で薄く絵が見えるようになりました。	UR rares you don't own yet now show faintly in the book.	还没拥有的UR稀有也会在图鉴中淡淡地显示图片了。	아직 없는 UR 레어도 도감에서 흐릿하게 그림이 보이게 되었습니다.
+「!」の代わりに「/」で始めてもコマンドが使えます。	Commands also work when starting with "/" instead of "!".	用“/”代替“!”开头也能使用指令。	'!' 대신 '/'로 시작해도 명령어를 쓸 수 있습니다.
+画面を読み込み直しても、曲が続きから流れるようになりました。	Music now resumes where it left off after a reload.	重新加载画面后，音乐也会从中断处继续播放了。	화면을 새로고침해도 곡이 이어서 흐르게 되었습니다.
+飾りの図鑑とコマンド一覧	Decoration book and command list	装饰图鉴和指令一览	장식 도감과 명령어 목록
+!屋根 !しっぽ !オーラ !名札 !UR で、その場所の飾りを全部見られます。持っている物はくっきり表示されます。	!屋根 !しっぽ !オーラ !名札 !UR show every decoration for that slot. Owned ones are shown clearly.	用 !屋根 !しっぽ !オーラ !名札 !UR 可以查看该部位的全部装饰。拥有的会清晰显示。	!屋根 !しっぽ !オーラ !名札 !UR 로 그 부위의 장식을 모두 볼 수 있습니다. 가진 것은 선명하게 표시됩니다.
+!コマンド（!help）で、おもなコマンドの一覧が出ます。	!コマンド (!help) shows the main commands.	用 !コマンド（!help）可以显示主要指令一览。	!コマンド (!help) 로 주요 명령어 목록이 나옵니다.
+飾りの名前を短くしました（前の名前でも !つける できます）。	Decoration names were shortened (old names still work with !つける).	缩短了装饰的名字（用旧名字也能 !つける）。	장식 이름을 짧게 했습니다 (예전 이름으로도 !つける 할 수 있습니다).
+!乗車 → !乗る のような打ち間違いも通るようになりました。	Typos like !乗車 → !乗る are now accepted.	像 !乗車 → !乗る 这样的输入错误也能识别了。	!乗車 → !乗る 같은 오타도 통하게 되었습니다.
+降りた車がしばらく停まるように	Parked cars stay for a while	下车后车会停一会儿	내린 차가 잠시 서 있도록
+降りてから{n}時間、車がその場に「P」マークで停まります。	After you get out, your car stays parked with a "P" mark for {n} hours.	下车后{n}小时内，车会带着“P”标志停在原地。	내린 뒤 {n}시간 동안 차가 그 자리에 'P' 마크로 서 있습니다.
+ランキングに表彰台	A podium for the rankings	排行榜加入领奖台	랭킹에 시상대
+上位{n}人が表彰台に並ぶようになりました。	The top {n} now stand on a podium.	前{n}名会站上领奖台了。	상위 {n}명이 시상대에 서게 되었습니다.
+冬の雪見カフェ・冬限定ガチャ・海の船旅	Winter snow-view café, winter gacha, sea voyages	冬季赏雪咖啡馆・冬季限定扭蛋・海上航行	겨울 설경 카페・겨울 한정 가챠・바다 뱃길 여행
+画面が冬の雪見カフェになりました。	The screen became a winter snow-view café.	画面变成了冬季赏雪咖啡馆。	화면이 겨울 설경 카페가 되었습니다.
+冬限定の飾り{n}種が登場（{n}/{n}〜{n}/{n}）。お正月限定（御柱門松・天狗の凧・紅白水引）は{n}/{n}〜{n}/{n}です。	{n} winter-only decorations ({n}/{n}–{n}/{n}). New Year items (御柱門松, 天狗の凧, 紅白水引) run {n}/{n}–{n}/{n}.	冬季限定装饰{n}种登场（{n}/{n}〜{n}/{n}）。新年限定（御柱门松・天狗风筝・红白水引）为{n}/{n}〜{n}/{n}。	겨울 한정 장식 {n}종 등장 ({n}/{n}~{n}/{n}). 설날 한정(御柱門松・天狗の凧・紅白水引)은 {n}/{n}~{n}/{n}입니다.
+フェリーの区間では車が船になり、イルカやクジラなど海の話が流れます。	On ferry sections the car becomes a ship, with sea talk about dolphins, whales and more.	在渡轮区间，车会变成船，还会播放海豚、鲸鱼等海洋话题。	페리 구간에서는 차가 배가 되고 돌고래나 고래 같은 바다 이야기가 흐릅니다.
+今いる県の、今日・明日の天気予報を出すようにしました。	Shows today's and tomorrow's weather for the current prefecture.	会显示当前所在县今天・明天的天气预报。	지금 있는 현의 오늘・내일 일기예보를 보여 주게 했습니다.
+{n}分ごとの紹介に「今日は何の日」と「ご当地情報」が加わりました。	"On this day" and "local info" were added to the every-{n}-minute features.	每{n}分钟的介绍中加入了“今天是什么日子”和“当地信息”。	{n}분마다의 소개에 '오늘은 무슨 날'과 '지역 정보'가 추가되었습니다.
+ガチャと車の飾りが登場	Gacha and car decorations arrive	扭蛋和车辆装饰登场	가챠와 차 장식 등장
+走った{n}kmごとにコーヒー豆が{n}粒たまり、{n}粒で !ガチャ を{n}回引けます。	Every {n} km driven earns {n} coffee bean; {n} beans = {n} !ガチャ pull.	每跑{n}km积累{n}颗咖啡豆，{n}颗可以 !ガチャ 抽{n}次。	달린 {n}km마다 커피 원두가 {n}알 쌓이고, {n}알로 !ガチャ 를 {n}회 뽑을 수 있습니다.
+屋根・しっぽ・オーラ・名札の枠・URレアの飾りを、{n}か所同時につけられます。	Roof, tail, aura, name-tag frame and UR rare decorations — {n} slots at once.	车顶・尾巴・光环・名牌框・UR稀有装饰，可以同时装备{n}处。	지붕・꼬리・오라・이름표 테두리・UR 레어 장식을 {n}곳 동시에 달 수 있습니다.
+持っている飾りが出たら「かけら」に。かけら{n}個で、好きな飾りと交換できます（!こうかん）。	Duplicates become "shards". {n} shards trade for any decoration (!こうかん).	抽到已有的装饰会变成“碎片”。{n}个碎片可换任意装饰（!こうかん）。	가진 장식이 나오면 '조각'이 됩니다. 조각 {n}개로 원하는 장식과 교환할 수 있습니다 (!こうかん).
+毎晩、全員分のランキング画像を X に載せるようになりました。	Every night, ranking images for everyone are posted on X.	每晚都会把全员的排行图片发到 X 上。	매일 밤 전원의 랭킹 이미지를 X에 올리게 되었습니다.
+今月のランキング・王冠・チャンピオン	Monthly ranking, crowns and champions	本月排行・王冠・冠军	이번 달 랭킹・왕관・챔피언
+ランキングが「今日・今週・今月・通算」の{n}つになりました。	Rankings now come in {n}: today, this week, this month and all time.	排行榜变成了“今天・本周・本月・累计”{n}种。	랭킹이 '오늘・이번 주・이번 달・누적' {n}가지가 되었습니다.
+今日・今週・今月の上位{n}人に王冠がつきます。	The top {n} for today, this week and this month get crowns.	今天・本周・本月的前{n}名会戴上王冠。	오늘・이번 주・이번 달 상위 {n}명에게 왕관이 붙습니다.
+週と月の{n}位を「チャンピオン」として発表します。日本一周を完走するとお祝いがあります。	The weekly and monthly #{n} are announced as "Champion". Finishing the whole trip gets a celebration.	每周和每月的第{n}名会作为“冠军”发表。跑完环游日本会有庆祝。	주간과 월간 {n}위를 '챔피언'으로 발표합니다. 일본 일주를 완주하면 축하가 있습니다.
+!順位 で自分の順位が分かります。	!順位 shows your rank.	用 !順位 可以查看自己的排名。	!順位 로 자신의 순위를 알 수 있습니다.
+連続で乗った日数・通算で乗った日数のマークがつくようになりました。	Badges for riding streaks and total days ridden were added.	加入了连续乘车天数・累计乘车天数的标记。	연속 탑승 일수・누적 탑승 일수 마크가 붙게 되었습니다.
+東方ゆかりの地に着くと、ゆかりのキャラが出てくるようになりました。	Arriving at places linked to Touhou now brings out the related character.	到达与东方有关的地方时，相关角色会出现了。	동방과 인연 있는 곳에 도착하면 인연 있는 캐릭터가 나오게 되었습니다.
+毎日のランキングを X に	Daily rankings on X	每日排行发到 X	매일 랭킹을 X에
+毎日{n}時{n}分に、その日のランキングを X に載せています。	Each day at {n}:{n}, that day's ranking is posted on X.	每天{n}点{n}分，把当天的排行发到 X 上。	매일 {n}시 {n}분에 그날의 랭킹을 X에 올리고 있습니다.
+カフェになりました	It's a café now	变成了咖啡馆	카페가 되었습니다
+画面がカフェの雰囲気に。実況は落ち着いた「旅だより」になりました。	The screen has a café mood. Commentary became a calm "travel letter".	画面变成咖啡馆氛围。实况变成了沉稳的“旅途来信”。	화면이 카페 분위기로. 실황은 차분한 '여행 소식'이 되었습니다.
+{n}分作業・{n}分休憩のポモドーロを、上の帯でお知らせします。	A {n}-min work / {n}-min break Pomodoro is shown in the top bar.	用上方横条提示{n}分钟工作・{n}分钟休息的番茄钟。	{n}분 작업・{n}분 휴식 뽀모도로를 위쪽 띠로 알려 줍니다.
+県に着くと「ご当地の一杯」と豆知識を紹介します。	Arriving in a prefecture introduces a "local drink" and some trivia.	到达一个县时，会介绍“当地的一杯”和小知识。	현에 도착하면 '지역의 한 잔'과 상식을 소개합니다.
+乗っていた時間で上がる段位が{n}段になりました（{t} → … → {t}）。	Ranks that rise with riding time now have {n} steps ({t} → … → {t}).	随乘车时间提升的段位变成了{n}级（{t} → … → {t}）。	탄 시간으로 오르는 단위가 {n}단계가 되었습니다 ({t} → … → {t}).
+いろいろな言葉で読めるようになりました	The site now comes in several languages	网站支持多种语言了	여러 언어로 읽을 수 있게 되었습니다
+右上で言葉を選べます（日本語・English・简体中文・繁體中文・한국어）。	Pick a language at the top right (日本語・English・简体中文・繁體中文・한국어).	可在右上角选择语言（日本語・English・简体中文・繁體中文・한국어）。	오른쪽 위에서 언어를 고를 수 있습니다 (日本語・English・简体中文・繁體中文・한국어).
+ドライバー・町・おみやげ・飾りの名前と、配信で打つコマンドは日本語のままです。	Driver, town, souvenir and decoration names, and stream commands, stay in Japanese.	车手、城镇、伴手礼、装饰的名字，以及直播中输入的指令仍为日语。	드라이버・마을・기념품・장식 이름과 방송에서 치는 명령어는 일본어 그대로입니다.

@@ -1,0 +1,326 @@
+# 多言語の辞書（その3：宇宙の旅・好感度・図鑑・試着・コマンド）
+# 「万・億・兆」の入った数字は、英語では先にふつうの数字（384,400 など）に直してから引く。英語の列はその形で書く
+地球から恒星までの距離を対数で並べた宇宙の航路と、みんなの車が今いる場所	A log-scale route from Earth to the stars, and where everyone's car is now	从地球到恒星按对数排列的宇宙航线，以及大家的车现在的位置	지구에서 항성까지의 거리를 로그로 나열한 우주 항로와 모두의 차가 지금 있는 곳
+みんなの車は、いま宇宙のここ	Everyone's car is here in space	大家的车，现在在宇宙的这里	모두의 차는 지금 우주의 여기
+みんなで地球◯周（全員の通算距離の合計。くわしくは宇宙の旅）	Laps of the Earth together (all drivers' combined distance; see Space Journey)	大家一起绕地球◯圈（全员累计距离合计，详见宇宙之旅）	모두 함께 지구 ◯바퀴 (전원의 누적 거리 합계. 자세한 건 우주 여행)
+地球	Earth 	地球	지구
+周目	 laps	圈	바퀴째
+月まで	To the Moon 	到月球	달까지
+往復	 round trips	个来回	왕복
+光なら	By light 	换成光	빛이라면
+の距離		的距离	의 거리
+{n}秒	{n} sec	{n}秒	{n}초
+出発から再生	Play from the start	从出发开始播放	출발부터 재생
+日付	Date	日期	날짜
+旅の歴史	History of the journey	旅途的历史	여행의 역사
+日付を動かすと、その日の終わりにみんなの車がどこまで来ていたかを見られます。	Move the date to see how far everyone's car had come by the end of that day.	拖动日期，可以看到当天结束时大家的车走到了哪里。	날짜를 움직이면 그날 끝에 모두의 차가 어디까지 왔는지 볼 수 있습니다.
+{n}月{n}日（今）	{n}/{n} (now)	{n}月{n}日（现在）	{n}월 {n}일 (지금)
+{n}月{n}日の終わり	End of {n}/{n}	{n}月{n}日结束时	{n}월 {n}일 끝
+{n}月{n}日（今日・途中）	{n}/{n} (today, so far)	{n}月{n}日（今天・进行中）	{n}월 {n}일 (오늘・진행 중)
+{n}月{n}日まで	Until {n}/{n}	到{n}月{n}日	{n}월 {n}일까지
+合計 {n} km	Total {n} km	合计 {n} km	합계 {n} km
+合計 {n} km（その日 +{n} km）	Total {n} km (+{n} km that day)	合计 {n} km（当天 +{n} km）	합계 {n} km (그날 +{n} km)
+できごと	Events	事件	사건
+毎日の記録	Daily log	每日记录	매일의 기록
+その日に走った距離	Distance that day	当天行驶距离	그날 달린 거리
+走った人	Drivers	行驶的人	달린 사람
+合計	Total	合计	합계
+{n}周目	Lap {n}	第{n}圈	{n}바퀴째
+配信の日報（みんなの合計走行距離）から作っています。記録は{n}年{n}月{n}日からです。	Built from the stream's daily reports (everyone's total distance). Records start {n}/{n}/{n}.	根据直播日报（大家的合计行驶距离）制作。记录从{n}年{n}月{n}日开始。	방송 일보(모두의 합계 주행 거리)로 만들었습니다. 기록은 {n}년 {n}월 {n}일부터입니다.
+ひとつ前の天体から次の天体までを実際の比率で描いた区間図	Section map from the previous body to the next, drawn to true scale	按实际比例绘制的从上一个天体到下一个天体的区间图	이전 천체부터 다음 천체까지 실제 비율로 그린 구간도
+次の目的地は金星	Next stop: Venus	下一个目的地是金星	다음 목적지는 금성
+次の目的地は月	Next stop: the Moon	下一个目的地是月球	다음 목적지는 달
+これから出発	About to depart	即将出发	이제 출발
+金星まで	To Venus	到金星	금성까지
+月から{n}%・今のペースで{n}年{n}月ごろ	{n}% from the Moon · around {n}/{n} at this pace	从月球出发{n}%・按现在的速度约{n}年{n}月	달에서 {n}%・지금 페이스로 {n}년 {n}월쯤
+地球から{n}%・今のペースで約{n}日	{n}% from Earth · about {n} days at this pace	从地球出发{n}%・按现在的速度约{n}天	지구에서 {n}%・지금 페이스로 약 {n}일
+通った目印	Passed milestones	经过的标记	지나온 이정표
+次の区切り：地球{n}周	Next milestone: {n} laps of Earth	下一个节点：绕地球{n}圈	다음 구간: 지구 {n}바퀴
+次の区切り：月まで{n}往復	Next milestone: {n} round trips to the Moon	下一个节点：往返月球{n}次	다음 구간: 달까지 {n}왕복
+次の区切り：{n}万km	Next milestone: {n} km	下一个节点：{n}万km	다음 구간: {n}만km
+次の区切り：地球が{n}日に進む距離	Next milestone: how far Earth travels in {n} day	下一个节点：地球{n}天前进的距离	다음 구간: 지구가 {n}일에 나아가는 거리
+最後に通ったのは地球{n}周	Last passed: {n} laps of Earth	最后经过：绕地球{n}圈	마지막으로 지난 곳: 지구 {n}바퀴
+最後に通ったのは月	Last passed: the Moon	最后经过：月球	마지막으로 지난 곳: 달
+最後に通ったのは月まで{n}往復	Last passed: {n} round trips to the Moon	最后经过：往返月球{n}次	마지막으로 지난 곳: 달까지 {n}왕복
+最後に通ったのは{n}万km	Last passed: {n} km	最后经过：{n}万km	마지막으로 지난 곳: {n}만km
+最後に通ったのは地球が{n}日に進む距離	Last passed: how far Earth travels in {n} day	最后经过：地球{n}天前进的距离	마지막으로 지난 곳: 지구가 {n}일에 나아가는 거리
+ドライバー全員の通算距離の合計です。ペースは今月の合計を{n}日で割った{n}日約{n}万kmで計算しています。	The combined all-time distance of every driver. Pace is this month's total ÷ {n} days ≈ {n3} km per {n2} day.	全体车手的累计距离合计。速度按本月合计除以{n}天，即每{n}天约{n}万km计算。	모든 드라이버 누적 거리의 합계입니다. 페이스는 이번 달 합계를 {n}일로 나눈 {n}일 약 {n}만km로 계산합니다.
+目的地リスト	Destinations	目的地列表	목적지 목록
+通過	Passed	已通过	통과
+到着	Arrived	到达	도착
+地球{n}周	{n} lap of Earth	绕地球{n}圈	지구 {n}바퀴
+月	the Moon	月球	달
+月まで{n}往復	{n} round trips to the Moon	往返月球{n}次	달까지 {n}왕복
+{n}万km	{n} km	{n}万km	{n}만km
+{n}億km	{n} km	{n}亿km	{n}억km
+{n}億{n}万km	{n} km	{n}亿{n}万km	{n}억 {n}만km
+{n}兆km	{n} km	{n}兆km	{n}조km
+地球が{n}日に進む距離	How far Earth travels in {n} day	地球{n}天前进的距离	지구가 {n}일에 나아가는 거리
+太陽のまわり{n}周	{n} lap around the Sun	绕太阳{n}圈	태양 둘레 {n}바퀴
+太陽	the Sun	太阳	태양
+金星	Venus	金星	금성
+火星	Mars	火星	화성
+水星	Mercury	水星	수성
+木星	Jupiter	木星	목성
+土星	Saturn	土星	토성
+天王星	Uranus	天王星	천왕성
+海王星	Neptune	海王星	해왕성
+{n}光日	{n} light-day	{n}光日	{n}광일
+{n}光年	{n} light-year	{n}光年	{n}광년
+プロキシマ・ケンタウリ	Proxima Centauri	比邻星	프록시마 센타우리
+赤道の長さ 約{n}万{n}km	Length of the equator: about {n} km	赤道长度 约{n}万{n}km	적도 길이 약 {n}만 {n}km
+地球から月までの平均 約{n}万{n}km	Average Earth–Moon distance: about {n} km	地球到月球的平均距离 约{n}万{n}km	지구에서 달까지 평균 약 {n}만 {n}km
+地球は太陽のまわりを秒速約{n}kmで回り、{n}日で約{n}万km進みます	Earth orbits the Sun at about {n} km/s, traveling about {n3} km in {n2} day	地球以每秒约{n}km绕太阳公转，{n}天约前进{n}万km	지구는 태양 둘레를 초속 약 {n}km로 돌며 {n}일에 약 {n}만km 나아갑니다
+太陽の直径 約{n}万kmの円周	Circumference of the Sun (diameter about {n} km)	太阳直径约{n}万km的圆周	태양 지름 약 {n}만km의 원둘레
+いちばん近づいたときの距離 約{n}万km	Closest approach: about {n} km	最接近时的距离 约{n}万km	가장 가까울 때의 거리 약 {n}만km
+いちばん近づいたときの距離 約{n}億{n}万km	Closest approach: about {n} km	最接近时的距离 约{n}亿{n}万km	가장 가까울 때의 거리 약 {n}억 {n}만km
+地球から太陽まで 約{n}億{n}万km（{n}天文単位）	Earth to Sun: about {n} km ({n} AU)	地球到太阳 约{n}亿{n}万km（{n}个天文单位）	지구에서 태양까지 약 {n}억 {n}만km ({n}천문단위)
+光が{n}日で進む距離。探査機ボイジャー{n}号が{n}年{n}月に到達	How far light travels in {n} day. Voyager {n} reaches it in {n}/{n}.	光{n}天前进的距离。探测器旅行者{n}号于{n}年{n}月到达	빛이 {n}일에 가는 거리. 탐사선 보이저 {n}호가 {n}년 {n}월에 도달
+光が{n}年で進む距離 約{n}兆{n}億km	How far light travels in {n} year: about {n} km	光{n}年前进的距离 约{n}兆{n}亿km	빛이 {n}년에 가는 거리 약 {n}조 {n}억km
+太陽のつぎに近い恒星 約{n}光年	The nearest star after the Sun, about {n} light-years	仅次于太阳的最近恒星 约{n}光年	태양 다음으로 가까운 항성 약 {n}광년
+あと{n}km	{n} km to go	还差{n}km	앞으로 {n}km
+あと{n}万km	{n} km to go	还差{n}万km	앞으로 {n}만km
+今のペースで約{n}日	about {n} days at this pace	按现在的速度约{n}天	지금 페이스로 약 {n}일
+今のペースで約{n}年後	about {n} years at this pace	按现在的速度约{n}年后	지금 페이스로 약 {n}년 후
+今のペースで約{n}万年後	about {n} years at this pace	按现在的速度约{n}万年后	지금 페이스로 약 {n}만 년 후
+あと{n}km・今のペースで約{n}日	{n} km to go · about {n} days at this pace	还差{n}km・按现在的速度约{n}天	앞으로 {n}km・지금 페이스로 약 {n}일
+あと{n}万km・今のペースで約{n}日	{n} km to go · about {n} days at this pace	还差{n}万km・按现在的速度约{n}天	앞으로 {n}만km・지금 페이스로 약 {n}일
+あと{n}万km・今のペースで{n}年{n}月ごろ	{n} km to go · around {n}/{n} at this pace	还差{n}万km・按现在的速度约{n}年{n}月	앞으로 {n}만km・지금 페이스로 {n}년 {n}월쯤
+あと{n}km・今のペースで{n}年{n}月ごろ	{n} km to go · around {n}/{n} at this pace	还差{n}km・按现在的速度约{n}年{n}月	앞으로 {n}km・지금 페이스로 {n}년 {n}월쯤
+あと{n}億{n}万km・今のペースで{n}年{n}月ごろ	{n} km to go · around {n}/{n} at this pace	还差{n}亿{n}万km・按现在的速度约{n}年{n}月	앞으로 {n}억 {n}만km・지금 페이스로 {n}년 {n}월쯤
+あと{n}億{n}万km・今のペースで約{n}年後	{n} km to go · about {n} years at this pace	还差{n}亿{n}万km・按现在的速度约{n}年后	앞으로 {n}억 {n}만km・지금 페이스로 약 {n}년 후
+あと{n}億km・今のペースで約{n}年後	{n} km to go · about {n} years at this pace	还差{n}亿km・按现在的速度约{n}年后	앞으로 {n}억km・지금 페이스로 약 {n}년 후
+あと{n}兆km・今のペースで約{n}万年後	{n} km to go · about {n} years at this pace	还差{n}兆km・按现在的速度约{n}万年后	앞으로 {n}조km・지금 페이스로 약 {n}만 년 후
+地球が{n}日に進む距離まで	To how far Earth travels in {n} day	到地球{n}天前进的距离	지구가 {n}일에 나아가는 거리까지
+月まで{n}往復まで	To {n} round trips to the Moon	到往返月球{n}次	달까지 {n}왕복까지
+地球から	from Earth	从地球	지구에서
+惑星は位置がいつも動くので「いちばん近づいたときの距離」で並べています。上の絵は{n}倍ごとに同じ幅の目盛り（対数）で、区間図だけ実際の比率です。出典：	Planets are always moving, so they're placed at their closest-approach distance. The picture above uses equal spacing for every {n}× (log scale); only the section map is to true scale. Sources: 	行星位置一直在变，所以按“最接近时的距离”排列。上图每{n}倍为等宽刻度（对数），只有区间图是实际比例。出处：	행성은 위치가 늘 움직이므로 '가장 가까울 때의 거리'로 나열했습니다. 위 그림은 {n}배마다 같은 폭의 눈금(로그)이고, 구간도만 실제 비율입니다. 출처:
+名古屋市科学館「太陽系のデータ」	Nagoya City Science Museum, "Solar System Data"	名古屋市科学馆《太阳系数据》	나고야시 과학관 「태양계 데이터」
+（{n}光日）。ほかは一般的な値で「約」です。	 ({n} light-day). Other values are general and approximate.	（{n}光日）。其他为一般数值，均为“约”。	 ({n}광일). 나머지는 일반적인 값으로 '약'입니다.
+宇宙の旅を読み込めませんでした。読み込み直してください。	Couldn't load the space journey. Please reload.	无法读取宇宙之旅。请重新加载。	우주 여행을 불러오지 못했습니다. 새로고침해 주세요.
+キャラは{n}人。好感度は視聴者ごと・キャラごとで、おみやげを{n}個渡すと{n}上がります。月曜{n}時に、先週いちばん多く渡した人がそのキャラの「今週のお供」になります。ここには各キャラの上位{n}人を載せています。自分の好感度と順位は「	There are {n1} characters. Affection is per viewer and per character; giving {n2} souvenir adds {n3}. Every Monday at {n4}:00, whoever gave the most last week becomes that character's "Companion of the Week". The top {n5} for each character are listed here. See your own affection and rank on "	角色共{n}人。好感度按观众和角色分别计算，每送{n}个伴手礼提升{n}。每周一{n}点，上周送得最多的人会成为该角色的“本周旅伴”。这里列出各角色的前{n}名。自己的好感度和排名可在“	캐릭터는 {n}명. 호감도는 시청자별・캐릭터별이며, 기념품을 {n}개 건네면 {n} 오릅니다. 월요일 {n}시에 지난주 가장 많이 건넨 분이 그 캐릭터의 '이번 주 동행'이 됩니다. 여기에는 각 캐릭터의 상위 {n}명을 싣고 있습니다. 자신의 호감도와 순위는 '
+」で見られます。	".	”中查看。	'에서 볼 수 있습니다.
+今週のお供	Companion of the Week	本周旅伴	이번 주 동행
+{n}位まで見る	Show top {n}	查看前{n}名	{n}위까지 보기
+段階と呼び名	Levels and titles	阶段与称呼	단계와 호칭
+段階	Level	阶段	단계
+渡した合計	Total given	送出合计	건넨 합계
+呼び名	Title	称呼	호칭
+Lv{n}で名前を覚えてくれます。Lv{n}から私服、Lv{n}からカフェ店員の姿になります。	At Lv{n} they remember your name. From Lv{n} they wear casual clothes, and from Lv{n} a café uniform.	Lv{n}时会记住你的名字。Lv{n}起换上便服，Lv{n}起变成咖啡店员的样子。	Lv{n}에서 이름을 기억해 줍니다. Lv{n}부터 사복, Lv{n}부터 카페 점원 모습이 됩니다.
+で、今の段階までの好きな絵に変えられます。	 switches to any art you've unlocked.	即可换成当前阶段为止喜欢的图片。	 로 지금 단계까지의 원하는 그림으로 바꿀 수 있습니다.
+順位は、そのキャラにおみやげを渡した人の中での順位です。おみやげは町に着くたびに渡せるようになります。配信で	Rank is among people who gave that character souvenirs. You get more to give each time you reach a town. On the stream, type	排名是在给该角色送过伴手礼的人中的名次。每到一个城镇就能送伴手礼。在直播中输入	순위는 그 캐릭터에게 기념품을 건넨 사람 중의 순위입니다. 기념품은 마을에 도착할 때마다 건넬 수 있습니다. 방송에서
+してから	, then	之后输入	 한 뒤
+知らない人	Stranger	陌生人	모르는 사람
+通りすがり	Passerby	路人	지나가는 사람
+お客様	Guest	客人	손님
+人間	Human	人类	인간
+参拝に来た人	Worshipper	来参拜的人	참배하러 온 사람
+見知らぬ人間	Unfamiliar human	陌生的人类	낯선 인간
+地上の人	Someone from the surface	地上的人	지상의 사람
+{t}の外の人	Someone from outside {t}	{t}外的人	{t} 바깥 사람
+見たことある人	Familiar face	见过的人	본 적 있는 사람
+参拝客	Shrine visitor	参拜客	참배객
+常連さん	Regular	常客	단골
+顔なじみ	Old acquaintance	熟面孔	낯익은 사람
+お茶飲み友達	Tea buddy	喝茶的朋友	차 친구
+仲良し	Good friend	好朋友	친한 사이
+気の合う人	Kindred spirit	合得来的人	마음이 맞는 사람
+気になる人	Someone on my mind	在意的人	신경 쓰이는 사람
+特別なお客さん	Special guest	特别的客人	특별한 손님
+目が離せない人	Can't take my eyes off you	目光无法离开的人	눈을 뗄 수 없는 사람
+心を許した人	Someone I trust	敞开心扉的人	마음을 연 사람
+大切な人	Precious person	重要的人	소중한 사람
+隣にいてほしい人	Want you by my side	希望在身边的人	곁에 있어 줬으면 하는 사람
+心が近い人	Close at heart	心很近的人	마음이 가까운 사람
+かけがえのない人	Irreplaceable	无可替代的人	둘도 없는 사람
+特別な人	Someone special	特别的人	특별한 사람
+心を預けた人	Keeper of my heart	托付了心的人	마음을 맡긴 사람
+誰より大切な人	Dearest of all	比谁都重要的人	누구보다 소중한 사람
+ずっと一緒にいたい人	Together forever	想一直在一起的人	계속 함께 있고 싶은 사람
+見かけた奴	Someone I've seen	见过的家伙	본 적 있는 녀석
+客	Customer	客人	손님
+常連	Regular	常客	단골
+遊び仲間	Playmate	玩伴	놀이 친구
+悪友	Partner in crime	损友	악우
+気の合う奴	Kindred spirit	合得来的家伙	마음 맞는 녀석
+気になる奴	Someone on my mind	在意的家伙	신경 쓰이는 녀석
+特別な客	Special customer	特别的客人	특별한 손님
+目が離せない奴	Can't take my eyes off you	目光无法离开的家伙	눈을 뗄 수 없는 녀석
+心を許した奴	Someone I trust	敞开心扉的家伙	마음을 연 녀석
+大切な奴	Precious one	重要的家伙	소중한 녀석
+隣にいてほしい奴	Want you by my side	希望在身边的家伙	곁에 있어 줬으면 하는 녀석
+心が近い奴	Close at heart	心很近的家伙	마음이 가까운 녀석
+かけがえのない奴	Irreplaceable	无可替代的家伙	둘도 없는 녀석
+特別な奴	Someone special	特别的家伙	특별한 녀석
+相棒	Partner	搭档	파트너
+誰より大切な奴	Dearest of all	比谁都重要的家伙	누구보다 소중한 녀석
+ずっと一緒にいたい奴	Together forever	想一直在一起的家伙	계속 함께 있고 싶은 녀석
+見かけたお客様	A guest I've seen	见过的客人	본 적 있는 손님
+来客	Visitor	来客	방문객
+常連のお客様	Regular guest	常来的客人	단골 손님
+お茶友達	Tea friend	茶友	차 친구
+親しいお客様	Dear guest	亲近的客人	친한 손님
+気の合う方	Kindred spirit	合得来的人	마음이 맞는 분
+気になる方	Someone on my mind	在意的人	신경 쓰이는 분
+特別なお客様	Special guest	特别的客人	특별한 손님
+目が離せない方	Can't take my eyes off you	目光无法离开的人	눈을 뗄 수 없는 분
+心を許した方	Someone I trust	敞开心扉的人	마음을 연 분
+大切な方	Precious person	重要的人	소중한 분
+隣にいてほしい方	Want you by my side	希望在身边的人	곁에 있어 줬으면 하는 분
+心が近い方	Close at heart	心很近的人	마음이 가까운 분
+かけがえのない方	Irreplaceable	无可替代的人	둘도 없는 분
+見かけた人間	A human I've seen	见过的人类	본 적 있는 인간
+客人	Guest	客人	손님
+常連の人間	Regular human	常来的人类	단골 인간
+お気に入りの客人	Favorite guest	中意的客人	마음에 드는 손님
+お茶会の相手	Tea party companion	茶会伙伴	다과회 상대
+親しい客人	Dear guest	亲近的客人	친한 손님
+気の合う人間	Kindred human	合得来的人类	마음이 맞는 인간
+気になる人間	A human on my mind	在意的人类	신경 쓰이는 인간
+特別な客人	Special guest	特别的客人	특별한 손님
+目が離せない人間	Can't take my eyes off you	目光无法离开的人类	눈을 뗄 수 없는 인간
+心を許した人間	A human I trust	敞开心扉的人类	마음을 연 인간
+珍しいお客	Rare visitor	稀客	드문 손님
+庭のお客様	Garden guest	庭院的客人	정원의 손님
+名前を覚えた人	Someone whose name I know	记住名字的人	이름을 기억한 사람
+茶飲み友達	Tea buddy	喝茶的朋友	차 친구
+稽古相手	Sparring partner	练习对手	연습 상대
+友達	Friend	朋友	친구
+料理を食べてくれる人	Eats my cooking	会吃我做的菜的人	내 요리를 먹어 주는 사람
+特別な友達	Special friend	特别的朋友	특별한 친구
+人里を案内してくれる人	Shows me around the village	带我逛人里的人	인간 마을을 안내해 주는 사람
+手をつなぐ人	Hand-holder	牵手的人	손잡는 사람
+呼び捨ての人	On first-name terms	直呼名字的人	이름만 부르는 사이
+見回りの相棒	Patrol partner	巡逻搭档	순찰 파트너
+守りたい人	Someone to protect	想守护的人	지키고 싶은 사람
+子分一号	Sidekick No. 1	小弟一号	부하 1호
+遊び相手	Playmate	玩伴	놀이 상대
+湖の外を教えてくれる人	Tells me about beyond the lake	告诉我湖外世界的人	호수 밖을 알려 주는 사람
+ハイタッチ仲間	High-five buddy	击掌伙伴	하이파이브 친구
+秘密基地の仲間	Secret base buddy	秘密基地伙伴	비밀 기지 동료
+守ってあげる人	I'll protect you	我来保护的人	지켜 줄 사람
+親友	Best friend	挚友	절친
+湖の名誉住民	Honorary lake resident	湖的荣誉居民	호수의 명예 주민
+カフェの常連さん	Café regular	咖啡店常客	카페 단골
+最強コンビ	Strongest duo	最强组合	최강 콤비
+一生の親友	Friend for life	一生的挚友	평생의 절친
+壊れない人間	Unbreakable human	不会坏掉的人类	부서지지 않는 인간
+かくれんぼの相手	Hide-and-seek partner	捉迷藏的伙伴	숨바꼭질 상대
+待ってる人	Someone I wait for	等待的人	기다리는 사람
+外を教えてくれる人	Tells me about the outside	告诉我外面世界的人	바깥을 알려 주는 사람
+握手できる人	Someone I can shake hands with	可以握手的人	악수할 수 있는 사람
+壊さない約束の人	Promised not to break you	约好不弄坏的人	부수지 않기로 약속한 사람
+お姉様に紹介した人	Introduced to my sister	介绍给姐姐的人	언니에게 소개한 사람
+守ってあげたい人	Someone I want to protect	想保护的人	지켜 주고 싶은 사람
+{t}の名誉ゲスト	Honorary guest of {t}	{t}的荣誉宾客	{t}의 명예 게스트
+最高の遊び相手	Best playmate	最棒的玩伴	최고의 놀이 상대
+通りすがりの人	Passerby	路过的人	지나가는 사람
+信者候補さん	Potential believer	信徒候补	신자 후보
+常連の参拝者	Regular worshipper	常来的参拜者	단골 참배자
+おしゃべり仲間	Chat buddy	聊天伙伴	수다 친구
+外の世界の話ができる人	Can talk about the outside world	能聊外界话题的人	바깥 세계 이야기를 할 수 있는 사람
+ロボット談義の相手	Robot-talk partner	聊机器人的伙伴	로봇 이야기 상대
+奇跡を見せたい人	Someone I want to show a miracle	想展示奇迹的人	기적을 보여 주고 싶은 사람
+お守りを渡した人	Received my charm	送过护身符的人	부적을 건넨 사람
+{t}の一員	Member of {t}	{t}的一员	{t}의 일원
+神奈子様公認の人	Approved by Lady Kanako	神奈子大人认可的人	카나코 님 공인
+守矢カフェの常連さん	Moriya Café regular	守矢咖啡店常客	모리야 카페 단골
+最高の相棒	Best partner	最棒的搭档	최고의 파트너
+よく通る人間	Frequent human	常路过的人类	자주 지나가는 인간
+お賽銭をくれた人間	Gave an offering	给了香火钱的人类	새전을 준 인간
+境内の常連	Shrine-grounds regular	神社境内的常客	경내 단골
+カエル仲間	Frog buddy	青蛙伙伴	개구리 친구
+昔話を聞いてくれる人	Listens to my old stories	听我讲往事的人	옛날이야기를 들어 주는 사람
+湖の秘密を教えた人	Knows the lake's secret	告诉过湖的秘密的人	호수의 비밀을 알려 준 사람
+ケロちゃん公認の人	Approved by Kero-chan	小青蛙认可的人	케로짱 공인
+祟らない約束の人	Promised not to curse	约好不作祟的人	저주하지 않기로 약속한 사람
+守矢の名誉氏子	Honorary Moriya parishioner	守矢的荣誉氏子	모리야의 명예 신도
+末代まで見守る人	Watched over for generations	守护到子孙后代的人	대대손손 지켜볼 사람
+ずっと見守りたい人	Someone I'll always watch over	想一直守护的人	계속 지켜보고 싶은 사람
+見かけた地上人	A surface-dweller I've seen	见过的地上人	본 적 있는 지상인
+退屈しのぎ	Boredom killer	解闷的人	심심풀이
+家来候補	Retainer candidate	家臣候补	가신 후보
+暇つぶし相手	Time-killing buddy	打发时间的伙伴	시간 때우기 상대
+喧嘩友達	Sparring friend	吵架朋友	싸움 친구
+桃を分けた人	Shared peaches with	分过桃子的人	복숭아를 나눈 사람
+{t}の話を聞く人	Listens to tales of {t}	听{t}故事的人	{t} 이야기를 듣는 사람
+特別扱いの人	Specially treated	特殊对待的人	특별 대우
+要石に名前を書いた人	Name written on the keystone	在要石上写了名字的人	요석에 이름을 쓴 사람
+退屈しない人	Never boring	不会无聊的人	지루하지 않은 사람
+衣玖に紹介した人	Introduced to Iku	介绍给衣玖的人	이쿠에게 소개한 사람
+{t}に招きたい人	Want to invite to {t}	想邀请到{t}的人	{t}에 초대하고 싶은 사람
+{t}の名誉客	Honorary guest of {t}	{t}的荣誉客人	{t}의 명예 손님
+地上でいちばんの友	Best friend on the surface	地上最好的朋友	지상 최고의 친구
+見かけた旅人	A traveler I've seen	见过的旅人	본 적 있는 여행자
+常連の旅人	Regular traveler	常来的旅人	단골 여행자
+お茶の相手	Tea companion	喝茶的伙伴	차 상대
+旅の道連れ	Travel companion	旅伴	여행 동반자
+気にかけている人	Someone I care about	牵挂的人	마음 쓰이는 사람
+{t}を案内したい人	Want to show around {t}	想带去逛{t}的人	{t}를 안내하고 싶은 사람
+夢子ちゃんに紹介した人	Introduced to Yumeko	介绍给梦子的人	유메코에게 소개한 사람
+{t}の名誉住人	Honorary resident of {t}	{t}的荣誉居民	{t}의 명예 주민
+日本一周の全{n}市区町村に、それぞれのおみやげがあります。町に着くと手に入ります。	Each of the {n} towns on the trip has its own souvenir. You get it when you arrive.	环游日本的全部{n}个市区町村都有各自的伴手礼。到达城镇即可获得。	일본 일주의 전체 {n}개 시구정촌에 각각의 기념품이 있습니다. 마을에 도착하면 얻을 수 있습니다.
+都道府県	Prefecture	都道府县	도도부현
+この県にはおみやげがありません。	No souvenirs in this prefecture.	这个县没有伴手礼。	이 현에는 기념품이 없습니다.
+ガチャ（豆{n}粒で{n}回）で出る車の飾り、全{n}種。数字は持っている人の数です。ダブるとかけらになり、かけら{n}個で好きな飾り（URレア以外）と交換できます。❄は冬限定。	All {n3} car decorations from the gacha ({n1} beans per {n2} pull). Numbers show how many people own each. Duplicates become shards; {n4} shards trade for any decoration (except UR rares). ❄ = winter only.	扭蛋（{n}颗咖啡豆抽{n}次）抽出的车辆装饰，共{n}种。数字为拥有人数。重复会变成碎片，{n}个碎片可换任意装饰（UR稀有除外）。❄为冬季限定。	가챠(원두 {n}알에 {n}회)에서 나오는 차 장식 전 {n}종. 숫자는 가진 사람 수입니다. 중복되면 조각이 되고, 조각 {n}개로 원하는 장식(UR 레어 제외)과 교환할 수 있습니다. ❄는 겨울 한정.
+ノーマル	Normal	普通	노멀
+まだ誰も	No one yet	还没有人	아직 아무도
+・{n}人	 · {n}	・{n}人	・{n}명
+URレアを持っている人	UR rare owners	拥有UR稀有的人	UR 레어 보유자
+時期不明	Date unknown	时间不明	시기 불명
+年月は、ガチャで引いた月です。	Dates show the month it was pulled.	年月为抽中的月份。	연월은 가챠로 뽑은 달입니다.
+段位は、配信で車に乗っていた時間の合計で上がります。幻想郷の場所にちなんだ段位で、各段位は「参 → 弐 → 壱」の{n}段。人数は、いまその段にいるドライバーの数です。まだ誰もたどり着いていない段位は隠してあります。	Ranks rise with total time spent riding on the stream. Each is named after a place in Gensokyo and has {n} steps: III → II → I. Counts show drivers at that step now. Ranks no one has reached yet are hidden.	段位随在直播中乘车的总时间提升。段位以幻想乡的地点命名，每个段位分为“叁 → 贰 → 壹”{n}级。人数为目前处于该级的车手数。还没人达到的段位已隐藏。	단위는 방송에서 차에 탄 시간의 합계로 오릅니다. 환상향의 장소에서 따온 단위이며, 각 단위는 'III → II → I'의 {n}단계입니다. 인원은 지금 그 단계에 있는 드라이버 수입니다. 아직 아무도 도달하지 못한 단위는 숨겨져 있습니다.
+{n}分から	from {n} min	{n}分钟起	{n}분부터
+{n}時間から	from {n} h	{n}小时起	{n}시간부터
+参	III	叁	III
+弐	II	贰	II
+壱	I	壹	I
+この先の段位	Ranks ahead	之后的段位	앞으로의 단위
+まだ誰もたどり着いていません。最初にたどり着く人が出ると、ここに現れます。	No one has gotten here yet. It will appear once someone does.	还没有人到达。第一位到达者出现后，就会显示在这里。	아직 아무도 도달하지 못했습니다. 처음 도달하는 사람이 나오면 여기에 나타납니다.
+いちばん先を走っている人（{t}）	Front-runners ({t})	跑在最前面的人（{t}）	가장 앞서 달리는 분 ({t})
+段位の部品を読み込めませんでした。	Couldn't load rank data.	无法读取段位数据。	단위 데이터를 불러오지 못했습니다.
+飾りの試着	Try On Decorations	试装装饰	장식 시착
+車・色・飾りを選ぶと、配信の画面と同じ絵で見られます。気に入ったら、下のコマンドを配信のチャットに打てばその姿になります。	Pick a car, color and decorations to preview them exactly as on the stream. If you like it, type the commands below in the stream chat.	选择车辆、颜色和装饰，即可看到与直播画面相同的效果。喜欢的话，在直播聊天中输入下面的指令就会变成这个样子。	차・색・장식을 고르면 방송 화면과 같은 그림으로 볼 수 있습니다. 마음에 들면 아래 명령어를 방송 채팅에 입력하면 그 모습이 됩니다.
+試着の部品を読み込めませんでした。	Couldn't load try-on data.	无法读取试装数据。	시착 데이터를 불러오지 못했습니다.
+車	Car	车	차
+色	Color	颜色	색
+飾り	Decorations	装饰	장식
+屋根	Roof	车顶	지붕
+しっぽ	Tail	尾巴	꼬리
+オーラ	Aura	光环	오라
+名札	Name tag	名牌	이름표
+赤	Red	红	빨강
+青	Blue	蓝	파랑
+黄	Yellow	黄	노랑
+緑	Green	绿	초록
+白	White	白	흰색
+黒	Black	黑	검정
+ピンク	Pink	粉红	분홍
+紫	Purple	紫	보라
+オレンジ	Orange	橙	주황
+銀	Silver	银	은색
+水色	Light blue	浅蓝	하늘색
+灰色	Gray	灰	회색
+茶	Brown	棕	갈색
+金	Gold	金	금색
+紺	Navy	藏青	남색
+黄緑	Lime	黄绿	연두
+シアン	Cyan	青色	청록
+ベージュ	Beige	米色	베이지
+自分の車を読み込む	Load my car	读取我的车	내 차 불러오기
+読み込む	Load	读取	불러오기
+持っている飾りだけ選ぶ	Only decorations I own	只选我拥有的装饰	가진 장식만 고르기
+名前で読み込めるのは車と色だけです。自分の飾りは	Loading by name only gets car and color. For your decorations, open from 	按名字只能读取车和颜色。自己的装饰请从	이름으로 불러올 수 있는 건 차와 색뿐입니다. 자신의 장식은
+から開くと読み込めます。	.	打开后读取。	에서 열면 불러올 수 있습니다.
+なし	None	无	없음
+はずす	Remove	卸下	떼기
+名札の名前	Name on tag	名牌上的名字	이름표 이름
+なまえ	name	名字	이름
+おまかせ	Random	随机	랜덤
+全部はずす	Remove all	全部卸下	모두 떼기
+この姿にするコマンド	Commands for this look	变成这个样子的指令	이 모습으로 만드는 명령어
+チャットには{n}回に{n}つずつ送ってください。続けて送るときは{n}秒あけます。	Send {n2} per message. Wait {n3} seconds between messages.	在聊天中每{n1}次发送{n2}条。连续发送时请间隔{n3}秒。	채팅에는 {n}번에 {n}개씩 보내 주세요. 연속으로 보낼 때는 {n}초 간격을 둡니다.
+コピー	Copy	复制	복사
+コピーしました	Copied	已复制	복사했습니다
+車は乗った時間（レベル）で育ちます。今の車：{t}	Your car grows with riding time (level). Current car: {t}	车会随乘车时间（等级）成长。现在的车：{t}	차는 탄 시간(레벨)에 따라 성장합니다. 지금 차: {t}
+URレアをつけると、屋根・しっぽ・オーラの見た目はURレアのものになります。	With a UR rare equipped, the roof, tail and aura take on the UR rare look.	装备UR稀有后，车顶・尾巴・光环的外观会变成UR稀有的样子。	UR 레어를 달면 지붕・꼬리・오라의 모습이 UR 레어의 것이 됩니다.

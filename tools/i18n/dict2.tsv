@@ -1,0 +1,152 @@
+# 多言語の辞書（その2：ドライバーのページ・自分のページ・実績・近くの仲間・日記）
+YouTubeのメンバーとして旅を支えてくれています	Supporting the journey as a YouTube member	作为YouTube会员支持着这段旅程	YouTube 멤버로서 여행을 응원해 주고 있습니다
+{t}・Lv{n}・{t}・乗った日 {n}日・助手席：{t}	{t} · Lv{n} · {t} · {n} days ridden · Passenger: {t}	{t}・Lv{n}・{t}・乘车 {n}天・副驾驶：{t}	{t}・Lv{n}・{t}・탑승일 {n}일・조수석: {t}
+{t}・Lv{n}・{t}・乗った日 {n}日	{t} · Lv{n} · {t} · {n} days ridden	{t}・Lv{n}・{t}・乘车 {n}天	{t}・Lv{n}・{t}・탑승일 {n}일
+旅を支えるメンバー	Journey supporter	旅程支持会员	여행을 응원하는 멤버
+連続で乗った日	Riding streak	连续乘车天数	연속 탑승일
+日・最長{n}日	 days · best {n}	天・最长{n}天	일・최장 {n}일
+次の目標	Next goals	下一个目标	다음 목표
+次の車「{t}」まで	Until the next car, "{t}"	距离下一辆车「{t}」	다음 차 「{t}」까지
+次の段位「{t}」まで	Until the next rank, "{t}"	距离下一个段位「{t}」	다음 단위 「{t}」까지
+あと {n} 時間	{n} hours to go	还差 {n} 小时	앞으로 {n}시간
+あと {n} 分	{n} min to go	还差 {n} 分钟	앞으로 {n}분
+Lv{n}で乗り換え（今 Lv{n}）	Upgrade at Lv{n} (now Lv{n})	Lv{n}时换车（现在 Lv{n}）	Lv{n}에서 차 교체 (현재 Lv{n})
+乗っていた時間で上がります	Goes up with time spent riding	随乘车时间提升	탄 시간에 따라 오릅니다
+{t}の好感度 Lv{n} まで	Until Lv{n} affection with {t}	距离{t}的好感度 Lv{n}	{t}의 호감도 Lv{n}까지
+あと {n} 個	{n} more	还差 {n} 个	앞으로 {n}개
+今すぐ渡せるおみやげが {n} 個あります	You have {n} souvenirs ready to give	现在有 {n} 个伴手礼可以送	지금 바로 건넬 수 있는 기념품이 {n}개 있습니다
+町に着くと渡せる分が増えます	Reaching towns gives you more souvenirs to give	到达城镇后可送的伴手礼会增加	마을에 도착하면 건넬 수 있는 기념품이 늘어납니다
+好感度をはじめよう	Start building affection	开始提升好感度吧	호감도를 시작해 봐요
+渡せるおみやげ {n} 個	{n} souvenirs to give	可送的伴手礼 {n} 个	건넬 수 있는 기념품 {n}개
+キャラを助手席に乗せて、おみやげを渡すと好感度が上がります	Seat a character as your passenger and give souvenirs to raise affection	让角色坐上副驾驶并送伴手礼，好感度就会上升	캐릭터를 조수석에 태우고 기념품을 건네면 호감도가 오릅니다
+ガチャ	Gacha	扭蛋	가챠
+{n} 回引けます	{n} pulls available	可以抽 {n} 次	{n}회 뽑을 수 있습니다
+豆 {n}粒（{n}粒で{n}回）	{n} beans ({n} beans per {n} pull)	咖啡豆 {n}颗（{n}颗抽{n}次）	원두 {n}알 ({n}알에 {n}회)
+次のガチャまで	Until the next gacha	距离下次扭蛋	다음 가챠까지
+あと {n} km	{n} km to go	还差 {n} km	앞으로 {n} km
+走った{n}kmごとに豆が{n}粒	{n} bean per {n} km driven	每跑{n}km得{n}颗咖啡豆	달린 {n}km마다 원두 {n}알
+配信で	On the stream, type	在直播中输入	방송에서
+!乗る	!乗る	!乗る	!乗る
+して進める	 to keep going	继续前进	 를 입력해 계속 달리기
+旅の日記	Travel Diary	旅行日记	여행 일기
+ライバル	Rivals	对手	라이벌
+今週のランキング	This week's ranking	本周排行	이번 주 랭킹
+通算のランキング	All-time ranking	累计排行	누적 랭킹
+まで	 — 	 还差	까지
+あと {n} km（約{n}分）	{n} km to go (~{n} min)	还差 {n} km（约{n}分钟）	앞으로 {n} km (약 {n}분)
+{n} km（約{n}分）	{n} km (~{n} min)	{n} km（约{n}分钟）	{n} km (약 {n}분)
+同じ距離	same distance	相同距离	같은 거리
+差で追っています	 behind and chasing	的差距在追赶	 차이로 쫓고 있습니다
+が	 is	以	 님이
+1位です！	You're #1!	第1名！	1위입니다!
+追いかけられる立場です。	 Everyone's chasing you.	正在被追赶。	 쫓기는 입장입니다.
+（約◯分）は、時速{n}kmで走ったときに追いつくまでの時間です。	(~min) is the time to catch up driving at {n} km/h.	（约◯分钟）是以时速{n}km行驶时追上所需的时间。	(약 ◯분)은 시속 {n}km로 달렸을 때 따라잡는 데 걸리는 시간입니다.
+まだ記録がありません。配信で	No records yet. Type	还没有记录。在直播中输入	아직 기록이 없습니다. 방송에서
+するとここに出ます。	 on the stream to appear here.	后就会显示在这里。	 하면 여기에 나옵니다.
+🏆 実績の一覧	🏆 All achievements	🏆 成就一览	🏆 업적 목록
+🏆 実績の一覧（まだ取っていないもの）	🏆 All achievements (not yet earned)	🏆 成就一览（尚未获得的）	🏆 업적 목록 (아직 얻지 못한 것)
+キャラごとの好感度は、各キャラの上位{n}人に入ると公開されます。	Per-character affection is shown publicly when you're in a character's top {n}.	进入各角色前{n}名后，该角色的好感度才会公开。	캐릭터별 호감도는 각 캐릭터의 상위 {n}명에 들면 공개됩니다.
+渡したおみやげは合計 {n} 個。キャラごとの全部の好感度は、本人だけが自分のページで見られます。	{n} souvenirs given in total. Full per-character affection is visible only to the driver on My Page.	共送出 {n} 个伴手礼。所有角色的好感度只有本人能在我的页面查看。	건넨 기념품은 합계 {n}개. 캐릭터별 전체 호감도는 본인만 내 페이지에서 볼 수 있습니다.
+渡したおみやげは合計 {n} 個（{n}位）。キャラごとの全部の好感度は、本人だけが自分のページで見られます。	{n} souvenirs given in total (#{n}). Full per-character affection is visible only to the driver on My Page.	共送出 {n} 个伴手礼（第{n}名）。所有角色的好感度只有本人能在我的页面查看。	건넨 기념품은 합계 {n}개 ({n}위). 캐릭터별 전체 호감도는 본인만 내 페이지에서 볼 수 있습니다.
+このドライバーは あなた？	Is this driver you?	这位车手是你吗？	이 드라이버가 당신인가요?
+好感度の内訳、集めたおみやげと日本地図の塗り絵、持っている飾り、豆は、本人だけが「自分のページ」で見られます。	Affection details, collected souvenirs and your colored map, decorations and beans are visible only to you on "My Page".	好感度明细、收集的伴手礼和日本地图涂色、拥有的装饰、咖啡豆，只有本人能在“我的页面”查看。	호감도 상세, 모은 기념품과 일본 지도 색칠, 가진 장식, 원두는 본인만 '내 페이지'에서 볼 수 있습니다.
+Googleでログインして自分のページを見る	Sign in with Google to see My Page	用Google登录查看我的页面	Google로 로그인해 내 페이지 보기
+近くを走っている仲間	Friends driving nearby	附近一起跑的伙伴	근처를 달리는 동료
+いま	Now near 	现在在 	지금
+あたり。この人の前後{n}町を走っている人たちです。🟢 は、さっき乗っていた人。配信で声をかけてみては？	. These drivers are within {n} towns of this driver. 🟢 = was just riding. Say hi on the stream!	附近。这些人在此人前后{n}个城镇内。🟢 是刚才在乘车的人。在直播里打个招呼吧？	 부근. 이 사람의 앞뒤 {n}개 마을을 달리는 분들입니다. 🟢 는 방금 타고 있던 분. 방송에서 말을 걸어 보세요!
+あたり。この人の前後{n}町を走っている人たちです。配信で声をかけてみては？	. These drivers are within {n} towns of this driver. Say hi on the stream!	附近。这些人在此人前后{n}个城镇内。在直播里打个招呼吧？	 부근. 이 사람의 앞뒤 {n}개 마을을 달리는 분들입니다. 방송에서 말을 걸어 보세요!
+あたり。あなたの前後{n}町を走っている人たちです。🟢 は、さっき乗っていた人。配信で声をかけてみては？	. These drivers are within {n} towns of you. 🟢 = was just riding. Say hi on the stream!	附近。这些人在你前后{n}个城镇内。🟢 是刚才在乘车的人。在直播里打个招呼吧？	 부근. 당신의 앞뒤 {n}개 마을을 달리는 분들입니다. 🟢 는 방금 타고 있던 분. 방송에서 말을 걸어 보세요!
+あたり。あなたの前後{n}町を走っている人たちです。配信で声をかけてみては？	. These drivers are within {n} towns of you. Say hi on the stream!	附近。这些人在你前后{n}个城镇内。在直播里打个招呼吧？	 부근. 당신의 앞뒤 {n}개 마을을 달리는 분들입니다. 방송에서 말을 걸어 보세요!
+あたり。	. 	附近。	 부근.
+近く（前後{n}町）を走っている人はいません。ひとり旅の区間です。	No one is within {n} towns. A solo stretch of the trip.	附近（前后{n}个城镇）没有人。这是一段独行的路。	근처(앞뒤 {n}개 마을)를 달리는 분은 없습니다. 혼자 여행하는 구간입니다.
+同じ町	same town	同一城镇	같은 마을
+🟢 同じ町	🟢 same town	🟢 同一城镇	🟢 같은 마을
+{n}町先	{n} towns ahead	前方{n}个城镇	{n}개 마을 앞
+🟢 {n}町先	🟢 {n} towns ahead	🟢 前方{n}个城镇	🟢 {n}개 마을 앞
+{n}町うしろ	{n} towns behind	后方{n}个城镇	{n}개 마을 뒤
+🟢 {n}町うしろ	🟢 {n} towns behind	🟢 后方{n}个城镇	🟢 {n}개 마을 뒤
+🗾 日本地図で見る	🗾 See on the Japan map	🗾 在日本地图上查看	🗾 일본 지도에서 보기
+を走っています	 driving now	正在行驶	 를 달리고 있습니다
+に入りました	 — entered	进入了	 에 들어갔습니다
+ぜんぶ見る（{n}件）	Show all ({n})	查看全部（{n}条）	전체 보기 ({n}건)
+県に入った日時は、配信の到着の記録から作っています（{n}年{n}月{n}日より前の分は日付だけ、または記録がありません）。	Prefecture entry times come from the stream's arrival records (before {n}/{n}/{n}, only dates or no record).	进入各县的时间来自直播的到达记录（{n}年{n}月{n}日之前只有日期或没有记录）。	현 진입 일시는 방송의 도착 기록으로 만들었습니다 ({n}년 {n}월 {n}일 이전은 날짜만 있거나 기록이 없습니다).
+{n}月{n}日	{n}/{n}	{n}月{n}日	{n}월 {n}일
+{n}月{n}日 {n}:{n}	{n}/{n} {n}:{n}	{n}月{n}日 {n}:{n}	{n}월 {n}일 {n}:{n}
+🌈 URレア「{q}」を引き当てました	🌈 Pulled the UR rare "{q}"	🌈 抽中了UR稀有「{q}」	🌈 UR 레어 「{q}」를 뽑았습니다
+この情報はあなたにだけ見えています。本人用データは {n}/{n} {n}:{n} 時点（{n}分ごとに更新）。	Only you can see this. Your private data is as of {n}/{n} {n}:{n} (updated every {n} min).	这些信息只有你能看到。本人数据截至 {n}/{n} {n}:{n}（每{n}分钟更新）。	이 정보는 당신에게만 보입니다. 본인용 데이터는 {n}/{n} {n}:{n} 기준 ({n}분마다 갱신).
+みんなに見えている自分のページ	My public page	大家能看到的我的页面	모두에게 보이는 내 페이지
+連携を解除	Unlink	解除关联	연동 해제
+ログアウト	Sign out	退出登录	로그아웃
+記録そのものを消したいときは、配信のチャットで	To delete your records entirely, type	如果想删除记录本身，请在直播聊天中输入	기록 자체를 지우고 싶을 때는 방송 채팅에
+と打ってください。	 in the stream chat.	。	 라고 입력해 주세요.
+全国制覇！	All of Japan!	全国制霸！	전국 제패!
+{n}都道府県すべてのおみやげを持っています。	 You have souvenirs from all {n} prefectures.	拥有全部{n}个都道府县的伴手礼。	 {n}개 도도부현 모든 기념품을 갖고 있습니다.
+都道府県を塗りました。全国制覇まで	 prefectures colored. To complete Japan:	个都道府县已涂色。距离全国制霸	 도도부현을 칠했습니다. 전국 제패까지
+あと {n} 県	{n} to go	还差 {n} 个县	앞으로 {n}개 현
+おみやげで塗った日本地図	Japan map colored by souvenirs	用伴手礼涂色的日本地图	기념품으로 칠한 일본 지도
+{t} {n}/{n}	{t} {n}/{n}	{t} {n}/{n}	{t} {n}/{n}
+色が濃いほど、その県のおみやげを多く集めています。県を押すと中身が見られます。	Darker means more souvenirs collected there. Tap a prefecture to see them.	颜色越深，表示该县的伴手礼收集得越多。点击县可以查看详情。	색이 진할수록 그 현의 기념품을 많이 모았습니다. 현을 누르면 내용을 볼 수 있습니다.
+市区町村の名前	Town name	市区町村名	시구정촌 이름
+町を探す	Find a town	搜索城镇	마을 찾기
+新しい順に{n}件を出しています。{n}周目に着いた日時です（{n}年{n}月{n}日より前の分は記録がありません。時刻は配信の記録から分かった分だけ）。	Showing {n}, newest first. Arrival times on lap {n} (no records before {n}/{n}/{n}; times only where the stream recorded them).	按新到旧显示{n}条。为第{n}圈到达的时间（{n}年{n}月{n}日之前没有记录，时间仅限直播记录中能查到的）。	최신순으로 {n}건을 표시합니다. {n}바퀴째 도착 일시입니다 ({n}년 {n}월 {n}일 이전은 기록이 없으며, 시각은 방송 기록으로 알 수 있는 것만).
+着いた町の記録	Towns reached	到达城镇记录	도착한 마을 기록
+見つかりませんでした。	Not found.	没有找到。	찾지 못했습니다.
+町の一覧を読み込めませんでした。	Couldn't load the town list.	无法读取城镇列表。	마을 목록을 불러오지 못했습니다.
+日本地図の塗り絵	Japan coloring map	日本地图涂色	일본 지도 색칠
+おみやげ {n}種	{n} souvenirs	伴手礼 {n}种	기념품 {n}종
+{n} / {n}種・かけら {n}個	{n} / {n} kinds · {n} shards	{n} / {n}种・碎片 {n}个	{n} / {n}종・조각 {n}개
+この車で飾りを試着する	Try decorations on this car	用这辆车试装装饰	이 차로 장식 시착하기
+つけている飾り	Equipped decorations	正在装备的装饰	장착한 장식
+好感度の絵	Affection art	好感度图片	호감도 그림
+キャラを選ぶと、開放した段階の絵が見られます。	Pick a character to see the art you've unlocked.	选择角色即可查看已解锁阶段的图片。	캐릭터를 고르면 개방한 단계의 그림을 볼 수 있습니다.
+{t}の好感度は Lv{n}（{n}個）。Lv{n}までの絵が見られます。	Your affection with {t} is Lv{n} ({n}). You can view art up to Lv{n}.	{t}的好感度为 Lv{n}（{n}个）。可以查看Lv{n}为止的图片。	{t}의 호감도는 Lv{n} ({n}개). Lv{n}까지의 그림을 볼 수 있습니다.
+まだ開放していません	Not unlocked yet	尚未解锁	아직 개방하지 않았습니다
+{t} Lv{n}	{t} Lv{n}	{t} Lv{n}	{t} Lv{n}
+{n}個・次まで {n}	{n} · {n} to next	{n}个・距下一级 {n}	{n}개・다음까지 {n}
+走った距離・通った都道府県・乗った日・ガチャ・好感度などで、自動でもらえます。数字は持っている人の数と、ドライバー全体（{n}人）に対する割合です。まだ誰も持っていない実績は「？？？」になっています。	Earned automatically through distance, prefectures, days ridden, gacha, affection and more. Numbers show how many have it and the share of all drivers ({n}). Achievements no one has yet appear as "???".	通过行驶距离、经过的都道府县、乘车天数、扭蛋、好感度等自动获得。数字为拥有人数及占全体车手（{n}人）的比例。还没人获得的成就显示为“？？？”。	달린 거리・지나간 도도부현・탄 날・가챠・호감도 등으로 자동으로 받습니다. 숫자는 가진 사람 수와 전체 드라이버({n}명) 대비 비율입니다. 아직 아무도 없는 업적은 '？？？'로 표시됩니다.
+色が付いているのが、あなたが持っている実績です。	Colored ones are achievements you have.	有颜色的是你已获得的成就。	색이 있는 것이 당신이 가진 업적입니다.
+走る	Drive	行驶	달리기
+旅	Journey	旅途	여행
+通う	Visits	常来	방문
+育つ	Growth	成长	성장
+仲よし	Friendship	亲密	친밀
+珍しい	Rare	稀有	희귀
+とても珍しい	Very rare	非常稀有	매우 희귀
+伝説級	Legendary	传说级	전설급
+{n}人・{n}%	{n} people · {n}%	{n}人・{n}%	{n}명・{n}%
+{n}人・{n}%・	{n} people · {n}% · 	{n}人・{n}%・	{n}명・{n}%・
+まだ誰も持っていません	No one has this yet	还没有人获得	아직 아무도 없습니다
+ほか {n}人	and {n} more	另外 {n}人	외 {n}명
+日本一周の旅に出発した	Set out on the trip around Japan	踏上了环游日本之旅	일본 일주 여행을 떠났다
+合計{n}km走った	Drove {n} km in total	累计行驶{n}km	합계 {n}km 달렸다
+{n}の都道府県に入った	Entered {n} prefectures	进入了{n}个都道府县	{n}개 도도부현에 들어갔다
+すべての都道府県に入った	Entered every prefecture	进入了所有都道府县	모든 도도부현에 들어갔다
+{t}に入った	Entered {t}	进入了{t}	{t}에 들어갔다
+四国に入った	Entered Shikoku	进入了四国	시코쿠에 들어갔다
+九州に入った	Entered Kyushu	进入了九州	규슈에 들어갔다
+{n}日乗った	Rode on {n} days	乘车{n}天	{n}일 탔다
+{n}日続けて乗った	Rode {n} days in a row	连续乘车{n}天	{n}일 연속 탔다
+レベル{n}になった	Reached level {n}	达到{n}级	레벨 {n}이 되었다
+段位「{t}」にたどり着いた	Reached the rank "{t}"	达到段位「{t}」	단위 「{t}」에 도달했다
+ガチャを{n}回引いた	Pulled the gacha {n} times	抽了{n}次扭蛋	가챠를 {n}회 뽑았다
+飾りを{n}種類集めた	Collected {n} kinds of decorations	收集了{n}种装饰	장식을 {n}종 모았다
+URレアの飾りを持っている	Own a UR rare decoration	拥有UR稀有装饰	UR 레어 장식을 갖고 있다
+だれかと好感度Lv{n}になった	Reached affection Lv{n} with someone	与某位角色好感度达到Lv{n}	누군가와 호감도 Lv{n}이 되었다
+すべてのキャラと好感度Lv{n}以上になった	Reached affection Lv{n}+ with every character	与所有角色好感度达到Lv{n}以上	모든 캐릭터와 호감도 Lv{n} 이상이 되었다
+（{n}%の人が持っています）	 ({n}% have this)	（{n}%的人拥有）	 ({n}%가 갖고 있습니다)
+はじめの一歩	First Step	第一步	첫걸음
+{n}都道府県	{n} Prefectures	{n}个都道府县	{n}개 도도부현
+全国の半分	Half of Japan	全国一半	전국의 절반
+{t}上陸	Landed in {t}	登陆{t}	{t} 상륙
+四国上陸	Landed in Shikoku	登陆四国	시코쿠 상륙
+九州上陸	Landed in Kyushu	登陆九州	규슈 상륙
+沖縄上陸	Landed in Okinawa	登陆冲绳	오키나와 상륙
+{n}週間	{n} Weeks	{n}周	{n}주
+{n}か月	{n} Months	{n}个月	{n}개월
+ガチャデビュー	Gacha Debut	扭蛋初体验	가챠 데뷔
+ガチャ{n}回	{n} Pulls	扭蛋{n}次	가챠 {n}회
+飾りコレクター	Decoration Collector	装饰收藏家	장식 컬렉터
+URレア	UR Rare	UR稀有	UR 레어
+大の仲よし	Best Friends	挚友	절친
+みんなと顔なじみ	Friends with Everyone	和大家都很熟	모두와 친한 사이
+を持っている人	 — holders	的拥有者	 보유자

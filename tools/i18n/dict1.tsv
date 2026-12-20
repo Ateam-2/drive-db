@@ -1,0 +1,139 @@
+# 多言語の辞書（その1：画面の枠・トップ・注目・できごと・地図・ランキング）
+# 列：日本語<TAB>English<TAB>简体中文<TAB>한국어（繁體中文は简体から自動で作る。5列目に書けばそちらを使う）
+# {n}=数字 {t}=都道府県・キャラ・車・段位（i18n_terms.js） {q}=かぎかっこの中身（そのまま） 前後の空白も訳の一部
+日本一周ドライブ データベース	Japan Road Trip Database	日本环游自驾 数据库	일본 일주 드라이브 데이터베이스
+データを読み込んでいます…	Loading data…	正在读取数据…	데이터를 불러오는 중…
+ライブを見る	Watch Live	观看直播	라이브 보기
+メンバーになる	Join Membership	加入会员	멤버 가입
+注目のドライバー	Featured Drivers	焦点车手	주목할 드라이버
+部門別の注目	By Category	分类焦点	부문별 주목
+みんなのできごと	Happenings	大家的动态	모두의 소식
+日本地図	Japan Map	日本地图	일본 지도
+ランキング・検索	Rankings & Search	排行榜・搜索	랭킹・검색
+自分のページ	My Page	我的页面	내 페이지
+実績	Achievements	成就	업적
+宇宙の旅	Space Journey	宇宙之旅	우주 여행
+好感度	Affection	好感度	호감도
+おみやげ図鑑	Souvenir Book	伴手礼图鉴	기념품 도감
+飾り図鑑	Decoration Book	装饰图鉴	장식 도감
+段位図鑑	Rank Book	段位图鉴	단위 도감
+試着	Try On	试装	시착
+コマンド	Commands	指令	명령어
+アップデート	Updates	更新	업데이트
+読み込み中…	Loading…	读取中…	불러오는 중…
+まだありません。	Nothing yet.	暂时还没有。	아직 없습니다.
+まだいません。	No one yet.	暂时还没有人。	아직 아무도 없습니다.
+まだいません	No one yet	暂时还没有人	아직 없음
+まだ記録がありません。	No records yet.	暂无记录。	아직 기록이 없습니다.
+データを読み込めませんでした。少し待ってから読み込み直してください。	Couldn't load the data. Please wait a moment and reload.	无法读取数据。请稍等片刻后重新加载。	데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.
+配信の記録から自動で作っています。数字は更新した時点のものです。	Built automatically from the stream's records. Numbers are as of the last update.	根据直播记录自动生成。数字为更新时的数据。	방송 기록으로 자동 생성됩니다. 숫자는 갱신 시점 기준입니다.
+しばらく来ていない人や、名前に使えない言葉が入っている人は「ドライバー＋番号」で表示しています。	Drivers who haven't visited in a while, or whose names can't be shown, appear as "Driver + number".	长时间未来访或名字含有不可用词语的人，显示为“车手＋编号”。	한동안 오지 않은 분이나 이름에 쓸 수 없는 말이 들어간 분은 '드라이버＋번호'로 표시됩니다.
+東方Projectの二次創作です（原作：上海アリス幻樂団）。	This is a Touhou Project fan work (original: Team Shanghai Alice).	本作为东方Project的二次创作（原作：上海爱丽丝幻乐团）。	동방 Project의 2차 창작입니다 (원작: 상하이 앨리스 환악단).
+ドライバー {n}人・{n}/{n} {n}:{n} 時点のデータ	{n} drivers · data as of {n}/{n} {n}:{n} (JST)	车手 {n}人・截至 {n}/{n} {n}:{n} 的数据	드라이버 {n}명・{n}/{n} {n}:{n} 기준 데이터
+・訪問者 のべ{n}人（今日 {n}人）	 · {n} visits ({n} today)	・访问 共{n}人次（今天 {n}人）	・방문 누적 {n}명 (오늘 {n}명)
+{t}・助手席：{t}	{t} · Passenger: {t}	{t}・副驾驶：{t}	{t}・조수석: {t}
+助手席：{t}	Passenger: {t}	副驾驶：{t}	조수석: {t}
+今週の注目ドライバー	This Week's Featured Drivers	本周焦点车手	이번 주 주목할 드라이버
+今週（{n}/{n}/{n}〜）よく走っている人たちです。来週からは「先週の自分より伸ばしている人」を紹介します。{n}時間ごとに入れ替わります。	These drivers are going strong this week (from {n}/{n}/{n}). From next week we'll feature drivers beating their own pace from last week. Updated every {n} hours.	本周（{n}/{n}/{n}起）跑得很勤的车手们。从下周起，将介绍“比上周的自己更进一步的人”。每{n}小时更新。	이번 주({n}/{n}/{n}~) 많이 달린 분들입니다. 다음 주부터는 '지난주의 자신보다 더 달린 분'을 소개합니다. {n}시간마다 바뀝니다.
+先週の自分のペースより、今週ぐんぐん距離を伸ばしている人たちです（{n}時間ごとに入れ替わります）。	Drivers pulling ahead of their own pace from last week (updated every {n} hours).	比上周的自己跑得更远的车手们（每{n}小时更新）。	지난주 자신의 페이스보다 이번 주 쭉쭉 거리를 늘리고 있는 분들입니다 ({n}시간마다 갱신).
+いちばんの注目	Top Pick	最受瞩目	가장 주목
+{t}・乗った日 {n}日・{n}日連続	{t} · {n} days ridden · {n}-day streak	{t}・乘车 {n}天・连续{n}天	{t}・탑승일 {n}일・{n}일 연속
+今週	This week	本周	이번 주
+注目	Featured	焦点	주목
+距離の急上昇	Distance surge	距离飙升	거리 급상승
+今週よく走っている人	Going strong this week	本周跑得勤的人	이번 주 많이 달린 분
+今週よく走っている人（{n}位から）	Going strong this week (from #{n})	本周跑得勤的人（第{n}名起）	이번 주 많이 달린 분 ({n}위부터)
+今週はじめて乗った人	First ride this week	本周首次乘车的人	이번 주 처음 탄 분
+ようこそ。いっしょに日本一周しましょう。	Welcome! Let's travel around Japan together.	欢迎！一起环游日本吧。	환영합니다. 함께 일본 일주해요.
+今週はまだ誰も走っていません。いま乗れば、ここにいちばんに名前が載ります。	No one has driven yet this week. Ride now and your name shows up here first.	本周还没有人跑。现在上车，你的名字就会第一个出现在这里。	이번 주는 아직 아무도 달리지 않았습니다. 지금 타면 여기에 가장 먼저 이름이 실립니다.
+この旅を、いっしょに支える席	Seats that support this journey	一起支持这段旅程的座位	이 여행을 함께 응원하는 자리
+日本一周ドライブは、{n}時間みんなの「!乗る」で走っています。もう少し近くで旅に関わりたい人のために、YouTubeのメンバーシップがあります。	The Japan Road Trip runs {n} hours a day on everyone's "!乗る". For those who'd like to be a little closer to the journey, there's a YouTube membership.	日本环游自驾靠大家的“!乗る”{n}小时不停地奔跑。想更近距离参与旅程的人，可以加入YouTube会员。	일본 일주 드라이브는 {n}시간 모두의 '!乗る'로 달리고 있습니다. 조금 더 가까이에서 여행에 함께하고 싶은 분을 위해 YouTube 멤버십이 있습니다.
+同乗者	Passenger	同乘者	동승자
+一緒に旅する応援席・月{n}円	A cheering seat on the trip · ¥{n}/month	一起旅行的应援席・每月{n}日元	함께 여행하는 응원석・월 {n}엔
+メンバー用のバッジと絵文字が使えます。ドライブ配信のメンバー限定の演出も、これから順番に増えていきます。	Get member badges and emoji. Member-only effects on the drive stream will be added over time.	可使用会员徽章和表情。直播中的会员限定演出也会陆续增加。	멤버용 배지와 이모티콘을 쓸 수 있습니다. 드라이브 방송의 멤버 한정 연출도 차례로 늘어납니다.
+ナビゲーター	Navigator	领航员	내비게이터
+次の方向性を決める席・月{n}円	A seat that decides what's next · ¥{n}/month	决定下一步方向的座位・每月{n}日元	다음 방향을 정하는 자리・월 {n}엔
+次の曲・キャラ・新機能を決める投票に参加できます。同乗者の特典もついてきます。	Vote on the next songs, characters and features. Includes Passenger perks.	可参加决定下一首曲子、角色、新功能的投票。同时享有同乘者的特典。	다음 곡・캐릭터・새 기능을 정하는 투표에 참여할 수 있습니다. 동승자 특전도 포함됩니다.
+いま一緒に旅を支えてくれている人たち	People supporting the journey right now	现在一起支持旅程的人们	지금 함께 여행을 응원해 주시는 분들
+メンバーシップを見る（YouTube）	See membership (YouTube)	查看会员（YouTube）	멤버십 보기 (YouTube)
+ランキング・ドライバー検索へ	Rankings & driver search	前往排行榜・车手搜索	랭킹・드라이버 검색으로
+みんなで走った宇宙の旅へ	Our journey through space	大家一起跑的宇宙之旅	모두가 달린 우주 여행으로
+部門別の注目へ	By category	前往分类焦点	부문별 주목으로
+みんなのできごとへ	Happenings	前往大家的动态	모두의 소식으로
+日本地図へ	Japan map	前往日本地图	일본 지도로
+実績の一覧へ	All achievements	前往成就一览	업적 목록으로
+キャラの好感度へ	Character affection	前往角色好感度	캐릭터 호감도로
+部門ごとの注目	Featured by Category	各分类焦点	부문별 주목
+今週（月曜{n}時から）の数です。コメントは中身ではなく、件数だけを数えています。	Counts for this week (since Monday {n}:00). We only count comments, never read their content.	本周（周一{n}点起）的数量。评论只统计条数，不涉及内容。	이번 주(월요일 {n}시부터)의 수입니다. 댓글은 내용이 아니라 개수만 셉니다.
+🎰 ガチャをいちばん回した	🎰 Most gacha pulls	🎰 抽卡次数最多	🎰 가챠를 가장 많이 돌린 분
+{n}回	{n} pulls	{n}次	{n}회
+💝 好感度をいちばん上げた	💝 Biggest affection gain	💝 好感度提升最多	💝 호감도를 가장 많이 올린 분
+{t}へ +{n}	+{n} with {t}	{t} +{n}	{t}에게 +{n}
+💬 いちばんおしゃべりした	💬 Most talkative	💬 最健谈	💬 가장 수다스러운 분
+{n}コメント	{n} comments	{n}条评论	댓글 {n}개
+⌨️ コマンドをいちばん打った	⌨️ Most commands	⌨️ 指令最多	⌨️ 명령어를 가장 많이 친 분
+今日と昨日、配信で起きたことです。{n}時間ごとに新しくなります。	What happened on the stream today and yesterday. Refreshed every {n} hours.	今天和昨天直播中发生的事。每{n}小时更新。	오늘과 어제 방송에서 일어난 일입니다. {n}시간마다 새로워집니다.
+ぜんぶ	All	全部	전체
+🎉 はじめて	🎉 First ride	🎉 首次	🎉 첫 탑승
+🌈 URレア	🌈 UR Rare	🌈 UR稀有	🌈 UR 레어
+⭐ レベル	⭐ Level	⭐ 等级	⭐ 레벨
+☕ 通算	☕ Total days	☕ 累计	☕ 누적
+🔥 連続	🔥 Streak	🔥 连续	🔥 연속
+🗾 県に入った	🗾 New prefecture	🗾 进入新县	🗾 현 진입
+さんが、{t}に入りました	 entered {t}	进入了{t}	 님이 {t}에 들어갔습니다
+さんが、URレア「{q}」を引き当てた！	 pulled the UR rare "{q}"!	抽中了UR稀有「{q}」！	 님이 UR 레어 「{q}」를 뽑았습니다!
+さんが、はじめて乗りました。ようこそ！	 took their first ride. Welcome!	第一次上车了。欢迎！	 님이 처음 탔습니다. 환영합니다!
+さんが、Lv{n}になりました	 reached Lv{n}	升到了Lv{n}	 님이 Lv{n}이 되었습니다
+さんが、通算{n}日目の乗車	 rode for the {n}th day in total	累计第{n}天乘车	 님이 누적 {n}일째 탑승
+さんが、{n}日連続で乗っています	 is on a {n}-day streak	已连续{n}天乘车	 님이 {n}일 연속으로 타고 있습니다
+もっと見る	Show more	查看更多	더 보기
+もっと見る（全{n}人）	Show more ({n} total)	查看更多（共{n}人）	더 보기 (전체 {n}명)
+ドライバーの名前	Driver name	车手名字	드라이버 이름
+ドライバー全員の現在地の日本地図	Map of Japan showing every driver's location	显示所有车手当前位置的日本地图	모든 드라이버의 현재 위치를 보여 주는 일본 지도
+拡大	Zoom in	放大	확대
+縮小	Zoom out	缩小	축소
+全体	Fit	全图	전체
+ドライバー全員が、それぞれ今いる町にいます（点の色は車の色）。光っている点は、書き出しのときに乗っていた人です。点を押すと、その人が分かります。指{n}本・ホイールで拡大、ドラッグで移動できます。	Every driver is shown at the town they're in now (dot color = car color). Glowing dots were riding at the last update. Tap a dot to see who it is. Pinch with {n} fingers or use the wheel to zoom; drag to move.	所有车手都显示在各自当前所在的城镇（点的颜色是车的颜色）。发光的点是更新时正在乘车的人。点一下就能看到是谁。可用{n}根手指或滚轮缩放，拖动移动。	모든 드라이버가 지금 있는 마을에 표시됩니다 (점 색 = 차 색). 빛나는 점은 갱신 때 타고 있던 분입니다. 점을 누르면 누구인지 알 수 있습니다. 손가락 {n}개나 휠로 확대, 드래그로 이동할 수 있습니다.
+地図で探す	Find on map	在地图上找	지도에서 찾기
+乗っていた人	Riding	正在乘车的人	타고 있던 분
+ほかのドライバー	Other drivers	其他车手	다른 드라이버
+👑 先頭	👑 Leader	👑 领头	👑 선두
+いまの日本	Japan right now	现在的日本	지금의 일본
+人が旅の途中・	 on the road · 	人在旅途中・	명이 여행 중・
+人が乗っていた	 were riding	人正在乘车	명이 타고 있었음
+人が多い都道府県	Busiest prefectures	人多的都道府县	사람이 많은 도도부현
+{n}人	{n} people	{n}人	{n}명
+先頭を走っている人	Front-runners	跑在最前面的人	선두를 달리는 분
+自分	Me	自己	나
+あなた	You	你	당신
+閉じる	Close	关闭	닫기
+近くの仲間	Nearby friends	附近的伙伴	근처 동료
+この人のページへ	Go to their page	前往此人页面	이 사람의 페이지로
+配信で表示されている名前	Name shown on the stream	直播中显示的名字	방송에 표시되는 이름
+ドライバーを探す	Find a driver	搜索车手	드라이버 찾기
+見つかりませんでした。配信の画面に出ている名前で探してください。	Not found. Try the name shown on the stream.	没有找到。请用直播画面上显示的名字搜索。	찾지 못했습니다. 방송 화면에 나오는 이름으로 찾아 주세요.
+最新のアップデート	Latest updates	最新更新	최신 업데이트
+今日	Today	今天	오늘
+今月	This month	本月	이번 달
+通算	All time	累计	누적
+時間	Hours	时间	시간
+渡したおみやげ	Souvenirs given	送出的伴手礼	건넨 기념품
+集めたおみやげ	Souvenirs collected	收集的伴手礼	모은 기념품
+段位	Rank	段位	단위
+レベル	Level	等级	레벨
+乗った日数	Days ridden	乘车天数	탑승 일수
+連続日数	Streak	连续天数	연속 일수
+{n}位	#{n}	第{n}名	{n}위
+ランキング	Rankings	排行榜	랭킹
+歴代の王者	Past champions	历代冠军	역대 챔피언
+{n}/{n} からの週	Week of {n}/{n}	{n}/{n} 起的一周	{n}/{n}부터의 주
+{n}年{n}月	{n}/{n}	{n}年{n}月	{n}년 {n}월
+{n}個	{n}	{n}个	{n}개
+{n}種	{n} kinds	{n}种	{n}종
+{n}日	{n} days	{n}天	{n}일
+{n}日連続	{n}-day streak	连续{n}天	{n}일 연속
+みんなの合計 {n} km	Everyone's total: {n} km	大家合计 {n} km	모두의 합계 {n} km
+宇宙の旅を見る →	See the space journey →	查看宇宙之旅 →	우주 여행 보기 →
+今週の急上昇：先週も乗った人のうち、先週の距離からいちばん伸びた人。先週乗っていない人は「今週の新人」	Weekly surge: among those who also rode last week, who grew the most. New riders appear as "This week's newcomers".	本周飙升：上周也乘车的人中，距离增长最多的人。上周没乘车的人列为“本周新人”	이번 주 급상승: 지난주에도 탄 분 중 거리가 가장 늘어난 분. 지난주에 타지 않은 분은 '이번 주 신인'
+このドライバーは見つかりませんでした。	This driver wasn't found.	没有找到这位车手。	이 드라이버를 찾지 못했습니다.
+ランキング・検索へ	Rankings & Search	前往排行榜・搜索	랭킹・검색으로

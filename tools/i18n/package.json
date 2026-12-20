@@ -1,0 +1,6 @@
+{
+  "name": "drive-db-i18n",
+  "private": true,
+  "description": "多言語の辞書を作る道具（繁體中文を简体中文から作るのに opencc-js を使う）",
+  "dependencies": { "opencc-js": "^1.0.5" }
+}
