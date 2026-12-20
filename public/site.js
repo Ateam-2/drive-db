@@ -154,6 +154,8 @@ function showTop() {
 }
 
 // 部門ごとの注目（今週のガチャ・好感度・コメント・コマンド。書き出し側で数えた M.feat）
+// 部門の2位から下の行（n は最初の順位）
+const fRows = (L, n, v) => (L.length ? `<ol class="f2">${L.map((r, j) => `<li><a href="#d-${esc(r[0])}"><span>${j + n}</span><b>${esc(BY.get(r[0]).n)}</b><em>${v(r)}</em></a></li>`).join('')}</ol>` : '');
 function featHtml() {
   const F = M.feat || {};
   const CATS = [
@@ -168,7 +170,7 @@ function featHtml() {
     const x = BY.get(L[0][0]), fc = k === 'a' && CH[L[0][2]] ? `<img class="fface" alt="${esc(CH[L[0][2]])}" src="${face(L[0][2], 1)}">` : '';
     return `<div class="fcat"><small class="ft">${ic} ${t}</small>
       <a class="f1" href="#d-${esc(x.i)}">${ride(x)}<span class="fn"><b>${nameTag(x)}</b><em>${v(L[0])}</em></span>${fc}</a>
-      ${L.length > 1 ? `<ol class="f2">${L.slice(1).map((r, j) => `<li><a href="#d-${esc(r[0])}"><span>${j + 2}</span><b>${esc(BY.get(r[0]).n)}</b><em>${v(r)}</em></a></li>`).join('')}</ol>` : ''}</div>`;
+      ${fRows(L.slice(1, 10), 2, v)}${L.length > 10 ? `<details class="fmore"><summary>${L.length}位まで見る</summary>${fRows(L.slice(10), 11, v)}</details>` : ''}</div>`;
   }).filter(Boolean);
   if (!cards.length) return '';
   return `<section class="sec"><h2>部門ごとの注目</h2><p class="note">今週（月曜0時から）の数です。コメントは中身ではなく、件数だけを数えています。</p><div class="fcats">${cards.join('')}</div></section>`;
@@ -505,8 +507,10 @@ function showSim(id) {
   const meX = id === 'me' && ME && ME.linked && ME.data ? { ...(BY.get(ME.driverId) || {}), ...ME.data, i: ME.driverId } : null;
   const x = meX || (id && BY.get(id));
   if (id === 'me' && !meX) { location.hash = 'me'; return; }
-  if (x && SIM.who !== x.i) {
-    SIM.who = x.i; SIM.name = x.n || 'なまえ'; SIM.color = color(x.c);
+  // 同じ人でも「名前で開いた」と「自分のページから開いた」では読み込む中身が違うので、開き方も見る
+  const src = meX ? 'me' : 'name';
+  if (x && (SIM.who !== x.i || SIM.src !== src)) {
+    SIM.who = x.i; SIM.src = src; SIM.name = x.n || 'なまえ'; SIM.color = color(x.c);
     SIM.ci = CARS.findIndex((c) => c[1] === x.car);
     if (SIM.ci < 0) { const lv = level(x.xp || 0); SIM.ci = 0; CARS.forEach((c, i) => { if (lv >= c[0]) SIM.ci = i; }); }
     // 持っている飾り・つけている飾りは本人だけ（自分のページから開いたときだけ読み込む）
@@ -536,11 +540,12 @@ function showSim(id) {
     $('#cols').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c.toLowerCase() === SIM.color.toLowerCase()));
     $('#sk').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === SIM.kind));
     const own = SIM.inv ? new Set(SIM.inv) : null;
-    const L = G.ITEMS.filter((it) => it.kind === SIM.kind).sort((a, b) => ORD[a.rar] - ORD[b.rar]);
+    // 「持っている飾りだけ選ぶ」のときは、持っていない飾りは出さない
+    const L = G.ITEMS.filter((it) => it.kind === SIM.kind && (!own || !SIM.only || own.has(it.id))).sort((a, b) => ORD[a.rar] - ORD[b.rar]);
     $('#pk').innerHTML = `<button type="button" data-id="" class="${SIM.eq[SIM.kind] ? '' : 'on'}"><div class="dp" style="font-weight:800">なし</div><div class="dn">はずす</div></button>` + L.map((it) => {
       const lock = own && !own.has(it.id);
       return `<button type="button" data-id="${esc(it.id)}" class="${SIM.eq[SIM.kind] === it.id ? 'on' : ''}${lock ? ' lock' : ''}"${lock && SIM.only ? ' disabled' : ''} title="${esc(it.n)}"><div class="dp">${decoPic(it)}</div><div class="dn">${esc(it.n)}</div><span class="rar ${it.rar}">${it.rar}</span></button>`;
-    }).join('');
+    }).join('') + (own && SIM.only && !L.length ? '<p class="note" style="grid-column:1/-1;margin:6px 0">この場所の飾りはまだ持っていません。<code>!ガチャ</code> で集められます。</p>' : '');
     const sel = KINDS.map(([k]) => SIM.eq[k] && G.BY_ID.get(SIM.eq[k])).filter(Boolean);
     const cn = (COLORS.find((c) => c[1].toLowerCase() === SIM.color.toLowerCase()) || [])[0];
     const lines = [cn ? `!色 ${cn}` : '', ...sel.map((it) => `!つける ${it.n}`)].filter(Boolean);

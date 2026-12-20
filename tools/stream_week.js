@@ -51,7 +51,8 @@ function countDay(dir, day, today, dry) {
 
 function build({ dir, st, idOf, labelOf, week, today, dry }) {
   const riders = st.riders || [];
-  const top = (arr, n = 5) => arr.filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, n);
+  // 部門ごとの上位30人（サイトでは10位まで出し、残りは「30位まで見る」で開く）
+  const top = (arr, n = 30) => arr.filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, n);
   const out = { week };
 
   // ガチャ・好感度

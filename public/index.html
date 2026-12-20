@@ -113,6 +113,7 @@ main.swl{animation:swl .22s ease-out}main.swr{animation:swr .22s ease-out}
 .f1{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
 .fn{display:flex;flex-direction:column;min-width:0;flex:1}.fn b{font-size:17px;overflow-wrap:anywhere}.fn em{font-style:normal;font-weight:800;font-size:18px;color:var(--acc)}
 .fface{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--line);flex:none}
+.fmore summary{cursor:pointer;margin-top:8px;font-size:14px;font-weight:800;color:var(--acc)}.fmore .f2{margin-top:6px}
 .f2{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
 .f2 a{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;padding:6px 2px;color:inherit;text-decoration:none;font-size:14px;border-bottom:1px dashed var(--line)}
 .f2 span{color:var(--sub);font-weight:800}.f2 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f2 em{font-style:normal;color:var(--sub);font-weight:700}
@@ -189,7 +190,7 @@ main.swl{animation:swl .22s ease-out}main.swr{animation:swr .22s ease-out}
 /* 好感度の絵 */
 .lvs{display:flex;flex-wrap:wrap;gap:6px}.lvs button{min-width:52px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;cursor:pointer}
 .lvs button.on{background:var(--band);color:#fff;border-color:var(--band)}.lvs button:disabled{opacity:.45;cursor:not-allowed}
-.gal{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}.gal img{width:100%;height:auto;border-radius:12px;background:var(--latte)}
+.gal{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}.gal img{width:100%;aspect-ratio:4/5;height:auto;object-fit:contain;border-radius:12px;background:var(--latte)}
 /* 宇宙の旅の歴史 */
 .sp-hist{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--latte);border-radius:14px;padding:14px}
 .sp-hist input{flex:1 1 280px;accent-color:var(--acc);min-height:32px}
