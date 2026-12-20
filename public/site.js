@@ -141,13 +141,23 @@ function ride(x, size) {
   let car = '';
   if (C && C.carFor) {
     const c = C.carFor(x.car, x.xp), gp = gearParts(x.eq || {}, c);
-    const len = (c.L + 14) * 1.9, s = Math.min(size ? 1.15 : 0.62, (size ? 150 : 96) / len);
-    car = `<span class="cvbox"><span class="mini" style="--s:${s.toFixed(3)}"><span class="car"><span class="gbox gaura">${gp.aura}</span><span class="body">${gp.tail}${C.carSVG(c, color(x.c), 1)}</span><span class="gbox groof">${gp.roof}</span></span></span></span>`;
+    // 飾りまで全部が枠に入るよう、絵の広がり（車の向きで前後 y・左右 x）を計算して縮める
+    const hl = (c.L + 14) * 0.95, hw = (c.W + 14) * 0.95;
+    let yt = -hl, yb = hl, xw = hw;
+    if (gp.aura) { yt = Math.min(yt, -131); yb = Math.max(yb, 131); xw = Math.max(xw, 131); }
+    if (gp.tail) { const ty = 98 + (c.L || 38) * 1.19 - 38 * 1.19; yb = Math.max(yb, (ty - 62 + 108) * 1.19); xw = Math.max(xw, 90); }
+    if (gp.roof) { yt = Math.min(yt, -hl - 10); xw = Math.max(xw, hw + 8); }
+    const W = size ? 200 : 132, H = size ? 118 : 76;   // 枠の大きさ（CSS の .ride と合わせる）
+    const s = Math.min(size ? 1.1 : 0.7, (W - 6) / (yb - yt), (H - 6) / (2 * xw)), dx = ((yt + yb) / 2) * s;
+    car = `<span class="cvbox"><span class="mini" style="--s:${s.toFixed(3)};--dx:${dx.toFixed(1)}"><span class="car"><span class="gbox gaura">${gp.aura}</span><span class="body">${gp.tail}${C.carSVG(c, color(x.c), 1)}</span><span class="gbox groof">${gp.roof}</span></span></span></span>`;
   }
   const n = x.st && CH[x.st];
   const seat = n ? `<img class="seat" alt="助手席：${esc(n)}" title="助手席：${esc(n)}" loading="lazy" src="img/face/${esc(x.sf || x.st + '_lv01_1')}.jpg">` : '';
   return `<span class="ride${size ? ' ' + size : ''}" title="${esc(carName(x))}${n ? '・助手席：' + esc(n) : ''}">${car}${seat}</span>`;
 }
+
+// 名前の幅（全角1・半角0.6として数える）。長い名前は文字を小さくして1行に収める
+function nameEm(n) { let w = 0; for (const ch of String(n || '')) w += ch.charCodeAt(0) > 255 ? 1 : 0.62; return Math.max(1, w).toFixed(1); }
 
 function nameTag(x) {
   const fk = x.eq && x.eq.frame && String(x.eq.frame).split(':')[1], A = window.GACHA_ART;
@@ -460,9 +470,9 @@ function showChars() {
   const N = M.affTopN || 30;
   const top = (c) => ((M.affTop || {})[c] || []).filter((r) => BY.get(r[0]));
   main.innerHTML = `<section class="sec"><h2>好感度</h2><p class="note">キャラは${Object.keys(CH).length}人。好感度は視聴者ごと・キャラごとで、おみやげを1個渡すと1上がります。月曜0時に、先週いちばん多く渡した人がそのキャラの「今週のお供」になります。ここには各キャラの上位${N}人を載せています。自分の好感度と順位は「<a href="#me">自分のページ</a>」で見られます。</p>
-  <div class="grid" style="margin-top:12px">${Object.keys(CH).map((c) => { const o = BY.get((M.otomo || {})[c]); const meta = (M.chars || []).find((m) => m.k === c); const L = top(c);
+  <div class="grid g3" style="margin-top:12px">${Object.keys(CH).map((c) => { const o = BY.get((M.otomo || {})[c]); const meta = (M.chars || []).find((m) => m.k === c); const L = top(c);
     return `<div class="card"><div class="ch" style="border:0;padding:0;margin-bottom:10px"><img alt="" src="${face(c, 6)}"><b>${esc(meta ? meta.full : CH[c])}</b><small>今週のお供</small><span>${o ? link(o) : '<small>まだいません</small>'}</span></div>
-    <ol class="rows full">${L.map(([i, v], k) => { const x = BY.get(i); return `<li class="${k >= 5 ? 'more5' : ''}"><a href="#d-${esc(i)}"><span class="rk">${k + 1}</span><span class="nm"><i class="dot" style="background:${color(x.c)}"></i><span>${esc(x.n)}</span></span><span class="v">Lv${affLv(v)}<small class="note"> ${num(v)}個</small></span></a></li>`; }).join('') || '<li class="note" style="padding:10px">まだ誰も渡していません</li>'}</ol>
+    <ol class="rows full">${L.map(([i, v], k) => { const x = BY.get(i); return `<li class="${k >= 5 ? 'more5' : ''}"><a href="#d-${esc(i)}"><span class="rk">${k + 1}</span><span class="nm"><i class="dot" style="background:${color(x.c)}"></i><span style="--n:${nameEm(x.n)}">${esc(x.n)}</span></span><span class="v">Lv${affLv(v)}<small class="note"> ${num(v)}個</small></span></a></li>`; }).join('') || '<li class="note" style="padding:10px">まだ誰も渡していません</li>'}</ol>
     ${L.length > 5 ? `<button class="more" type="button" data-open="1">${N}位まで見る</button>` : ''}</div>`; }).join('')}</div></section>
   <section class="sec"><h2>段階と呼び名</h2><div class="tabs" id="sc">${Object.entries(CH).map(([k, n]) => `<button type="button" data-k="${k}" class="${k === stageChar ? 'on' : ''}">${n}</button>`).join('')}</div><div id="st"></div>
   <p class="note">Lv5で名前を覚えてくれます。Lv6から私服、Lv18からカフェ店員の姿になります。<code>!絵 霊夢 6</code> で、今の段階までの好きな絵に変えられます。</p></section>`;
@@ -512,17 +522,32 @@ function showCommands() {
 function showDan() {
   const R = window.RANKS;
   if (!R) { main.innerHTML = '<p class="note">段位の部品を読み込めませんでした。</p>'; return; }
+  // 段位の一覧は配信の ranks.js（書き出しのたびに写す）。新しい段位が増えれば自動で出る
+  // まだ誰もたどり着いていない段位は隠す（いちばん上の人がいる段まで出す）
   const T = R.TIERS, cnt = {};
-  for (const x of D) { const k = R.of({ rideH: x.rh }); const key = k.tier + '-' + k.div; cnt[key] = (cnt[key] || 0) + 1; }
+  let maxT = 0, maxD = 0;
+  for (const x of D) {
+    const k = R.of({ rideH: x.rh });
+    cnt[k.tier + '-' + k.div] = (cnt[k.tier + '-' + k.div] || 0) + 1;
+    if (k.tier > maxT || (k.tier === maxT && k.div > maxD)) { maxT = k.tier; maxD = k.div; }
+  }
   const hrs = (h) => (h < 1 ? Math.round(h * 60) + '分' : (Math.round(h * 10) / 10) + '時間');
-  const top = D.filter((x) => R.of({ rideH: x.rh }).tier === T.length - 1).sort((a, b) => b.rh - a.rh);
-  main.innerHTML = `<section class="sec"><h2>段位図鑑</h2><p class="note">段位は、配信で車に乗っていた時間の合計で上がります。幻想郷の場所にちなんだ全${T.length}段位で、各段位は「参 → 弐 → 壱」の3段。800時間（時速50kmでちょうど日本一周ぶん）で最上位の「${esc(T[T.length - 1].name)}」になります。人数は、いまその段にいるドライバーの数です。</p>
-  <div class="dan">${T.map((t, i) => {
-    if (t.top) { const n = cnt[i + '-3'] || 0; return `<div class="card dant top"><img alt="" src="${R.icon({ tier: i, div: 3, key: 'v2-' + i })}"><div><b>${esc(t.name)}</b><small>${esc(t.en)}</small><p>${num(t.from)}時間から</p><p class="note">${num(n)}人</p>${top.length ? `<div class="hits">${top.slice(0, 12).map((x) => link(x)).join('')}</div>` : ''}</div></div>`; }
+  const ico = (i, d) => R.icon({ tier: i, div: d, key: 'v2-' + i + '-' + d });
+  const lead = D.filter((x) => { const k = R.of({ rideH: x.rh }); return k.tier === maxT && k.div === maxD; }).sort((a, b) => b.rh - a.rh);
+  const cards = T.slice(0, maxT + 1).map((t, i) => {
+    if (t.top) {
+      return '<div class="card dant top"><img alt="" src="' + R.icon({ tier: i, div: 3, key: 'v2-' + i }) + '"><div><b>' + esc(t.name) + '</b><small>' + esc(t.en) + '</small><p>' + num(t.from) + '時間から</p><p class="note">' + num(cnt[i + '-3'] || 0) + '人</p></div></div>';
+    }
     const span = T[i + 1].from - t.from;
-    return `<div class="card dant"><img alt="" src="${R.icon({ tier: i, div: 2, key: `v2-${i}-2` })}"><div><b>${esc(t.name)}</b><small>${esc(t.en)}</small>
-      <table class="dtab"><tbody>${[0, 1, 2].map((d) => `<tr><td><img alt="" src="${R.icon({ tier: i, div: d, key: `v2-${i}-${d}` })}"> ${R.DIV[d]}</td><td>${hrs(t.from + (span / 3) * d)}から</td><td>${num(cnt[i + '-' + d] || 0)}人</td></tr>`).join('')}</tbody></table></div></div>`;
-  }).join('')}</div></section>`;
+    const rows = [0, 1, 2].map((d) => (i === maxT && d > maxD)
+      ? '<tr class="lock"><td>🔒 ' + R.DIV[d] + '</td><td>？？？</td><td>—</td></tr>'
+      : '<tr><td><img alt="" src="' + ico(i, d) + '"> ' + R.DIV[d] + '</td><td>' + hrs(t.from + (span / 3) * d) + 'から</td><td>' + num(cnt[i + '-' + d] || 0) + '人</td></tr>').join('');
+    return '<div class="card dant"><img alt="" src="' + ico(i, i === maxT ? maxD : 2) + '"><div><b>' + esc(t.name) + '</b><small>' + esc(t.en) + '</small><table class="dtab"><tbody>' + rows + '</tbody></table></div></div>';
+  }).join('');
+  const more = maxT < T.length - 1
+    ? '<div class="card dant hid"><div class="q">？</div><div><b>この先の段位</b><small>？？？</small><p class="note">まだ誰もたどり着いていません。最初にたどり着く人が出ると、ここに現れます。</p></div></div>'
+    : '';
+  main.innerHTML = '<section class="sec"><h2>段位図鑑</h2><p class="note">段位は、配信で車に乗っていた時間の合計で上がります。幻想郷の場所にちなんだ段位で、各段位は「参 → 弐 → 壱」の3段。人数は、いまその段にいるドライバーの数です。まだ誰もたどり着いていない段位は隠してあります。</p><div class="dan">' + cards + more + '</div>' + (lead.length ? '<h3 style="margin:20px 0 8px">いちばん先を走っている人（' + esc(T[maxT].name) + (T[maxT].top ? '' : ' ' + R.DIV[maxD]) + '）</h3><div class="hits">' + lead.slice(0, 20).map((x) => link(x)).join('') + '</div>' : '') + '</section>';
 }
 
 // ---------- 町に着いた日時（本人だけ。1周目） ----------
