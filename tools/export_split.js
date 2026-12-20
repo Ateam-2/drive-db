@@ -11,7 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync, execFileSync } = require('child_process');
-const { STATE, loadConfig, readJson, writeJson, log, api, hashOf } = require('./lib_common');
+const { STATE, loadConfig, readJson, writeJson, log, api, hashOf, driverIdOf } = require('./lib_common');
 
 const args = new Set(process.argv.slice(2));
 const MODE_PRIVATE = args.has('--private');
@@ -20,7 +20,8 @@ const FULL = args.has('--full');
 const DRY = args.has('--dry-run');
 const CHARS = ['reimu', 'marisa', 'sakuya', 'remilia', 'youmu', 'cirno', 'flandre'];
 const PRIVATE_KEYS = ['it', 'a', 'gv', 'inv', 'eq', 's', 'b', 'bt', 'g', 'n1', 'p'];
-const PUBLIC_KEYS = ['i', 'n', 'c', 'km', 't', 'w', 'm', 'xp', 'rh', 'car', 'd', 'f'];
+// 2026-12-20：一番乗り（f）は公開しない。助手席のキャラ（st）と顔の絵（sf）を足した
+const PUBLIC_KEYS = ['i', 'n', 'c', 'km', 't', 'w', 'm', 'xp', 'rh', 'car', 'd', 'st', 'sf'];
 const LIB_FILES = ['gacha.js', 'gacha_art.js', 'gacha_winter.js', 'ranks.js', 'items_japan.js', 'item_icons.js'];
 const CHUNK = 200;
 
@@ -32,13 +33,16 @@ function countBits(b64) {
 const sumAff = (a) => Object.values(a || {}).reduce((s, v) => s + (+v || 0), 0);
 
 // ---------- 分ける ----------
-function split(drivers, meta, cfg) {
+function split(drivers, meta, cfg, ex) {
   const pub = [], priv = new Map();
   const topN = cfg.affTop || 30;
   // キャラごとの好感度の順位（本人用に自分の順位を入れる）
   const affRank = {};
   const affTop = {};
-  for (const c of CHARS) {
+  // 配信から読めたら、配信の全部のキャラ（早苗・諏訪子・天子・神綺も）で数える
+  const chars = ex ? Object.keys(ex.names) : CHARS;
+  if (ex) for (const x of drivers) { const e = x && ex.byId.get(x.i); if (e) Object.assign(x, e); } // 車・助手席・全キャラの好感度
+  for (const c of chars) {
     const L = drivers.filter((x) => x.a && x.a[c] > 0).sort((p, q) => q.a[c] - p.a[c]);
     affRank[c] = new Map();
     L.forEach((x, k) => affRank[c].set(x.i, k + 1));
@@ -54,7 +58,7 @@ function split(drivers, meta, cfg) {
     const q = {};
     for (const k of PRIVATE_KEYS) if (x[k] !== undefined) q[k] = x[k];
     const ar = {};
-    for (const c of CHARS) if (affRank[c].has(x.i)) ar[c] = affRank[c].get(x.i);
+    for (const c of chars) if (affRank[c].has(x.i)) ar[c] = affRank[c].get(x.i);
     q.ar = ar;
     priv.set(x.i, q);
   }
@@ -62,7 +66,113 @@ function split(drivers, meta, cfg) {
   delete m.firsts; // 町ごとの一番乗りは載せない
   m.affTop = affTop;
   m.affTopN = topN;
+  if (ex) {
+    m.otomo = { ...(meta.otomo || {}), ...ex.otomo };
+    m.seatNames = Object.fromEntries(Object.entries(ex.names).map(([k, v]) => [k, v.n]));
+    // キャラの称号：配信の data/lines/<キャラ>.json から、全部のキャラの分
+    const old = new Map((meta.chars || []).map((c) => [c.k, c]));
+    m.chars = chars.map((k) => ex.chars.get(k) || old.get(k) || { k, full: ex.names[k].full, titles: [] });
+  }
   return { pub, priv, meta: m };
+}
+
+// ---------- 配信プログラムから、車の絵と助手席のキャラを読む（2026-12-20） ----------
+// 配信フォルダ（config の exportCwd）の app.js・data/save/state.json・assets/aff を「読むだけ」。何も書き換えない。
+//   ・車：配信の画面と同じ車（スパチャの車があればそれ）。絵の部品は app.js から public/lib/car.js に写す
+//   ・助手席：r.aff.seat のキャラと、配信の画面と同じ顔の絵（assets/aff/face）
+// スパチャの金額と車の対応（SC_CARS の min）はサイトに出さない。
+const idOfCh = (cfg, ch) => driverIdOf(cfg, ch);
+function sliceBetween(src, start, end) {
+  const a = src.indexOf(start);
+  if (a < 0) throw new Error('app.js に見つかりません: ' + start);
+  const b = src.indexOf(end, a + start.length);
+  if (b < 0) throw new Error('app.js に見つかりません: ' + end);
+  return src.slice(a, b);
+}
+function streamExtras(cfg) {
+  const dir = cfg.exportCwd;
+  if (!dir) throw new Error('config.json の exportCwd（配信フォルダ）がありません');
+  const app = fs.readFileSync(path.join(dir, 'app.js'), 'utf8');
+  // 車の一覧と絵（純粋な関数だけを切り出す）
+  const free = sliceBetween(app, 'const FREE_CARS = [', '];') + '];';
+  const scFull = sliceBetween(app, 'const SC_CARS = [', '];') + '];';
+  const draw = sliceBetween(app, 'function carSVG(car, color, scale) {', '\nconst level =');
+  const vm = require('vm');
+  const box = {};
+  vm.runInNewContext(`${free}\n${scFull}\nthis.FREE_CARS = FREE_CARS; this.SC_CARS = SC_CARS;`, box);
+  const FREE = box.FREE_CARS, SC = box.SC_CARS;
+  if (!Array.isArray(FREE) || FREE.length < 5 || !Array.isArray(SC)) throw new Error('app.js の車の一覧が読めませんでした');
+  // サイト用：min（スパチャの金額）を取り除いた一覧
+  const scPub = SC.map(({ min, ...c }) => c);
+  const carJs = `// 車の絵（配信の app.js から export_split.js が自動で写したもの。手で直さないでください）
+(function () {
+'use strict';
+const FREE_CARS = ${JSON.stringify(FREE)};
+const SC_CARS = ${JSON.stringify(scPub)};
+${draw.trim()}
+const ALL = new Map([...FREE_CARS, ...SC_CARS].map((c) => [c.kind, c]));
+const level = (xp) => Math.floor(Math.sqrt((+xp || 0) / 60)) + 1;
+// 公開データの car（車の種類）と xp（レベル＝旅の装備）から、配信と同じ車を作る
+function carFor(kind, xp) { const base = ALL.get(kind) || FREE_CARS[0], lv = level(xp); return { ...base, gear: lv >= 20 ? 2 : lv >= 10 ? 1 : 0 }; }
+window.CARSIM = { FREE_CARS, SC_CARS, carSVG, carFor, byKind: (k) => ALL.get(k) || null };
+})();
+`;
+  // 写した絵が動くか、ここで1台ずつ描いて確かめる（だめなら今の car.js のまま）
+  const test = { window: {} };
+  vm.runInNewContext(carJs, test);
+  for (const c of [...FREE, ...scPub]) {
+    const s = test.window.CARSIM.carSVG(test.window.CARSIM.carFor(c.kind, 60 * 25 * 25), '#5cc8f0', 1);
+    if (!/^<svg[\s\S]*<\/svg>$/.test(s)) throw new Error('車の絵を描けませんでした: ' + c.kind);
+  }
+
+  // 顔の絵：配信と同じ選び方（app.js の faceSrc：その段階から下がって最初にある絵）
+  const affDir = path.join(dir, 'assets', 'aff');
+  const IDX = readJson(path.join(affDir, 'index.json'), {});
+  const TH = [0, 0, 20, 50, 100, 170, 240, 320, 400, 500, 610, 720, 830, 960, 1090, 1230, 1370, 1520, 1670, 1830, 2000];
+  const lvOf = (p) => { let lv = 1; while (lv < 20 && p >= TH[lv + 1]) lv++; return lv; };
+  const faceOf = (c, lv) => {
+    for (let l = lv; l >= 1; l--) { const a = IDX[c] && IDX[c][String(l)]; if (a && a.length) return `${c}_lv${String(l).padStart(2, '0')}_${a[0][0]}`; }
+    return '';
+  };
+  // キャラの名前（サイトにないキャラも出せるように）
+  const names = {};
+  for (const m of app.matchAll(/\{ k: '([a-z]+)', n: '([^']+)', full: '([^']+)', en: '([^']+)'/g)) names[m[1]] = { n: m[2], full: m[3] };
+
+  const st = JSON.parse(fs.readFileSync(path.join(dir, 'data', 'save', 'state.json'), 'utf8'));
+  const byId = new Map();
+  for (const r of st.riders || []) {
+    if (!r || !r.id) continue;
+    let car = null;
+    for (const x of SC) if ((r.sc || 0) >= x.min) car = x.kind; // 配信の scCarOf と同じ
+    const o = {};
+    if (car) o.car = car;
+    const a = r.aff || {}, c = a.seat && names[a.seat] ? a.seat : null;
+    if (c) {
+      const lv = lvOf((a.p && a.p[c]) || 0), s = a.pic && a.pic[c], pl = s >= 1 && s <= lv ? s : lv; // 配信の picLv と同じ
+      o.st = c;
+      const f = faceOf(c, pl);
+      if (f && fs.existsSync(path.join(affDir, 'face', f + '.jpg'))) o.sf = f;
+    }
+    // 好感度：export_site.js は7人分だけなので、全部のキャラの分をここで入れ直す（本人用。公開は上位だけ）
+    const pa = {};
+    for (const k of Object.keys(names)) if (a.p && a.p[k] > 0) pa[k] = Math.round(a.p[k]);
+    o.a = pa;
+    byId.set(idOfCh(cfg, r.id), o);
+  }
+  const chars = new Map();
+  for (const k of Object.keys(names)) {
+    const j = readJson(path.join(dir, 'data', 'lines', k + '.json'), null);
+    if (!j) continue;
+    const titles = [];
+    for (let lv = 1; lv <= 20; lv++) titles.push((j.levelup && j.levelup[String(lv)] && j.levelup[String(lv)].title) || '');
+    chars.set(k, { k, full: j.name || names[k].full, titles });
+  }
+  // 好感度の一覧で使う顔（Lv1・6・18）。サイトの face() と同じ名前で置く
+  const listFaces = [];
+  for (const k of Object.keys(names)) for (const lv of [1, 6, 18]) { const f = faceOf(k, lv); if (f) listFaces.push([f, `${k}_lv${String(lv).padStart(2, '0')}_1`]); }
+  // 今週のお供：全部のキャラの分
+  const otomo = Object.fromEntries(Object.entries((st.affOtomo && st.affOtomo.m) || {}).filter(([c]) => names[c]).map(([c, id]) => [c, idOfCh(cfg, id)]));
+  return { byId, carJs, names, chars, listFaces, otomo, faceDir: path.join(affDir, 'face') };
 }
 
 // ---------- 今週の急上昇（先週の距離を取っておく） ----------
@@ -143,7 +253,7 @@ async function sendPrivate(cfg, priv) {
 // ---------- 公開用を GitHub に送る ----------
 function git(repo, ...a) { return execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
 
-function sendPublic(cfg, src, out) {
+function sendPublic(cfg, src, out, ex) {
   const repo = cfg.repoDir;
   const site = path.join(repo, 'public');
   if (!fs.existsSync(path.join(site, 'index.html'))) throw new Error(`repoDir に public/index.html が見つかりません: ${repo}`);
@@ -156,6 +266,19 @@ function sendPublic(cfg, src, out) {
   }
   const faces = path.join(src, 'img', 'face');
   if (fs.existsSync(faces)) for (const f of fs.readdirSync(faces)) if (/\.(jpg|png|webp)$/i.test(f)) fs.copyFileSync(path.join(faces, f), path.join(site, 'img', 'face', f));
+  // 車の絵（配信の app.js から）と、助手席のキャラの顔（使っている分だけ）
+  if (ex) {
+    fs.writeFileSync(path.join(site, 'lib', 'car.js'), ex.carJs);
+    const need = new Set(out.pub.map((p) => p.sf).filter(Boolean));
+    for (const [from, as] of ex.listFaces) {
+      const to = path.join(site, 'img', 'face', as + '.jpg');
+      if (!fs.existsSync(to)) fs.copyFileSync(path.join(ex.faceDir, from + '.jpg'), to);
+    }
+    for (const f of need) {
+      const to = path.join(site, 'img', 'face', f + '.jpg');
+      if (!fs.existsSync(to)) fs.copyFileSync(path.join(ex.faceDir, f + '.jpg'), to);
+    }
+  }
   log(`公開用: ${out.pub.length} 人分を書き出しました`);
   if (DRY || cfg.gitPush === false) return;
   // 念のため：全員分の drivers.json がリポジトリに入っていたら送らない
@@ -200,11 +323,14 @@ async function run(cfg) {
   const drivers = JSON.parse(fs.readFileSync(path.join(src, 'data', 'drivers.json'), 'utf8'));
   const meta = JSON.parse(fs.readFileSync(path.join(src, 'data', 'meta.json'), 'utf8'));
   if (!Array.isArray(drivers) || !drivers.length) throw new Error('drivers.json が空です');
-  const out = split(drivers, meta, cfg);
+  // 車の絵と助手席のキャラ（読めなくても、ほかの書き出しは続ける）
+  let ex = null;
+  try { ex = streamExtras(cfg); } catch (e) { log('車と助手席のキャラを読めませんでした（今回はなしで書き出します）: ' + e.message); }
+  const out = split(drivers, meta, cfg, ex);
   out.meta.rise = weekly(drivers, meta);
   let ok = true;
   if (MODE_PRIVATE) ok = (await sendPrivate(cfg, out.priv)) && ok;
-  if (MODE_PUBLIC) sendPublic(cfg, src, out);
+  if (MODE_PUBLIC) sendPublic(cfg, src, out, ex);
   process.exitCode = ok ? 0 : 1;
 }
 

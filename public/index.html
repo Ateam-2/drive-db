@@ -94,6 +94,19 @@ main.wrap{padding-top:24px;padding-bottom:60px}
 .champs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
 .champs a{text-decoration:none}
 .champs small{color:var(--sub);display:block}
+/* ランキングの車と助手席のキャラ（2026-12-20） */
+#board .rows li a{grid-template-columns:3em 104px minmax(0,1fr) auto}
+.ride{position:relative;display:flex;align-items:center;justify-content:center;width:104px;height:50px;flex:none}
+.ride .cv{flex:none;position:relative;width:var(--l);height:var(--w);transform:scale(1.05)}
+.ride .cv svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
+.ride .seat{position:absolute;right:-4px;top:-6px;width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);background:#fff}
+.ride.big{width:170px;height:84px;margin:8px auto}
+.ride.big .cv{transform:scale(1.7)}
+.ride.big .seat{width:52px;height:52px;right:-10px;top:-10px;border-width:3px}
+.dhead .ride.big{margin:0}
+.pod .ride.big{max-width:100%}
+@media (max-width:760px){.pod .ride.big{width:110px;height:62px}.pod .ride.big .cv{transform:scale(1.1)}.pod .ride.big .seat{width:38px;height:38px;right:-4px;top:-6px}}
+@media (max-width:480px){#board .rows li a{grid-template-columns:2.2em 72px minmax(0,1fr) auto;gap:8px}.ride{width:72px;height:42px}.ride .cv{transform:scale(.75)}.ride .seat{width:26px;height:26px;right:-4px;top:-4px}.ride.big{width:96px;height:58px}.ride.big .cv{transform:scale(.95)}.ride.big .seat{width:34px;height:34px;right:-6px;top:-6px}}
 </style>
 <main class="wrap" id="main"><p class="note">読み込み中…</p></main>
 
@@ -109,7 +122,7 @@ footer a{color:#fff}
 
 <style>
 /* ドライバーのページ */
-.dhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--latte);border-radius:18px;padding:18px}
+.dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--latte);border-radius:18px;padding:18px}
 .dhead img{width:84px;height:84px}
 .dhead h2{font-size:clamp(28px,5vw,44px);overflow-wrap:anywhere}
 .dhead .sub{color:var(--sub);font-weight:700}

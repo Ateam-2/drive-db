@@ -23,3 +23,9 @@ CREATE TABLE IF NOT EXISTS link_codes (
   created_at INTEGER NOT NULL
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS link_codes_sub ON link_codes (google_sub);
+
+-- 訪問者数（日ごとの人数だけ。/api/visit が無ければ自分で作る）
+CREATE TABLE IF NOT EXISTS visits (
+  day TEXT PRIMARY KEY,          -- 日本の日付 YYYY-MM-DD
+  n   INTEGER NOT NULL
+) WITHOUT ROWID;
