@@ -129,12 +129,35 @@ function showTop() {
       <small class="hrk">${esc(rk(x))}・乗った日 ${num(x.d)}日${x.sk > 1 ? `・${num(x.sk)}日連続` : ''}</small>
       <span class="hwhy">${why(r)}</span>${bar(r)}</a>`; }).join('')}</div>`
     : '<p class="note">今週はまだ誰も走っていません。いま乗れば、ここにいちばんに名前が載ります。</p>'}
-    ${rest.length ? `<ol class="rows hotl">${rest.map((r, k) => { const x = BY.get(r[0]); return `<li><a href="#d-${esc(x.i)}"><span class="rk">${k + 4}</span>${ride(x)}<span class="nm">${nameTag(x)}</span><span class="v">${R.ready && r[3] > 0 ? '+' + km(r[1]) : km(r[2])}</span></a></li>`; }).join('')}</ol>` : ''}
+  </section>
+  ${featHtml()}
+  <section class="sec">${rest.length ? `<h2 style="font-size:22px">${R.ready ? '距離の急上昇' : '今週よく走っている人'}（4位から）</h2><ol class="rows hotl">${rest.map((r, k) => { const x = BY.get(r[0]); return `<li><a href="#d-${esc(x.i)}"><span class="rk">${k + 4}</span>${ride(x)}<span class="nm">${nameTag(x)}</span><span class="v">${R.ready && r[3] > 0 ? '+' + km(r[1]) : km(r[2])}</span></a></li>`; }).join('')}</ol>` : ''}
   </section>
   ${champ ? `<section class="sec"><div class="risechamp"><small>先週（${fmtD(last.k)}〜）の急上昇王</small>${link(champ)}<b>前の週より +${km(last.gain)}</b></div></section>` : ''}
   ${nb.length ? `<section class="sec"><h2 style="font-size:22px">今週はじめて乗った人</h2><p class="note">ようこそ。いっしょに日本一周しましょう。</p><div class="hits">${nb.map(([i, w]) => link(BY.get(i), `<small class="note">&nbsp;${km(w)}</small>`)).join('')}</div></section>` : ''}
   ${memberHtml()}
   <section class="sec hgo"><a href="#home">ランキング・ドライバー検索へ</a><a href="#space">みんなで走った宇宙の旅へ</a><a href="#chars">キャラの好感度へ</a></section>`;
+}
+
+// 部門ごとの注目（今週のガチャ・好感度・コメント・コマンド。書き出し側で数えた M.feat）
+function featHtml() {
+  const F = M.feat || {};
+  const CATS = [
+    ['g', '🎰', 'ガチャをいちばん回した', (r) => num(r[1]) + '回'],
+    ['a', '💝', '好感度をいちばん上げた', (r) => (CH[r[2]] ? esc(CH[r[2]]) + 'へ ' : '') + '+' + num(r[1])],
+    ['c', '💬', 'いちばんおしゃべりした', (r) => num(r[1]) + 'コメント'],
+    ['k', '⌨️', 'コマンドをいちばん打った', (r) => num(r[1]) + '回'],
+  ];
+  const cards = CATS.map(([k, ic, t, v]) => {
+    const L = (F[k] || []).filter((r) => BY.get(r[0]));
+    if (!L.length) return '';
+    const x = BY.get(L[0][0]), fc = k === 'a' && CH[L[0][2]] ? `<img class="fface" alt="${esc(CH[L[0][2]])}" src="${face(L[0][2], 1)}">` : '';
+    return `<div class="fcat"><small class="ft">${ic} ${t}</small>
+      <a class="f1" href="#d-${esc(x.i)}">${ride(x)}<span class="fn"><b>${nameTag(x)}</b><em>${v(L[0])}</em></span>${fc}</a>
+      ${L.length > 1 ? `<ol class="f2">${L.slice(1).map((r, j) => `<li><a href="#d-${esc(r[0])}"><span>${j + 2}</span><b>${esc(BY.get(r[0]).n)}</b><em>${v(r)}</em></a></li>`).join('')}</ol>` : ''}</div>`;
+  }).filter(Boolean);
+  if (!cards.length) return '';
+  return `<section class="sec"><h2 style="font-size:22px">部門ごとの注目</h2><p class="note">今週（月曜0時から）の数です。コメントは中身ではなく、件数だけを数えています。</p><div class="fcats">${cards.join('')}</div></section>`;
 }
 
 // メンバーシップの紹介（強く勧めず、旅の「席」として静かに置く）

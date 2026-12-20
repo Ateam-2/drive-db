@@ -215,7 +215,7 @@ window.CARSIM = { FREE_CARS, SC_CARS, carSVG, carFor, byKind: (k) => ALL.get(k) 
   // 今週のお供：全部のキャラの分
   const otomo = Object.fromEntries(Object.entries((st.affOtomo && st.affOtomo.m) || {}).filter(([c]) => names[c]).map(([c, id]) => [c, idOfCh(cfg, id)]));
   // 連続日数・町に着いた日時・URレア・宇宙の旅の歴史など（stream_more.js）
-  let more = null, stops = null;
+  let more = null, stops = null, feat = null;
   try {
     const gbox = { window: {} };
     vm.runInNewContext(fs.readFileSync(path.join(dir, 'gacha.js'), 'utf8'), gbox);
@@ -223,9 +223,15 @@ window.CARSIM = { FREE_CARS, SC_CARS, carSVG, carFor, byKind: (k) => ALL.get(k) 
     const day = new Date((st.savedAt || Date.now()) + 9 * 3600e3).toISOString().slice(0, 10);
     const totalKm = riders.reduce((a, r) => a + (+r.km || 0), 0);
     const todayKm = riders.reduce((a, r) => a + (r.today && r.today.k === day ? +r.today.km || 0 : 0), 0);
+    try {
+      // 今週の注目（ガチャ・好感度・コメント・コマンド）。月曜0時（日本時間）から
+      const d = new Date(day + 'T00:00:00Z'), wk = new Date(d - ((d.getUTCDay() + 6) % 7) * 86400e3).toISOString().slice(0, 10);
+      feat = require('./stream_week').build({ dir, st, idOf: (ch) => idOfCh(cfg, ch), labelOf: (r) => r.nick || r.name, week: wk, today: day, dry: DRY });
+    } catch (e) { log('今週の注目を作れませんでした: ' + (e && e.stack || e)); }
     const b = require('./stream_more').build({ dir, st, labelOf: (r) => r.nick || r.name, idOf: (ch) => idOfCh(cfg, ch), today: day, gachaItems: gbox.window.GACHA && gbox.window.GACHA.ITEMS, totalKm, todayKm });
     for (const [i, o] of b.byId) byId.set(i, { ...(byId.get(i) || {}), ...o });
     more = b.meta; stops = b.stops;
+    if (feat) more.feat = feat;
   } catch (e) { log('連続日数・到着日時などを作れませんでした: ' + (e && e.stack || e)); }
   return { byId, carJs, names, chars, listFaces, otomo, more, stops, faceDir: path.join(affDir, 'face') };
 }

@@ -99,6 +99,15 @@ main.swl{animation:swl .22s ease-out}main.swr{animation:swr .22s ease-out}
 .hotl{margin-top:10px}.rows.hotl li a{grid-template-columns:3em 132px minmax(0,1fr) auto}
 @media (max-width:480px){.rows.hotl li a{grid-template-columns:2.2em 82px minmax(0,1fr) auto;gap:8px}}
 @media (max-width:600px){.hotc{display:grid;grid-template-columns:auto minmax(0,1fr);text-align:left;align-items:center;gap:2px 12px;padding:12px}.hotc .ride.big{--k:.55;width:110px;height:65px;margin:0;grid-row:1/span 5;grid-column:1}.hotc>*:not(.ride){grid-column:2}.hotc .ride.big .seat{width:34px;height:34px;right:-6px;top:-8px;border-width:2px}.hnm{font-size:16px}.hrk{font-size:12px}.hwhy{font-size:14px}}
+.fcats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));margin-top:12px}
+.fcat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.ft{display:block;font-weight:800;color:var(--acc);margin-bottom:8px}
+.f1{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.fn{display:flex;flex-direction:column;min-width:0;flex:1}.fn b{font-size:17px;overflow-wrap:anywhere}.fn em{font-style:normal;font-weight:800;font-size:18px;color:var(--acc)}
+.fface{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--line);flex:none}
+.f2{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.f2 a{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;padding:6px 2px;color:inherit;text-decoration:none;font-size:14px;border-bottom:1px dashed var(--line)}
+.f2 span{color:var(--sub);font-weight:800}.f2 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f2 em{font-style:normal;color:var(--sub);font-weight:700}
 .seats{border-top:1px dashed var(--line);padding-top:26px}.seats h2{font-size:22px}
 .seatc{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:12px}
 .seat1{padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--acc) 5%,var(--card));border:1px solid var(--line)}
