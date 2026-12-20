@@ -1,0 +1,11 @@
+{
+  "siteUrl": "https://drive-db.pages.dev",
+  "adminSecret": "ここにCloudflareに入れたADMIN_SECRETと同じ長い合言葉",
+  "repoDir": "C:\\drive-db",
+  "sourceDir": "C:\\drive-db-export",
+  "exportCommand": "node tools\\export_site.js C:\\drive-db-export",
+  "exportCwd": "C:\\Users\\ここはあなたのユーザー名\\youtubeLive",
+  "affTop": 30,
+  "gitPush": true,
+  "driverId": { "algo": "", "encoding": "hex", "prefix": "", "length": 10 }
+}

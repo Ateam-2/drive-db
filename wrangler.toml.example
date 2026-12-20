@@ -1,0 +1,17 @@
+# 雛形です。手順書のやり方（Cloudflare の画面で D1 と秘密を設定する）なら、このファイルは使いません。
+# コマンド（wrangler）で管理したくなったときだけ、名前を wrangler.toml に変えて database_id を入れてください。
+# 注意: wrangler.toml を置くと、画面で設定した D1 の結びつけより、このファイルが優先されます。
+name = "drive-db"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "drive-db"
+database_id = "ここにD1のデータベースID"
+
+[vars]
+GOOGLE_CLIENT_ID = "ここにGoogleのクライアントID.apps.googleusercontent.com"
+PRIVACY_URL = ""
+
+# ADMIN_SECRET と SESSION_SECRET は秘密なので、ここには書かない（画面の「暗号化」で入れる）

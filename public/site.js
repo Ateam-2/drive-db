@@ -1,0 +1,607 @@
+// 日本一周ドライブ データベース：画面を作る
+{
+const $ = (s) => document.querySelector(s);
+const main = $('#main');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v) => Math.round(v).toLocaleString('ja-JP');
+const km = (v) => (v < 10 ? v.toFixed(1) : num(v)) + ' km';
+const kmH = (v) => `${v < 10 ? v.toFixed(1) : num(v)}<small class="u">km</small>`;
+const pct = (v) => Math.max(0, Math.min(100, v)).toFixed(1) + '%';
+const color = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#b9a598');
+const LIVE = 'https://www.youtube.com/@Ateam-0/live';
+
+const PREFS = ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県', '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県', '鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県', '福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'];
+const CARS = [[1, 'old', 'おんぼろ軽'], [3, 'kei', '軽自動車'], [5, 'keivan', '軽ワゴン'], [8, 'compact', 'コンパクトカー'], [12, 'wagon', 'ステーションワゴン'], [16, 'minivan', 'ミニバン'], [20, 'classic', 'クラシックカー'], [25, 'rally', 'ラリーカー'], [30, 'camper', 'キャンピングカー'], [40, 'legend', '旅の伝説号']];
+const CH = { reimu: '霊夢', marisa: '魔理沙', sakuya: '咲夜', remilia: 'レミリア', youmu: '妖夢', cirno: 'チルノ', flandre: 'フランドール' };
+const TH = [0, 0, 20, 50, 100, 170, 240, 320, 400, 500, 610, 720, 830, 960, 1090, 1230, 1370, 1520, 1670, 1830, 2000];
+const affLv = (p) => { let lv = 1; while (lv < 20 && p >= TH[lv + 1]) lv++; return lv; };
+const face = (c, lv) => `img/face/${c}_lv${lv >= 18 ? '18' : lv >= 6 ? '06' : '01'}_1.jpg`;
+const level = (xp) => Math.floor(Math.sqrt(xp / 60)) + 1;
+
+let D = [], M = {}, BY = new Map(), RANK = {}, codes = [], codeIdx = new Map();
+let ME = null; // 自分のページのデータ（ログインして連携した本人だけ。/api/me から）
+const RANK_KEYS = ['km', 't', 'w', 'm', 'ic', 'f', 'ga', 'rh', 'xp', 'd'];
+
+// ---------- 読み込み ----------
+// 公開データ（public.json）には本人用の項目（おみやげの中身・好感度の内訳・飾り・豆など）は入っていない
+Promise.all([fetch('data/public.json').then((r) => r.json()), fetch('data/meta.json').then((r) => r.json())]).then(([d, m]) => {
+  D = d; M = m; codes = m.codes; codes.forEach((c, i) => codeIdx.set(c, i));
+  for (const x of D) { BY.set(x.i, x); x.ic = x.ic || 0; x.ga = x.ga || 0; }
+  for (const k of RANK_KEYS) {
+    const s = D.filter((x) => x[k] > 0).sort((a, b) => b[k] - a[k]);
+    RANK[k] = { list: s, pos: new Map(s.map((x, i) => [x.i, i + 1])) };
+  }
+  const t = new Date(m.savedAt);
+  $('#stamp').textContent = `ドライバー ${num(D.length)}人・${t.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 時点のデータ`;
+  route();
+}).catch(() => { main.innerHTML = '<p class="note">データを読み込めませんでした。少し待ってから読み込み直してください。</p>'; });
+
+function bitsOf(b64) { const s = atob(b64 || ''); const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+function countBits(b64) { let n = 0; for (const v of bitsOf(b64)) { let x = v; while (x) { n += x & 1; x >>= 1; } } return n; }
+const has = (bytes, i) => !!(bytes[i >> 3] & (1 << (i & 7)));
+
+// ---------- 画面の切り替え ----------
+window.addEventListener('hashchange', route);
+function route() {
+  if (!D.length) return;
+  clearTimeout(mePoll);
+  const h = location.hash.slice(1) || 'home';
+  const v = h.startsWith('d-') ? 'driver' : h.startsWith('omiyage') ? 'omiyage' : h.startsWith('sim') ? 'sim' : h;
+  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === v));
+  if (v === 'driver') showDriver(h.slice(2));
+  else if (v === 'me') showMe();
+  else if (v === 'chars') showChars();
+  else if (v === 'omiyage') showOmiyage(h.split('-')[1]);
+  else if (v === 'deco') showDeco();
+  else if (v === 'sim' || h.startsWith('sim-')) showSim(h.startsWith('sim-') ? h.slice(4) : '');
+  else if (v === 'commands') showCommands();
+  else if (v === 'updates') showUpdates();
+  else if (v === 'space') showSpace();
+  else showHome();
+  if (v !== 'home') window.scrollTo(0, 0);
+}
+const link = (x, extra = '') => `<a class="chip" href="#d-${esc(x.i)}"><i class="dot" style="background:${color(x.c)}"></i>${esc(x.n)}${extra}</a>`;
+
+// ---------- ランキング・検索 ----------
+const rkName = (h) => (window.RANKS ? RANKS.of({ rideH: h }).full : num(h) + '時間');
+const BOARDS = [['t', '今日', km], ['w', '今週', km], ['m', '今月', km], ['km', '通算', km], ['ga', '渡したおみやげ', (v) => num(v) + '個'], ['ic', '集めたおみやげ', (v) => num(v) + '種'], ['rh', '段位', rkName], ['xp', 'レベル', (v) => 'Lv' + level(v)], ['d', '乗った日数', (v) => num(v) + '日'], ['f', '一番乗り', (v) => num(v) + 'か所']];
+let board = 'w', shown = 30;
+function showHome() {
+  main.innerHTML = `
+  <section class="sec">
+    <form class="search" id="sf"><label for="q">ドライバーを探す</label><input id="q" type="search" placeholder="配信で表示されている名前" autocomplete="off"></form>
+    <div class="hits" id="hits"></div>
+  </section>
+  <section class="sec">${earthCard()}</section>
+  ${(window.UPDATES || []).length ? `<section class="sec"><h2 style="font-size:22px">最新のアップデート</h2><div class="news">${UPDATES.slice(0, 3).map((u, i) => `<a href="#updates"><small>${fmtD(u.d)}・${esc(u.tag)}</small><b>${esc(u.t)}</b></a>`).join('')}</div></section>` : ''}
+  <section class="sec"><h2>ランキング</h2>
+    <div class="tabs" id="bt">${BOARDS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === board ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div id="board"></div>
+  </section>
+  <section class="sec"><h2>今週の急上昇</h2><div id="rise"></div></section>
+  <section class="sec"><h2>歴代の王者</h2><div class="champs" id="champs"></div></section>`;
+  const q = $('#q');
+  q.addEventListener('input', () => hits(q.value));
+  $('#sf').addEventListener('submit', (e) => { e.preventDefault(); const r = find(q.value); if (r.length) location.hash = 'd-' + r[0].i; });
+  $('#bt').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; board = b.dataset.k; shown = 30; $('#bt').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); drawBoard(); });
+  drawBoard(); drawRise(); drawChamps();
+}
+
+// みんなで地球◯周（全員の通算距離の合計。くわしくは宇宙の旅）
+function earthCard() {
+  const total = D.reduce((a, x) => a + (+x.km || 0), 0), laps = total / 40075;
+  const left = 40075 * Math.floor(laps + 1) - total, moon = total / 768800;
+  return `<a class="earth" href="#space"><small>みんなの合計 ${num(total)} km</small><b>地球 ${num(Math.floor(laps) + 1)} 周目</b>
+    <span>次の1周まであと ${num(left)} km・月まで ${moon < 100 ? moon.toFixed(1) : num(moon)} 往復ぶん</span>
+    <div class="bar"><i style="width:${pct((laps % 1) * 100)}"></i></div><em>宇宙の旅を見る →</em></a>`;
+}
+
+// 今週の急上昇：先週も乗った人のうち、先週の距離からいちばん伸びた人。先週乗っていない人は「今週の新人」
+function drawRise() {
+  const R = M.rise || {}, el = $('#rise');
+  const last = (R.hist || []).length ? R.hist[R.hist.length - 1] : null;
+  const champ = last && last.k === R.prevWeek && BY.get(last.i);
+  const live = (R.live || []).filter((r) => BY.get(r[0]));
+  const nb = (R.newbies || []).filter((r) => BY.get(r[0]));
+  const hist = (R.hist || []).slice().reverse().filter((h) => BY.get(h.i)).slice(0, 8);
+  el.innerHTML = `${champ ? `<div class="risechamp"><small>先週（${fmtD(last.k)}〜）の急上昇王</small>${link(champ)}<b>前の週より +${km(last.gain)}</b></div>` : ''}
+  ${!R.ready ? '<p class="note">先週の記録を取り始めたところです。1週間たつと、先週より距離を伸ばしている人をここで紹介します。</p>'
+    : live.length ? `<ol class="rows">${live.map(([i, g, w, lw], k) => { const x = BY.get(i); return `<li><a href="#d-${esc(i)}"><span class="rk">${k + 1}</span><span class="nm"><i class="dot" style="background:${color(x.c)}"></i><span>${esc(x.n)}</span></span><span class="v">+${km(g)}<small class="note"> 先週 ${km(lw)}</small></span></a></li>`; }).join('')}</ol>`
+    : '<p class="note">今週はまだ、先週の距離を超えた人がいません。一番乗りのチャンスです。</p>'}
+  ${nb.length ? `<h3 style="margin:16px 0 8px">今週の新人</h3><div class="hits">${nb.map(([i, w]) => link(BY.get(i), `<small class="note">&nbsp;${km(w)}</small>`)).join('')}</div>` : ''}
+  ${hist.length ? `<h3 style="margin:16px 0 8px">歴代の急上昇王</h3><div class="champs">${hist.map((h) => `<div class="card"><small>${fmtD(h.k)} からの週</small>${link(BY.get(h.i))}<small>+${km(h.gain)}</small></div>`).join('')}</div>` : ''}`;
+}
+const nk = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/^@/, '').replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, '');
+function find(q) {
+  const k = nk(q); if (!k) return [];
+  const a = D.filter((x) => nk(x.n).includes(k));
+  return a.sort((x, y) => (nk(y.n) === k) - (nk(x.n) === k) || (nk(y.n).startsWith(k)) - (nk(x.n).startsWith(k)) || y.km - x.km);
+}
+function hits(q) {
+  const r = find(q).slice(0, 24);
+  $('#hits').innerHTML = !q.trim() ? '' : r.length ? r.map((x) => link(x)).join('') : '<p class="note">見つかりませんでした。配信の画面に出ている名前で探してください。</p>';
+}
+function drawBoard() {
+  const [k, , f] = BOARDS.find((b) => b[0] === board), L = RANK[k].list;
+  if (!L.length) { $('#board').innerHTML = '<p class="note">まだ記録がありません。</p>'; return; }
+  const top = L.slice(0, 3), order = [1, 0, 2].filter((i) => top[i]);
+  $('#board').innerHTML = `<div class="podium">${order.map((i) => `<a class="pod p${i + 1}" href="#d-${esc(top[i].i)}"><span class="no">${i + 1}位</span><b>${esc(top[i].n)}</b><span class="km">${f(top[i][k])}</span></a>`).join('')}</div>
+  <ol class="rows">${L.slice(3, shown).map((x, i) => `<li><a href="#d-${esc(x.i)}"><span class="rk">${i + 4}</span><span class="nm"><i class="dot" style="background:${color(x.c)}"></i><span>${esc(x.n)}</span></span><span class="v">${f(x[k])}</span></a></li>`).join('')}</ol>
+  ${L.length > shown ? `<button class="more" type="button" id="more">もっと見る（全${num(L.length)}人）</button>` : ''}`;
+  $('#more')?.addEventListener('click', () => { shown += 50; drawBoard(); });
+}
+function drawChamps() {
+  const c = M.champ || {}, row = (h, t) => { const x = BY.get(h.i); return x ? `<div class="card"><small>${t}</small>${link(x)}<small>${km(h.km)}</small></div>` : ''; };
+  const H = (c.hist || []).slice().reverse().map((h) => row(h, h.type === 'week' ? `${h.k.slice(5).replace('-', '/')} からの週` : `${h.k.replace('-', '年')}月`));
+  $('#champs').innerHTML = H.join('') || '<p class="note">まだいません。</p>';
+}
+
+// ---------- ドライバーのページ（公開） ----------
+// 公開のページには公開の数字だけを出す。好感度の内訳・おみやげの中身・飾り・豆は本人の「自分のページ」だけ
+function showDriver(id) {
+  const x = BY.get(id);
+  if (!x) { main.innerHTML = '<p class="note">このドライバーは見つかりませんでした。<a href="#home">ランキング・検索へ</a></p>'; return; }
+  const mine = ME && ME.linked && ME.driverId === x.i;
+  main.innerHTML = `${headHtml(x, false)}
+  <section class="sec goals">${goals(x, false)}</section>
+  ${rivals(x)}
+  ${affPublic(x)}
+  <section class="sec mecta"><b>${mine ? 'これはあなたのページです' : 'このドライバーは あなた？'}</b>
+    <p>好感度の内訳、集めたおみやげと日本地図の塗り絵、持っている飾り、豆は、本人だけが「自分のページ」で見られます。</p>
+    <a class="go" href="#me">${mine ? '自分のページを開く' : 'Googleでログインして自分のページを見る'}</a></section>`;
+}
+function headHtml(x, full) {
+  const R = window.RANKS, rk = R ? R.of({ rideH: x.rh }) : null, lv = level(x.xp);
+  const car = (CARS.find((c) => c[1] === x.car) || CARS[0])[2];
+  const pos = (k) => (RANK[k] && RANK[k].pos.get(x.i) ? `<em>${num(RANK[k].pos.get(x.i))}位</em>` : '');
+  const stat = (l, v, k) => `<div class="stat"><small>${l}</small><b>${v}</b>${k ? pos(k) : ''}</div>`;
+  return `<section class="sec">
+    <div class="dhead">${rk ? `<img alt="${esc(rk.full)}" src="${R.icon(rk)}">` : ''}<div><h2>${esc(x.n)}</h2><div class="sub">${esc(rk ? rk.full : '')}・Lv${lv}・${esc(car)}・乗った日 ${num(x.d)}日</div></div></div>
+    <div class="stats">${stat('通算', kmH(x.km), 'km')}${stat('今月', kmH(x.m), 'm')}${stat('今週', kmH(x.w), 'w')}${stat('今日', kmH(x.t), 't')}${stat('集めたおみやげ', `${num(x.ic)}<small class="u">/${num(codes.length)}</small>`, 'ic')}${stat('渡したおみやげ', num(x.ga) + '<small class="u">個</small>', 'ga')}${stat('一番乗り', num(x.f) + '<small class="u">か所</small>', 'f')}${full ? stat('豆', num(x.b) + '<small class="u">粒</small>') + stat('ガチャ', num(x.g) + '<small class="u">回</small>') : ''}</div>
+  </section>`;
+}
+function goals(x, full) {
+  const R = window.RANKS, rk = R ? R.of({ rideH: x.rh }) : null, lv = level(x.xp);
+  const out = [];
+  const nc = CARS.find((c) => c[0] > lv);
+  if (nc) {
+    const need = 60 * (nc[0] - 1) ** 2, from = 60 * (lv - 1) ** 2, to = 60 * lv ** 2;
+    out.push([`次の車「${nc[2]}」まで`, `あと ${Math.ceil((need - x.xp) / 60)} 時間`, ((x.xp - from) / (to - from)) * 100, `Lv${nc[0]}で乗り換え（今 Lv${lv}）`]);
+  }
+  if (rk && rk.next != null) {
+    const T = RANKS.TIERS, nt = rk.div < 2 ? `${rk.name} ${RANKS.DIV[rk.div + 1]}` : (T[rk.tier + 1] ? `${T[rk.tier + 1].name}` : '');
+    const span = (T[rk.tier + 1].from - T[rk.tier].from) / 3;
+    out.push([`次の段位「${nt}」まで`, `あと ${rk.next < 1 ? Math.ceil(rk.next * 60) + ' 分' : rk.next.toFixed(1) + ' 時間'}`, (1 - rk.next / span) * 100, '乗っていた時間で上がります']);
+  }
+  if (full) {
+    const best = Object.entries(x.a || {}).sort((a, b) => b[1] - a[1])[0];
+    if (best && affLv(best[1]) < 20) {
+      const [c, p] = best, l = affLv(p);
+      out.push([`${CH[c]}の好感度 Lv${l + 1} まで`, `あと ${num(TH[l + 1] - p)} 個`, ((p - TH[l]) / (TH[l + 1] - TH[l])) * 100, x.gv > 0 ? `今すぐ渡せるおみやげが ${num(x.gv)} 個あります` : '町に着くと渡せる分が増えます']);
+    } else if (!best && x.gv > 0) {
+      out.push(['好感度をはじめよう', `渡せるおみやげ ${num(x.gv)} 個`, 0, 'キャラを助手席に乗せて、おみやげを渡すと好感度が上がります']);
+    }
+    const g = Math.floor((x.b || 0) / 150);
+    out.push(g ? ['ガチャ', `${g} 回引けます`, 100, `豆 ${num(x.b)}粒（150粒で1回）`] : ['次のガチャまで', `あと ${num(150 - (x.b || 0))} km`, ((x.b || 0) / 150) * 100, '走った1kmごとに豆が1粒']);
+  }
+  return `<h2>次の目標</h2>${out.map(([a, b, p, s]) => `<div class="goal"><b>${a}</b><b>${b}</b><div class="bar"><i style="width:${pct(p)}"></i></div><small class="note">${s}</small></div>`).join('')}
+  <a class="go" href="${LIVE}" target="_blank" rel="noopener">配信で <code style="background:none;color:#fff">!乗る</code> して進める</a>`;
+}
+
+// ライバル表示：すぐ上の人まであと何km、すぐ下の人に何km差で追われているか（名前と距離はもともと公開）
+function rivals(x) {
+  const gap = (d) => (d < 0.05 ? '同じ距離' : `${km(d)}（約${Math.max(1, Math.ceil((d / 50) * 60))}分）`);
+  const one = (k, label) => {
+    const L = RANK[k].list, p = RANK[k].pos.get(x.i);
+    if (!p) return `<div class="rv"><small>${label}</small><p>まだ記録がありません。配信で <code>!乗る</code> するとここに出ます。</p></div>`;
+    const up = L[p - 2], dn = L[p];
+    return `<div class="rv"><small>${label}のランキング</small><b>${num(p)}位</b>
+      ${up ? `<p>▲ <a href="#d-${esc(up.i)}">${esc(up.n)}</a> まで <strong>あと ${gap(up[k] - x[k])}</strong></p>` : '<p><strong>1位です！</strong> 追いかけられる立場です。</p>'}
+      ${dn ? `<p>▼ <a href="#d-${esc(dn.i)}">${esc(dn.n)}</a> が <strong>${gap(x[k] - dn[k])}</strong> 差で追っています</p>` : ''}</div>`;
+  };
+  return `<section class="sec"><h2>ライバル</h2><div class="rivals">${one('w', '今週')}${one('km', '通算')}</div>
+    <p class="note">（約◯分）は、時速50kmで走ったときに追いつくまでの時間です。</p></section>`;
+}
+
+// 公開の好感度：各キャラの上位（M.affTopN 人、ふつうは30人）に入っているときだけ出す
+function affPublic(x) {
+  const N = M.affTopN || 30, cards = [];
+  for (const c of Object.keys(CH)) {
+    const L = (M.affTop || {})[c] || [], k = L.findIndex((r) => r[0] === x.i);
+    if (k >= 0) cards.push(affCard({ ...x, a: { [c]: L[k][1] } }, c, k + 1));
+  }
+  return `<section class="sec"><h2>好感度</h2>
+    ${cards.length ? `<div class="chars">${cards.join('')}</div>` : `<p class="note">キャラごとの好感度は、各キャラの上位${N}人に入ると公開されます。</p>`}
+    <p class="note">渡したおみやげは合計 ${num(x.ga)} 個${RANK.ga.pos.get(x.i) ? `（${num(RANK.ga.pos.get(x.i))}位）` : ''}。キャラごとの全部の好感度は、本人だけが自分のページで見られます。</p></section>`;
+}
+function affCard(x, c, rank) {
+  const p = (x.a || {})[c] || 0, l = affLv(p), ot = (M.otomo || {})[c] === x.i;
+  const meta = (M.chars || []).find((m) => m.k === c), title = p ? (meta && meta.titles[l - 1]) || '' : 'まだ渡していません';
+  const nx = l < 20 ? ((p - TH[l]) / (TH[l + 1] - TH[l])) * 100 : 100;
+  return `<div class="ch${ot ? ' ot' : ''}"><img alt="" loading="lazy" src="${face(c, p ? l : 1)}"><b>${CH[c]}${ot ? '<span class="badge">今週のお供</span>' : ''}${rank ? `<span class="badge rk">${num(rank)}位</span>` : ''}</b><span><span class="lv">${p ? 'Lv' + l : '—'}</span> <small>${esc(title)}</small></span><span><div class="bar"><i style="width:${pct(p ? nx : 0)}"></i></div><small>${num(p)}個${l < 20 && p ? `・次まで ${num(TH[l + 1] - p)}` : ''}</small></span></div>`;
+}
+
+// ---------- レア度（持っている人の数。誰が持っているかは出さない） ----------
+function rarity(n) {
+  if (n === 0) return '<span class="rare r0">まだ誰も持っていない</span>';
+  if (n <= 3) return `<span class="rare r1">超レア・${num(n)}人</span>`;
+  if (n <= 10) return `<span class="rare r2">レア・${num(n)}人</span>`;
+  return `<small class="note">${num(n)}人</small>`;
+}
+
+// ---------- 日本地図の塗り絵（本人だけ） ----------
+// 都道府県をタイルで並べた地図。おみやげを1つでも持った県を塗り、集めた割合で色を濃くする
+const TILES = [[12.2, 0, 1.8, 1.5], [11.5, 2], [12, 3], [12, 4], [11, 3], [11, 4], [12, 5], [11, 6], [11, 5], [10, 5], [10, 6], [11, 7], [10, 7], [9, 7], [10, 4], [9, 4], [8, 4], [7, 5], [9, 6], [9, 5], [8, 5], [8, 7], [8, 6], [7, 7], [7, 6], [6, 6], [5, 7], [5, 6], [6, 7], [6, 8], [4, 6], [3, 6], [4, 7], [3, 7], [2, 6], [5, 8], [4, 8], [3, 8], [4, 9], [2, 7], [1, 7], [0, 8], [1, 8], [2, 8], [2, 9], [1, 9], [0, 10.6]];
+function prefStats(x) {
+  const bytes = bitsOf(x.it), tot = Array(47).fill(0), got = Array(47).fill(0);
+  codes.forEach((c, i) => { const p = +c.slice(0, 2) - 1; tot[p]++; if (has(bytes, i)) got[p]++; });
+  return { bytes, tot, got };
+}
+function mapSVG(S) {
+  const T = 46, G = 4;
+  const cells = TILES.map(([gx, gy, w = 1, h = 1], p) => {
+    const f = S.tot[p] ? S.got[p] / S.tot[p] : 0, on = S.got[p] > 0, done = on && S.got[p] === S.tot[p];
+    const short = PREFS[p] === '北海道' ? '北海道' : PREFS[p].replace(/[都府県]$/, '');
+    const x = gx * T, y = gy * T, ww = w * T - G, hh = h * T - G;
+    return `<g class="tile${on ? ' on' : ''}${done ? ' done' : ''}" data-p="${p}" tabindex="0" role="button" aria-label="${PREFS[p]} ${S.got[p]}/${S.tot[p]}">
+      <title>${PREFS[p]} ${S.got[p]}/${S.tot[p]}</title>
+      <rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="7" style="${on ? `fill-opacity:${(0.3 + 0.7 * f).toFixed(2)}` : ''}"/>
+      <text x="${x + ww / 2}" y="${y + hh / 2 + 1}">${short}</text></g>`;
+  }).join('');
+  return `<svg class="jmap" viewBox="-4 -4 ${15 * T + 8} ${11.7 * T + 8}" role="img" aria-label="おみやげで塗った日本地図">${cells}</svg>`;
+}
+function drawMap(x) {
+  const S = prefStats(x), n = S.got.filter((v) => v > 0).length;
+  $('#jmapbox').innerHTML = `<div class="mapsum">${n === 47 ? '<b>全国制覇！</b> 47都道府県すべてのおみやげを持っています。' : `<b>${n} / 47</b> 都道府県を塗りました。全国制覇まで <b>あと ${47 - n} 県</b>`}</div>${mapSVG(S)}
+    <p class="note">色が濃いほど、その県のおみやげを多く集めています。県を押すと中身が見られます。</p>`;
+  const open = (p) => {
+    const L = codes.map((c, i) => [c, i]).filter(([c]) => +c.slice(0, 2) - 1 === p);
+    $('#plist').innerHTML = `<h3 style="margin-top:16px">${PREFS[p]} <small class="note">${S.got[p]} / ${S.tot[p]}</small></h3><div class="items">${L.map(([c, i]) => itemRow(c, has(S.bytes, i), rarity(M.owners[i]))).join('')}</div>`;
+    $('#plist').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const svg = $('#jmapbox svg');
+  svg.addEventListener('click', (e) => { const g = e.target.closest('.tile'); if (g) open(+g.dataset.p); });
+  svg.addEventListener('keydown', (e) => { const g = e.target.closest('.tile'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(+g.dataset.p); } });
+  // 自慢できるレアなおみやげ（持っている人が少ない順）
+  const mine = codes.map((c, i) => [c, i]).filter(([, i]) => has(S.bytes, i) && M.owners[i] <= 10).sort((a, b) => M.owners[a[1]] - M.owners[b[1]]).slice(0, 12);
+  $('#myrare').innerHTML = mine.length ? `<h3 style="margin:18px 0 8px">自慢できるレアなおみやげ</h3><div class="items">${mine.map(([c, i]) => itemRow(c, true, rarity(M.owners[i]))).join('')}</div>` : '';
+}
+function itemRow(c, own, extra = '') {
+  const n = (window.ITEMS_JAPAN || {})[c] || c;
+  return `<div class="item${own ? '' : ' no'}"><img alt="" src="${itemIcon(n)}"><span>${esc(n)}</span>${extra}</div>`;
+}
+const iconCache = new Map();
+function itemIcon(name) {
+  if (iconCache.has(name)) return iconCache.get(name);
+  const I = window.ITEM_ICONS; if (!I) return '';
+  let spec = I.OVERRIDES[name] || (I.pick && I.pick(name));
+  if (!spec) spec = ['gift', { b: '#e0423a', c: '#f2c230' }];
+  const rows = I.SPRITES[spec[0]] || I.SPRITES.gift, pal = { ...I.C, ...spec[1] };
+  const cv = document.createElement('canvas'); cv.width = 12; cv.height = 12;
+  const cx = cv.getContext('2d');
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { cx.fillStyle = pal[ch] || '#ff00ff'; cx.fillRect(x, y, 1, 1); } }));
+  const url = cv.toDataURL(); iconCache.set(name, url); return url;
+}
+
+// ---------- 飾り ----------
+const ORD = { UR: 0, SR: 1, R: 2, N: 3 }, KINDS = [['roof', '屋根'], ['tail', 'しっぽ'], ['aura', 'オーラ'], ['frame', '名札の枠'], ['ur', 'URレア']];
+function decoPic(it) {
+  const A = window.GACHA_ART; if (!A) return '';
+  try {
+    if (it.kind === 'roof') return A.roofSVG(it.key);
+    if (it.kind === 'tail') return `<div class="tpic">${A.tailSVG(it.key)}</div>`;
+    if (it.kind === 'aura') return `<div class="apic">${A.auraDiv(it.key)}</div>`;
+    if (it.kind === 'frame') return `<div class="fpic">${A.label(it.key, 'なまえ')}</div>`;
+    if (it.kind === 'ur') { const u = A.UR[it.key] || {}; return `<div class="upic">${u.aura ? A.auraDiv(u.aura) : ''}${typeof u.roof === 'function' ? u.roof() : ''}</div>`; }
+  } catch (e) { /* 絵がなければ空 */ }
+  return '';
+}
+function decoCell(it, own, cnt) {
+  const n = cnt != null ? cnt : (M.decoOwners || {})[it.id];
+  const tag = n == null ? '' : n === 0 ? '<span class="rare r0">まだ誰も</span>' : n <= 3 ? `<span class="rare r1">超レア</span>` : '';
+  return `<div class="dc ${own === false ? 'no' : 'own'}">${own ? '<b class="ck">✓</b>' : ''}<div class="dp">${decoPic(it)}</div><div class="dn">${esc(it.n)}${it.season ? ' ❄' : ''}</div><span class="rar ${it.rar}">${it.rar === 'SR' ? 'Sレア' : it.rar === 'UR' ? 'URレア' : it.rar === 'R' ? 'レア' : 'ノーマル'}</span>${n != null ? `<span class="cnt">${cnt != null ? esc(it.src) + '・' : ''}${num(n)}人${tag}</span>` : ''}</div>`;
+}
+function decoOwned(x) {
+  const G = window.GACHA; if (!G) return '';
+  const eq = Object.values(x.eq || {}).map((id) => G.BY_ID.get(id)).filter(Boolean);
+  const own = (x.inv || []).map((id) => G.BY_ID.get(id)).filter(Boolean).sort((a, b) => ORD[a.rar] - ORD[b.rar]);
+  return `${eq.length ? `<h3>つけている飾り</h3><div class="deco" style="margin:10px 0 18px">${eq.map((it) => decoCell(it, true)).join('')}</div>` : ''}
+  <h3>持っている飾り</h3><div class="deco" style="margin-top:10px">${own.map((it) => decoCell(it, true)).join('') || '<p class="note">まだありません。配信で <code>!ガチャ</code>（豆150粒）。</p>'}</div>`;
+}
+let decoKind = 'roof';
+function showDeco() {
+  const G = window.GACHA;
+  main.innerHTML = `<section class="sec"><h2>飾り図鑑</h2><p class="note">ガチャ（豆150粒で1回）で出る車の飾り、全${G ? G.ITEMS.length : ''}種。数字は持っている人の数です。ダブるとかけらになり、かけら10個で好きな飾り（URレア以外）と交換できます。❄は冬限定。</p>
+  <div class="tabs" id="dk">${KINDS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === decoKind ? 'on' : ''}">${n}</button>`).join('')}</div><div class="deco" id="dl"></div></section>`;
+  const draw = () => { const L = G.ITEMS.filter((x) => x.kind === decoKind).sort((a, b) => ORD[a.rar] - ORD[b.rar] || (a.season ? 1 : 0) - (b.season ? 1 : 0)); $('#dl').innerHTML = L.map((it) => decoCell(it, null, (M.decoOwners || {})[it.id] || 0)).join(''); };
+  $('#dk').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; decoKind = b.dataset.k; $('#dk').querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === b)); draw(); });
+  draw();
+}
+
+// ---------- 飾りの試着 ----------
+const COLORS = [['赤', '#e0423a'], ['青', '#2f6fe0'], ['黄', '#f2c230'], ['緑', '#3aa865'], ['白', '#f4f4f4'], ['黒', '#2a2d33'], ['ピンク', '#f27bb0'], ['紫', '#8a5cf0'], ['オレンジ', '#f28a30'], ['銀', '#c3ccd8'], ['水色', '#5cc8f0'], ['灰色', '#8a929c'], ['茶', '#8b5a3c'], ['金', '#d4a62a'], ['紺', '#1f3a75'], ['黄緑', '#9bd43a'], ['シアン', '#3cd0d6'], ['ベージュ', '#e3d3b0']];
+const SIM = { ci: 3, color: '#e0423a', eq: {}, name: 'なまえ', who: null, inv: null, only: false, kind: 'roof' };
+function gearParts(eq, car) {
+  const out = { aura: '', roof: '', tail: '', frame: '', deco: '' };
+  const A = window.GACHA_ART; if (!A) return out;
+  const key = (id) => (id ? String(id).split(':')[1] : '');
+  const U = eq.ur ? A.UR[key(eq.ur)] : null;
+  const auraK = (U && U.aura) || key(eq.aura);
+  out.aura = (auraK && A.AURA[auraK] ? A.auraDiv(auraK) : '') + (U && U.under ? U.under() : '');
+  const tailHtml = U && U.tail ? U.tail() : eq.tail ? A.tailSVG(key(eq.tail)) : '';
+  const ty = 98 + (car.L || 38) * 1.19 - 38 * 1.19;
+  if (tailHtml) out.tail = `<div class="gbox gtail"><div class="tz" style="top:${ty.toFixed(1)}px">${tailHtml}</div></div>`;
+  out.roof = U && U.roof ? U.roof() : eq.roof ? A.roofSVG(key(eq.roof)) : '';
+  const fk = key(eq.frame);
+  if (fk && A.FRAME[fk]) { out.frame = A.FRAME[fk].css; const m = A.label(fk, '').match(/<svg class="deco[\s\S]*<\/svg>/); out.deco = m ? m[0] : ''; }
+  return out;
+}
+function showSim(id) {
+  const meX = id === 'me' && ME && ME.linked && ME.data ? { ...(BY.get(ME.driverId) || {}), ...ME.data, i: ME.driverId } : null;
+  const x = meX || (id && BY.get(id));
+  if (id === 'me' && !meX) { location.hash = 'me'; return; }
+  if (x && SIM.who !== x.i) {
+    SIM.who = x.i; SIM.name = x.n || 'なまえ'; SIM.color = color(x.c);
+    SIM.ci = Math.max(0, CARS.findIndex((c) => c[1] === x.car));
+    // 持っている飾り・つけている飾りは本人だけ（自分のページから開いたときだけ読み込む）
+    SIM.inv = meX ? meX.inv || [] : null; SIM.only = !!meX; SIM.eq = meX ? { ...(meX.eq || {}) } : {};
+  }
+  const G = window.GACHA, C = window.CARSIM;
+  if (!G || !C) { main.innerHTML = '<p class="note">試着の部品を読み込めませんでした。</p>'; return; }
+  main.innerHTML = `<section class="sec"><h2>飾りの試着</h2><p class="note">車・色・飾りを選ぶと、配信の画面と同じ絵で見られます。気に入ったら、下のコマンドを配信のチャットに打てばその姿になります。</p></section>
+  <section class="sim">
+    <div class="stage" id="stage"><div class="zoom" id="zoom"><div class="road"></div><div id="carv"></div></div></div>
+    <div class="ctl">
+      <div><h3>自分の車を読み込む</h3><form class="row2" id="wf"><input id="wq" type="search" placeholder="配信で表示されている名前" value="${SIM.who ? esc(BY.get(SIM.who)?.n || '') : ''}"><button class="copy" style="margin:0" type="submit">読み込む</button></form>
+        <div class="hits" id="wh"></div>
+        <label class="row2" style="margin-top:6px"><input type="checkbox" id="only" style="flex:none;width:22px;min-height:22px"${SIM.only ? ' checked' : ''}${SIM.inv ? '' : ' disabled'}> 持っている飾りだけ選ぶ</label>
+        <p class="note" style="margin:4px 0 0">${SIM.inv ? '自分の飾りを読み込んでいます。' : '名前で読み込めるのは車と色だけです。自分の飾りは<a href="#me">自分のページ</a>から開くと読み込めます。'}</p></div>
+      <div><h3>車</h3><div class="opts" id="cars">${C.FREE_CARS.map((c, i) => `<button type="button" data-i="${i}">${esc(c.name)}<small class="note">&nbsp;Lv${c.lv}</small></button>`).join('')}</div></div>
+      <div><h3>色</h3><div class="opts" id="cols">${COLORS.map(([n, c]) => `<button type="button" class="sw" data-c="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('')}</div></div>
+      <div><h3>飾り</h3><div class="tabs" id="sk">${KINDS.map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join('')}</div><div class="pick" id="pk"></div></div>
+      <div class="row2"><label for="nm" style="font-weight:800">名札の名前</label><input id="nm" maxlength="12" value="${esc(SIM.name)}"><button type="button" class="copy" style="margin:0" id="rnd">おまかせ</button><button type="button" class="more" style="margin:0" id="clr">全部はずす</button></div>
+      <div class="cmds" id="cmds"></div>
+    </div>
+  </section>`;
+  const draw = () => {
+    const base = C.FREE_CARS[SIM.ci], lv = base.lv, car = { ...base, gear: lv >= 20 ? 2 : lv >= 10 ? 1 : 0 }, gp = gearParts(SIM.eq, car);
+    $('#carv').innerHTML = `<div class="car"><div class="gbox gaura">${gp.aura}</div><div class="body">${gp.tail}${C.carSVG(car, SIM.color, 1.5)}</div><div class="gbox groof">${gp.roof}</div><div class="lbl${gp.frame ? ' gfr' : ''}" style="${gp.frame}">${gp.deco}${esc(SIM.name)}</div></div>`;
+    $('#cars').querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.i === SIM.ci));
+    $('#cols').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c.toLowerCase() === SIM.color.toLowerCase()));
+    $('#sk').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === SIM.kind));
+    const own = SIM.inv ? new Set(SIM.inv) : null;
+    const L = G.ITEMS.filter((it) => it.kind === SIM.kind).sort((a, b) => ORD[a.rar] - ORD[b.rar]);
+    $('#pk').innerHTML = `<button type="button" data-id="" class="${SIM.eq[SIM.kind] ? '' : 'on'}"><div class="dp" style="font-weight:800">なし</div><div class="dn">はずす</div></button>` + L.map((it) => {
+      const lock = own && !own.has(it.id);
+      return `<button type="button" data-id="${esc(it.id)}" class="${SIM.eq[SIM.kind] === it.id ? 'on' : ''}${lock ? ' lock' : ''}"${lock && SIM.only ? ' disabled' : ''} title="${esc(it.n)}"><div class="dp">${decoPic(it)}</div><div class="dn">${esc(it.n)}</div><span class="rar ${it.rar}">${it.rar}</span></button>`;
+    }).join('');
+    const sel = KINDS.map(([k]) => SIM.eq[k] && G.BY_ID.get(SIM.eq[k])).filter(Boolean);
+    const cn = (COLORS.find((c) => c[1].toLowerCase() === SIM.color.toLowerCase()) || [])[0];
+    const lines = [cn ? `!色 ${cn}` : '', ...sel.map((it) => `!つける ${it.n}`)].filter(Boolean);
+    const miss = own ? sel.filter((it) => !own.has(it.id)) : [];
+    $('#cmds').innerHTML = `<b>この姿にするコマンド</b><p class="note" style="margin:2px 0 6px">チャットには1回に1つずつ送ってください。続けて送るときは8秒あけます。</p>
+      ${lines.map((l, i) => `<div class="cl"><code>${esc(l)}</code><button type="button" class="cbtn" data-i="${i}">コピー</button></div>`).join('') || '<span class="note">飾りを選ぶとここに出ます</span>'}
+      ${SIM.eq.ur ? '<p class="note" style="margin:4px 0 0">URレアをつけると、屋根・しっぽ・オーラの見た目はURレアのものになります。</p>' : ''}
+      ${miss.length ? `<p class="note" style="margin:4px 0 0">まだ持っていない飾り：${miss.map((it) => esc(it.n)).join('、')}（<code>!ガチャ</code> か、かけら10個で <code>!こうかん 名前</code>）</p>` : ''}
+      ${SIM.who ? `<p class="note" style="margin:4px 0 0">車は乗った時間（レベル）で育ちます。今の車：${esc((CARS.find((c) => c[1] === BY.get(SIM.who).car) || CARS[0])[2])}</p>` : ''}`;
+    $('#cmds').querySelectorAll('.cbtn').forEach((b) => b.addEventListener('click', () => {
+      const done = (t) => { $('#cmds').querySelectorAll('.cbtn').forEach((y) => { y.textContent = 'コピー'; y.classList.remove('ok'); }); b.textContent = t; b.classList.add('ok'); };
+      (navigator.clipboard ? navigator.clipboard.writeText(lines[+b.dataset.i]) : Promise.reject()).then(() => done('コピーしました'), () => done('コピーできませんでした'));
+    }));
+  };
+  const fit = () => { const st = $('#stage'); if (st) $('#zoom').style.setProperty('--z', Math.min(st.clientWidth / 230, st.clientHeight / 210, 2.4).toFixed(2)); };
+  $('#cars').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { SIM.ci = +b.dataset.i; draw(); } });
+  $('#cols').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { SIM.color = b.dataset.c; draw(); } });
+  $('#sk').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { SIM.kind = b.dataset.k; draw(); } });
+  $('#pk').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.id) SIM.eq[SIM.kind] = b.dataset.id; else delete SIM.eq[SIM.kind]; draw(); });
+  $('#nm').addEventListener('input', (e) => { SIM.name = e.target.value || 'なまえ'; draw(); });
+  $('#only').addEventListener('change', (e) => { SIM.only = e.target.checked; draw(); });
+  $('#clr').addEventListener('click', () => { SIM.eq = {}; draw(); });
+  $('#rnd').addEventListener('click', () => {
+    const own = SIM.inv && SIM.only ? new Set(SIM.inv) : null, eq = {};
+    for (const [k] of KINDS) {
+      if (k === 'ur' && Math.random() > 0.15) continue;
+      const L = G.ITEMS.filter((it) => it.kind === k && (!own || own.has(it.id)));
+      if (L.length) eq[k] = L[Math.floor(Math.random() * L.length)].id;
+    }
+    SIM.eq = eq; if (!SIM.who) SIM.color = COLORS[Math.floor(Math.random() * COLORS.length)][1]; draw();
+  });
+  $('#wq').addEventListener('input', (e) => { const r = find(e.target.value).slice(0, 12); $('#wh').innerHTML = e.target.value.trim() ? r.map((y) => `<a class="chip" href="#sim-${esc(y.i)}"><i class="dot" style="background:${color(y.c)}"></i>${esc(y.n)}</a>`).join('') : ''; });
+  $('#wf').addEventListener('submit', (e) => { e.preventDefault(); const r = find($('#wq').value); if (r.length) location.hash = 'sim-' + r[0].i; });
+  window.removeEventListener('resize', window.__simFit || (() => {})); window.__simFit = fit; window.addEventListener('resize', fit);
+  draw(); fit();
+}
+
+// ---------- 好感度 ----------
+let stageChar = 'reimu';
+function showChars() {
+  const N = M.affTopN || 30;
+  const top = (c) => ((M.affTop || {})[c] || []).filter((r) => BY.get(r[0]));
+  main.innerHTML = `<section class="sec"><h2>好感度</h2><p class="note">キャラは7人。好感度は視聴者ごと・キャラごとで、おみやげを1個渡すと1上がります。月曜0時に、先週いちばん多く渡した人がそのキャラの「今週のお供」になります。ここには各キャラの上位${N}人を載せています。自分の好感度と順位は「<a href="#me">自分のページ</a>」で見られます。</p>
+  <div class="grid" style="margin-top:12px">${Object.keys(CH).map((c) => { const o = BY.get((M.otomo || {})[c]); const meta = (M.chars || []).find((m) => m.k === c); const L = top(c);
+    return `<div class="card"><div class="ch" style="border:0;padding:0;margin-bottom:10px"><img alt="" src="${face(c, 6)}"><b>${esc(meta ? meta.full : CH[c])}</b><small>今週のお供</small><span>${o ? link(o) : '<small>まだいません</small>'}</span></div>
+    <ol class="rows">${L.map(([i, v], k) => { const x = BY.get(i); return `<li class="${k >= 5 ? 'more5' : ''}"><a href="#d-${esc(i)}"><span class="rk">${k + 1}</span><span class="nm"><i class="dot" style="background:${color(x.c)}"></i><span>${esc(x.n)}</span></span><span class="v">Lv${affLv(v)}<small class="note"> ${num(v)}個</small></span></a></li>`; }).join('') || '<li class="note" style="padding:10px">まだ誰も渡していません</li>'}</ol>
+    ${L.length > 5 ? `<button class="more" type="button" data-open="1">${N}位まで見る</button>` : ''}</div>`; }).join('')}</div></section>
+  <section class="sec"><h2>段階と呼び名</h2><div class="tabs" id="sc">${Object.entries(CH).map(([k, n]) => `<button type="button" data-k="${k}" class="${k === stageChar ? 'on' : ''}">${n}</button>`).join('')}</div><div id="st"></div>
+  <p class="note">Lv5で名前を覚えてくれます。Lv6から私服、Lv18からカフェ店員の姿になります。<code>!絵 霊夢 6</code> で、今の段階までの好きな絵に変えられます。</p></section>`;
+  main.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => { b.closest('.card').classList.add('open'); b.remove(); }));
+  const draw = () => { const meta = (M.chars || []).find((m) => m.k === stageChar) || { titles: [] };
+    $('#st').innerHTML = `<div class="scroll"><table><thead><tr><th>段階</th><th>渡した合計</th><th>呼び名</th></tr></thead><tbody>${meta.titles.map((t, i) => `<tr><td>Lv${i + 1}</td><td>${num(TH[i + 1])}個</td><td>${esc(t)}</td></tr>`).join('')}</tbody></table></div>`; };
+  $('#sc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; stageChar = b.dataset.k; $('#sc').querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === b)); draw(); });
+  draw();
+}
+
+// ---------- おみやげ図鑑 ----------
+let omiFilter = 'all';
+function showOmiyage(p) {
+  const pi = Math.max(0, Math.min(46, (parseInt(p, 10) || 13) - 1));
+  const zero = M.owners.filter((n) => n === 0).length, few = M.owners.filter((n) => n > 0 && n <= 3).length;
+  main.innerHTML = `<section class="sec"><h2>おみやげ図鑑</h2><p class="note">日本一周の全${num(codes.length)}市区町村に、それぞれのおみやげがあります。町に着くと手に入ります。数字は持っている人の数です。いま、まだ誰も持っていないおみやげが <b>${num(zero)}種</b>、持っている人が3人以下の超レアが <b>${num(few)}種</b> あります。</p>
+  <p><label for="ps" style="font-weight:800;margin-right:8px">都道府県</label><select id="ps">${PREFS.map((n, i) => `<option value="${i + 1}"${i === pi ? ' selected' : ''}>${n}</option>`).join('')}</select></p>
+  <div class="tabs" id="of">${[['all', 'すべて'], ['rare', 'レアだけ（10人以下）'], ['none', 'まだ誰も持っていない']].map(([k, n]) => `<button type="button" data-k="${k}" class="${k === omiFilter ? 'on' : ''}">${n}</button>`).join('')}</div>
+  <div class="items" id="ol"></div></section>`;
+  $('#ps').addEventListener('change', (e) => { location.hash = 'omiyage-' + e.target.value; });
+  const draw = () => {
+    const ok = (n) => (omiFilter === 'rare' ? n <= 10 : omiFilter === 'none' ? n === 0 : true);
+    const L = codes.map((c, i) => [c, i]).filter(([c, i]) => +c.slice(0, 2) - 1 === pi && ok(M.owners[i]));
+    $('#ol').innerHTML = L.map(([c, i]) => itemRow(c, true, rarity(M.owners[i]))).join('') || '<p class="note">この県には当てはまるおみやげがありません。</p>';
+  };
+  $('#of').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; omiFilter = b.dataset.k; $('#of').querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === b)); draw(); });
+  draw();
+}
+
+// ---------- アップデート履歴 ----------
+const fmtD = (d) => { const [y, m, dd] = d.split('-'); return `${y}/${+m}/${+dd}`; };
+function showUpdates() {
+  const U = window.UPDATES || [];
+  main.innerHTML = `<section class="sec"><h2>アップデート履歴</h2><p class="note">配信に入った新しい機能とサイトの更新です。新しい順に並んでいます。</p>
+  ${U.map((u) => `<article class="upd"><div><time datetime="${esc(u.d)}">${fmtD(u.d)}</time><br><span class="utag ${esc(u.tag)}">${esc(u.tag)}</span></div><div><h3>${esc(u.t)}</h3><ul>${u.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div></article>`).join('')}</section>`;
+}
+
+// ---------- コマンド ----------
+function showCommands() {
+  const C = [
+    ['走る', [['!乗る 作業名', '!ride', '車に乗って日本一周に参加（作業名はなくてもOK）'], ['!作業 作業名', '!task', '作業名を変える'], ['!降りる', '!leave', '車を降りる']]],
+    ['見る', [['!現在地', '!where', '今どの町にいるか'], ['!ステータス', '!status', 'レベル・順位・おみやげの数'], ['!順位', '!rank', '今日・今週・今月・通算の順位と距離']]],
+    ['ガチャ', [['!豆', '!beans', '豆の数（走った1kmで1粒）'], ['!ガチャ', '!gacha', '豆150粒で1回'], ['!もちもの', '!items', '持っている飾りの一覧'], ['!つける 名前', '!equip', '飾りをつける'], ['!はずす しっぽ', '!unequip', '屋根／しっぽ／オーラ／名札／全部 をはずす'], ['!こうかん 名前', '!trade', 'かけら10個で好きな飾りと交換（URレア以外）']]],
+    ['図鑑', [['!屋根 !しっぽ !オーラ !名札 !UR', '!roof !tail !aura !frame !ur', 'その場所の飾りを全部見る（持っている物はくっきり）']]],
+    ['好感度', [['!乗せる 霊夢', '!invite reimu', 'キャラを助手席に乗せる（乗せ換えは5分に1回）'], ['!渡す 10', '!give 10', 'おみやげを渡す（数なしで1個、「全部」で全部）'], ['!降ろす', '!dropoff', '助手席のキャラを降ろす'], ['!好感度', '!affection', '7人の好感度の一覧'], ['!絵 霊夢 6', '!art reimu 6', '今の段階までの好きな絵にする']]],
+    ['その他', [['!名前 ○○', '!name', '表示する名前を変える'], ['!色 赤', '!color red', '車の色を変える'], ['!データ削除', '!deletedata', '自分の記録を消す（サイトの本人用データと連携も消えます）'], ['!連携 123456', '!link 123456', 'サイトの「自分のページ」とつなぐ（6桁はサイトで出す）']]],
+  ];
+  main.innerHTML = `<section class="sec"><h2>コマンド</h2><p class="note">配信のチャットに打つだけ。「!」の代わりに「/」でも使えます。英語のコマンドだと英語で答えます。</p>
+  ${C.map(([g, rows]) => `<h3 style="margin:18px 0 6px">${g}</h3><div class="scroll"><table><thead><tr><th>コマンド</th><th>英語</th><th>できること</th></tr></thead><tbody>${rows.map((r) => `<tr><td><code>${esc(r[0])}</code></td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+  <p class="note" style="margin-top:18px">乗っている時間で距離・レベル・豆がたまります。乗車1分で経験値1、Lv10はおよそ81時間です。</p></section>`;
+}
+
+// ---------- 宇宙の旅（lib/space.js で描く） ----------
+let spRO = null, spRaf = 0;
+function showSpace() {
+  const S = window.SpaceTrip;
+  if (!S) { main.innerHTML = '<p class="note">宇宙の旅を読み込めませんでした。読み込み直してください。</p>'; return; }
+  const total = D.reduce((a, x) => a + (+x.km || 0), 0), month = D.reduce((a, x) => a + (+x.m || 0), 0);
+  const [yy, mm, dd] = String(M.day || '').split('-').map(Number), base = yy ? new Date(yy, mm - 1, dd) : new Date();
+  const pace = dd ? month / dd : 0, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  main.innerHTML = `<section class="sec"><div class="sp-hero">
+    <canvas id="spmap" role="img" aria-label="地球から恒星までの距離を対数で並べた宇宙の航路と、みんなの車が今いる場所"></canvas>
+    <div class="sp-over"><h2>みんなの車は、いま宇宙のここ</h2><div class="sp-big" id="sptotal"></div><div class="sp-facts" id="spfacts"></div></div>
+    <button class="sp-play" id="spplay" type="button">出発から再生</button></div></section>
+  <section class="sec"><h2 id="spnh"></h2><div class="sp-lead" id="splead"></div><div class="sp-bar" aria-hidden="true"><i id="sppb"></i></div>
+    <canvas id="spleg" role="img" aria-label="ひとつ前の天体から次の天体までを実際の比率で描いた区間図"></canvas>
+    <p class="note">ドライバー全員の通算距離の合計です。ペースは今月の合計を${dd || 0}日で割った1日約${num(pace / 1e4)}万kmで計算しています。</p></section>
+  <section class="sec"><h2>目的地リスト</h2><ol class="sp-list" id="splist"></ol>
+    <p class="note" style="margin-top:14px">惑星は位置がいつも動くので「いちばん近づいたときの距離」で並べています。上の絵は10倍ごとに同じ幅の目盛り（対数）で、区間図だけ実際の比率です。出典：<a href="https://www.ncsm.city.nagoya.jp/study/astro/solarsystem_data_2016.pdf" target="_blank" rel="noopener">名古屋市科学館「太陽系のデータ」</a>、<a href="https://earthsky.org/space/voyager-1-1-light-day-from-earth-november-17-18-2026/" target="_blank" rel="noopener">EarthSky</a>（1光日）。ほかは一般的な値で「約」です。</p></section>`;
+  let km = total;
+  const lightT = (s) => s < 60 ? s.toFixed(1) + '秒' : s < 3600 ? (s / 60).toFixed(1) + '分' : s < 172800 ? (s / 3600).toFixed(1) + '時間' : num(s / 86400) + '日';
+  function text() {
+    const st = S.state(km), nb = st.nb, a = st.pb ? st.pb.km : 0, moon = km / 768800;
+    $('#sptotal').innerHTML = `${num(km)}<small>km</small>`;
+    $('#spfacts').innerHTML = [`地球<b>${num(Math.floor(km / 40075) + 1)}</b>周目`, `月まで<b>${moon < 100 ? moon.toFixed(1) : num(moon)}</b>往復`, `光なら<b>${lightT(km / S.C)}</b>の距離`].map((t) => `<span>${t}</span>`).join('');
+    $('#spnh').textContent = nb ? `次の目的地は${nb.n}` : 'いちばん近い恒星に着きました';
+    const pct = nb ? (km - a) / (nb.km - a) * 100 : 100;
+    $('#sppb').style.width = Math.max(0.5, Math.min(100, pct)).toFixed(1) + '%';
+    const cell = (s, v, t) => `<div><small>${esc(s)}</small><strong>${esc(v)}</strong><span>${esc(t)}</span></div>`;
+    $('#splead').innerHTML = (nb ? cell(`${nb.n}まで`, `あと${S.jp(nb.km - km)}`, `${st.pb ? st.pb.n : '地球'}から${pct.toFixed(1)}%・${S.eta(nb.km - km, pace, base)}`) : '')
+      + (st.next && st.next !== nb ? cell(`次の区切り：${st.next.n}`, `あと${S.jp(st.next.km - km)}`, S.eta(st.next.km - km, pace, base)) : '')
+      + cell('通った目印', `${S.MILES.filter((m) => m.km <= km).length} / ${S.MILES.length}`, st.prev ? `最後に通ったのは${st.prev.n}` : 'これから出発');
+    $('#splist').innerHTML = S.MILES.map((m) => { const ok = m.km <= km; return `<li class="${ok ? 'ok' : ''}${m === st.next ? ' now' : ''}"><b>${esc(m.n)}</b><em>${esc(ok ? '通過' : S.jp(m.km))}</em><p>${esc(ok ? (m.s || S.jp(m.km)) : `あと${S.jp(m.km - km)}・${S.eta(m.km - km, pace, base)}`)}</p></li>`; }).join('');
+  }
+  function draw() { const c = $('#spmap'); if (!c) { spRO && spRO.disconnect(); return; } S.drawMap(c, km, $('.sp-over').offsetHeight); S.drawLeg($('#spleg'), km); }
+  function set(v) { km = v; text(); draw(); }
+  function play() {
+    cancelAnimationFrame(spRaf);
+    if (still) { set(total); return; }
+    const t0 = performance.now(), l1 = Math.log10(Math.max(total, 1e4));
+    const step = (t) => { if (!$('#spmap')) return; const p = Math.min(1, (t - t0) / 2600), e = 1 - (1 - p) ** 3; set(p < 1 ? 10 ** (4 + (l1 - 4) * e) : total); if (p < 1) spRaf = requestAnimationFrame(step); };
+    spRaf = requestAnimationFrame(step);
+  }
+  $('#spplay').addEventListener('click', play);
+  spRO && spRO.disconnect(); spRO = new ResizeObserver(draw); spRO.observe($('#spmap'));
+  if (document.fonts) document.fonts.ready.then(draw);
+  set(total);
+  play();
+}
+
+// ---------- 自分のページ（Googleでログイン → 配信チャットで !連携 → 本人用データ） ----------
+let mePoll = 0, CFG = null;
+async function getJSON(u) { const r = await fetch(u, { credentials: 'same-origin', cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function post(u, body) { return fetch(u, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); }
+async function loadMe() { ME = await getJSON('/api/me'); return ME; }
+function meBox(h) { const b = $('#mebox'); if (b) b.innerHTML = h; }
+function loadGIS() {
+  return new Promise((res, rej) => {
+    if (window.google && google.accounts && google.accounts.id) return res();
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+  });
+}
+async function showMe() {
+  main.innerHTML = '<section class="sec"><h2>自分のページ</h2><div id="mebox"><p class="note">読み込み中…</p></div></section>';
+  try { CFG = CFG || await getJSON('/api/config'); } catch { CFG = null; }
+  if (!CFG || !CFG.ready) { meBox('<p class="note">自分のページは準備中です。もうしばらくお待ちください。</p>'); return; }
+  let st;
+  try { st = await loadMe(); } catch { meBox('<p class="note">読み込めませんでした。少し待ってから読み込み直してください。</p>'); return; }
+  if (location.hash !== '#me') return;
+  if (!st.login) return meLogin();
+  if (!st.linked) return meLink(st);
+  meFull(st);
+}
+async function meLogin() {
+  meBox(`<div class="mecard"><p>Googleでログインすると、自分の好感度・集めたおみやげ・日本地図の塗り絵・持っている飾り・豆が見られます。</p>
+    <ol class="steps"><li>Googleでログインする</li><li>画面に出た6桁のコードを、配信のチャットに <code>!連携 123456</code> と打つ（最初の1回だけ）</li><li>自分のページが開きます</li></ol>
+    <div id="gbtn" style="min-height:44px"></div>
+    <p class="note">受け取るのはGoogleのアカウントを見分けるための番号だけで、名前やメールアドレスは保存しません。${CFG.privacyUrl ? `<a href="${esc(CFG.privacyUrl)}" target="_blank" rel="noopener">プライバシーポリシー</a>` : ''}</p></div>`);
+  try { await loadGIS(); } catch { meBox('<p class="note">Googleのログインを読み込めませんでした。広告ブロックなどを止めて、読み込み直してください。</p>'); return; }
+  google.accounts.id.initialize({
+    client_id: CFG.googleClientId, ux_mode: 'popup', auto_select: false,
+    callback: async (r) => {
+      const res = await post('/api/login', { credential: r.credential });
+      if (res.ok) showMe(); else meBox('<p class="note">ログインできませんでした。もう一度お試しください。</p>');
+    },
+  });
+  const el = $('#gbtn'); if (el) google.accounts.id.renderButton(el, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ja' });
+}
+function meLink(st) {
+  const c = st.code;
+  meBox(`<div class="mecard">${c ? `<p>配信のチャットに、次のとおり打ってください。<b>10分</b>で切れます。</p>
+      <div class="codebox"><code>!連携 ${esc(c.code)}</code><button type="button" class="copy" id="cpy">コピー</button></div>
+      <p class="note">連携できると、このページが自動で切り替わります（${new Date(c.expiresAt).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })} まで有効）。配信はこちら：<a href="${LIVE}" target="_blank" rel="noopener">ライブを見る</a></p>`
+    : `<p>ログインできました。次に、配信のチャットであなたのドライバーとつなぎます（最初の1回だけ）。</p><button type="button" class="go" id="mkcode">連携コードを出す</button>`}
+    <p style="margin-top:18px"><button type="button" class="more" id="lo">ログアウト</button></p></div>`);
+  $('#mkcode')?.addEventListener('click', async () => {
+    const r = await post('/api/link-code');
+    if (r.ok) { const j = await r.json(); meLink({ code: j }); } else meBox('<p class="note">コードを出せませんでした。読み込み直してください。</p>');
+  });
+  $('#cpy')?.addEventListener('click', (e) => { const b = e.target; (navigator.clipboard ? navigator.clipboard.writeText(`!連携 ${c.code}`) : Promise.reject()).then(() => { b.textContent = 'コピーしました'; }, () => { b.textContent = 'コピーできませんでした'; }); });
+  $('#lo').addEventListener('click', logout);
+  if (c) {
+    clearTimeout(mePoll);
+    const tick = async () => {
+      if (location.hash !== '#me') return;
+      try { const s = await loadMe(); if (s.linked) return meFull(s); if (!s.code) return meLink(s); } catch { /* 次でもう一度 */ }
+      mePoll = setTimeout(tick, 4000);
+    };
+    mePoll = setTimeout(tick, 4000);
+  }
+}
+async function logout() { try { window.google?.accounts?.id?.disableAutoSelect(); } catch { /* なし */ } await post('/api/logout'); ME = null; showMe(); }
+function meFull(st) {
+  const pub = BY.get(st.driverId) || { i: st.driverId, n: 'あなた', c: '', km: 0, t: 0, w: 0, m: 0, xp: 0, rh: 0, car: 'old', d: 0, f: 0, ic: 0, ga: 0 };
+  const x = { ...pub, ...(st.data || {}) };
+  if (!st.data) { meBox(`<p class="note">連携できています。本人用のデータはまだ届いていません。配信で乗ったあと、30分ほどで見られるようになります。</p><p><button type="button" class="more" id="ul">連携を解除</button> <button type="button" class="more" id="lo">ログアウト</button></p>`); }
+  else {
+    const S = { ...x, ic: x.it ? prefStats(x).got.reduce((a, b) => a + b, 0) : x.ic };
+    main.innerHTML = `${headHtml(S, true)}
+    <section class="sec goals">${goals(S, true)}</section>
+    ${rivals(S)}
+    <section class="sec"><h2>好感度</h2><div class="chars">${Object.keys(CH).map((c) => affCard(S, c, (S.ar || {})[c])).join('')}</div>
+      <p class="note">順位は、そのキャラにおみやげを渡した人の中での順位です。おみやげは町に着くたびに渡せるようになります。配信で <code>!乗せる 霊夢</code> してから <code>!渡す 10</code>。</p></section>
+    <section class="sec"><h2>日本地図の塗り絵 <small class="note">おみやげ ${num(S.ic)}種</small></h2><div id="jmapbox"></div><div id="plist"></div><div id="myrare"></div></section>
+    <section class="sec"><h2>飾り <small class="note">${(S.inv || []).length} / ${window.GACHA ? GACHA.ITEMS.length : ''}種・かけら ${num(S.s || 0)}個</small></h2><p><a class="chip" href="#sim-me">この車で飾りを試着する</a></p>${decoOwned(S)}</section>
+    <section class="sec"><p class="note">この情報はあなたにだけ見えています。${st.updatedAt ? `本人用データは ${new Date(st.updatedAt).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 時点（30分ごとに更新）。` : ''}</p>
+      <p><a class="chip" href="#d-${esc(x.i)}">みんなに見えている自分のページ</a> <button type="button" class="more" id="ul">連携を解除</button> <button type="button" class="more" id="lo">ログアウト</button></p>
+      <p class="note">記録そのものを消したいときは、配信のチャットで <code>!データ削除</code> と打ってください。</p></section>`;
+    if (S.it) drawMap(S);
+  }
+  $('#ul')?.addEventListener('click', async () => { if (!confirm('連携を解除しますか？ もう一度見るには、また !連携 が必要です。')) return; await post('/api/unlink'); ME = null; showMe(); });
+  $('#lo')?.addEventListener('click', logout);
+}
+}
