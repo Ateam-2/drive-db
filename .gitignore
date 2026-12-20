@@ -7,3 +7,5 @@ node_modules/
 .dev.vars
 # 全員分の drivers.json は絶対に入れない（本人用データが入っている）
 drivers.json
+# YouTube Studio のメンバー一覧（チャンネルURL・料金が入っている）は入れない
+members/

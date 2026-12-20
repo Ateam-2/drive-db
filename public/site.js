@@ -139,16 +139,19 @@ function showTop() {
 
 // メンバーシップの紹介（強く勧めず、旅の「席」として静かに置く）
 // M.members（メンバーのドライバー番号）は、配信側でメンバーが分かるようになったら書き出しに入る。ないときは名前の欄を出さない
+let MEMS = null;
+const isMem = (i) => (MEMS || (MEMS = new Set((M.members || []).map((m) => m[0]).filter(Boolean)))).has(i);
 const JOIN = 'https://www.youtube.com/@Ateam-0/join';
 function memberHtml() {
-  const mem = (M.members || []).map((i) => BY.get(i)).filter(Boolean);
+  // M.members：[ドライバーID] か、まだ乗ったことのない人は ['', 名前]
+  const mem = (M.members || []).map(([i, n]) => (i && BY.get(i) ? link(BY.get(i)) : n ? `<span class="chip">${esc(n)}</span>` : '')).filter(Boolean);
   return `<section class="sec seats"><h2>この旅を、いっしょに支える席</h2>
   <p class="note">日本一周ドライブは、24時間みんなの「!乗る」で走っています。もう少し近くで旅に関わりたい人のために、YouTubeのメンバーシップがあります。</p>
   <div class="seatc">
     <div class="seat1"><b>同乗者</b><small>一緒に旅する応援席・月290円</small><p>メンバー用のバッジと絵文字が使えます。ドライブ配信のメンバー限定の演出も、これから順番に増えていきます。</p></div>
     <div class="seat1"><b>ナビゲーター</b><small>次の方向性を決める席・月490円</small><p>次の曲・キャラ・新機能を決める投票に参加できます。同乗者の特典もついてきます。</p></div>
   </div>
-  ${mem.length ? `<p class="note" style="margin-top:14px">いま一緒に旅を支えてくれている人たち</p><div class="hits">${mem.map((x) => link(x)).join('')}</div>` : ''}
+  ${mem.length ? `<p class="note" style="margin-top:14px">いま一緒に旅を支えてくれている人たち</p><div class="hits">${mem.join('')}</div>` : ''}
   <p class="seatgo"><a href="${JOIN}" target="_blank" rel="noopener">メンバーシップを見る（YouTube）</a></p></section>`;
 }
 
@@ -271,7 +274,7 @@ function headHtml(x, full) {
   const pos = (k) => (RANK[k] && RANK[k].pos.get(x.i) ? `<em>${num(RANK[k].pos.get(x.i))}位</em>` : '');
   const stat = (l, v, k) => `<div class="stat"><small>${l}</small><b>${v}</b>${k ? pos(k) : ''}</div>`;
   return `<section class="sec">
-    <div class="dhead">${rk ? `<img alt="${esc(rk.full)}" src="${R.icon(rk)}">` : ''}<div><h2>${esc(x.n)}</h2><div class="sub">${esc(rk ? rk.full : '')}・Lv${lv}・${esc(car)}・乗った日 ${num(x.d)}日${x.st && CH[x.st] ? `・助手席：${esc(CH[x.st])}` : ''}</div></div>${ride(x, 'big')}</div>
+    <div class="dhead">${rk ? `<img alt="${esc(rk.full)}" src="${R.icon(rk)}">` : ''}<div><h2>${esc(x.n)}</h2><div class="sub">${esc(rk ? rk.full : '')}・Lv${lv}・${esc(car)}・乗った日 ${num(x.d)}日${x.st && CH[x.st] ? `・助手席：${esc(CH[x.st])}` : ''}${isMem(x.i) ? '<span class="memk" title="YouTubeのメンバーとして旅を支えてくれています">旅を支えるメンバー</span>' : ''}</div></div>${ride(x, 'big')}</div>
     <div class="stats">${stat('通算', kmH(x.km), 'km')}${stat('今月', kmH(x.m), 'm')}${stat('今週', kmH(x.w), 'w')}${stat('今日', kmH(x.t), 't')}${stat('集めたおみやげ', `${num(x.ic)}<small class="u">/${num(codes.length)}</small>`, 'ic')}${stat('渡したおみやげ', num(x.ga) + '<small class="u">個</small>', 'ga')}${stat('連続で乗った日', num(x.sk || 0) + `<small class="u">日${x.sb > (x.sk || 0) ? `・最長${num(x.sb)}日` : ''}</small>`, 'sk')}${full ? stat('豆', num(x.b) + '<small class="u">粒</small>') + stat('ガチャ', num(x.g) + '<small class="u">回</small>') : ''}</div>
   </section>`;
 }

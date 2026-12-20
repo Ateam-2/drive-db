@@ -76,7 +76,46 @@ function split(drivers, meta, cfg, ex) {
     const old = new Map((meta.chars || []).map((c) => [c.k, c]));
     m.chars = chars.map((k) => ex.chars.get(k) || old.get(k) || { k, full: ex.names[k].full, titles: [] });
   }
+  const mem = readMembers(cfg, new Set(pub.map((x) => x.i)));
+  if (mem) m.members = mem;
   return { pub, priv, meta: m };
+}
+
+// ---------- メンバー（手で置く） ----------
+// YouTube Studio から書き出したメンバー一覧の CSV を C:\drive-db\members に置くと、いちばん新しいものを使う
+// 公開するのは名前とドライバーIDだけ（チャンネルURL・料金・期間は出さない）。CSV は .gitignore で公開しない
+function readMembers(cfg, have) {
+  const dir = path.join(__dirname, '..', 'members');
+  let files = [];
+  try { files = fs.readdirSync(dir).filter((f) => /\.csv$/i.test(f)).map((f) => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs })).sort((a, b) => b.t - a.t); } catch { return null; }
+  if (!files.length) return null;
+  const rows = parseCsv(fs.readFileSync(path.join(dir, files[0].f), 'utf8').replace(/^\uFEFF/, ''));
+  const head = rows.shift() || [];
+  const cN = head.indexOf('メンバー'), cU = head.indexOf('プロフィールのリンク'), cM = head.indexOf('メンバーとしての合計期間（月）');
+  if (cN < 0 || cU < 0) { log('メンバーの CSV の形が違うので読みませんでした: ' + files[0].f); return null; }
+  const out = [];
+  for (const r of rows) {
+    const name = (r[cN] || '').trim(), ch = ((r[cU] || '').match(/channel\/(UC[\w-]+)/) || [])[1];
+    if (!name && !ch) continue;
+    const id = ch ? idOfCh(cfg, ch) : '';
+    out.push([have.has(id) ? id : '', name, +r[cM] || 0]);
+  }
+  out.sort((a, b) => b[2] - a[2]);
+  log(`メンバー: ${out.length} 人（ドライバーとして見つかった人 ${out.filter((x) => x[0]).length} 人）`);
+  return out.map(([i, n]) => (i ? [i] : ['', n]));
+}
+function parseCsv(t) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some((x) => x !== '')) rows.push(row); row = []; }
+    else cur += c;
+  }
+  row.push(cur); if (row.some((x) => x !== '')) rows.push(row);
+  return rows;
 }
 
 // ---------- 配信プログラムから、車の絵と助手席のキャラを読む（2026-12-20） ----------
