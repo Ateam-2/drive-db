@@ -121,7 +121,7 @@ function showTop() {
   const wk = R.week ? `${fmtD(R.week)}〜` : '今週';
   main.innerHTML = `<section class="sec hero">
     <h2>今週の注目ドライバー</h2>
-    <p class="note">${R.ready ? `先週の自分のペースより、今週ぐんぐん距離を伸ばしている人たちです（${wk}）。` : `今週（${wk}）よく走っている人たちです。来週からは「先週の自分より伸ばしている人」を紹介します。`}2時間ごとに入れ替わります。</p>
+    <p class="note">${R.ready ? `先週の自分のペースより、今週ぐんぐん距離を伸ばしている人たちです（${wk}）。` : `今週（${wk}）よく走っている人たちです。来週からは「先週の自分より伸ばしている人」を紹介します。`}3時間ごとに入れ替わります。</p>
     ${big.length ? `<div class="hot3">${big.map((r, k) => { const x = BY.get(r[0]); return `<a class="hotc" href="#d-${esc(x.i)}">
       <span class="hno">${k === 0 ? 'いちばんの注目' : '注目'}</span>
       ${ride(x, 'big')}

@@ -1,7 +1,7 @@
 // 書き出しスクリプト（公開用と本人用に分ける版）
 //
 //   node export_split.js --private   … 本人用データを、前回から変わった人の分だけ Cloudflare（D1）に送る（30分ごと）
-//   node export_split.js --public    … 公開用の public.json と meta.json を GitHub に送る（2時間ごと）
+//   node export_split.js --public    … 公開用の public.json と meta.json を GitHub に送る（3時間ごと）
 //   node export_split.js --private --full   … 全員分を送り直す（最初の1回や、D1を作り直したとき）
 //   node export_split.js --public --dry-run … 書き出すだけで、送らない（確かめるとき）
 //
@@ -376,7 +376,7 @@ function sendPublic(cfg, src, out, ex) {
   log('公開用: GitHub に送りました');
 }
 
-// 30分ごとと2時間ごとが重なっても、書き出しが同時に動かないようにする
+// 30分ごとと3時間ごとが重なっても、書き出しが同時に動かないようにする
 async function lock() {
   const p = path.join(STATE, 'lock');
   fs.mkdirSync(STATE, { recursive: true });
