@@ -224,9 +224,20 @@ function weekly(drivers, meta) {
     if (lw > 0) { if (x.w > lw) live.push([x.i, Math.round((x.w - lw) * 10) / 10, x.w, lw]); }
     else if (x.w > 0 && x.km - x.w < 0.5) newbies.push([x.i, x.w]); // 今週はじめて乗った人
   }
+  // 注目のドライバー：先週の自分のペース（先週の距離 × 今週の経過割合）より、今週どれだけ多く走っているか
+  // 週のはじめでも空にならないように、先週の記録がない人（新人・久しぶりの人）は今週の距離そのままで比べる
+  const ws = W ? Date.parse(W + 'T00:00:00+09:00') : NaN, now = meta.savedAt || Date.now();
+  const frac = Number.isFinite(ws) ? Math.min(1, Math.max(1 / 28, (now - ws) / (7 * 86400e3))) : 1;
+  const hot = [];
+  for (const x of drivers) {
+    if (!(x.w > 0)) continue;
+    const lw = st.prev[x.i] || 0, sc = x.w - lw * frac;
+    if (sc > 0) hot.push([x.i, Math.round(sc * 10) / 10, x.w, Math.round(lw * 10) / 10]);
+  }
+  hot.sort((a, b) => b[1] - a[1]);
   live.sort((a, b) => b[1] - a[1]);
   newbies.sort((a, b) => b[1] - a[1]);
-  return { week: W, prevWeek: st.prevWeek, ready: !!st.prevWeek, live: live.slice(0, 10), newbies: newbies.slice(0, 10), hist: st.hist.slice(-20) };
+  return { week: W, prevWeek: st.prevWeek, ready: !!st.prevWeek, frac: Math.round(frac * 1000) / 1000, hot: hot.slice(0, 12), live: live.slice(0, 10), newbies: newbies.slice(0, 10), hist: st.hist.slice(-20) };
 }
 
 // ---------- 本人用を送る ----------

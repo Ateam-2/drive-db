@@ -78,7 +78,7 @@ window.addEventListener('hashchange', route);
 function route() {
   if (!D.length) return;
   clearTimeout(mePoll);
-  const h = location.hash.slice(1) || 'home';
+  const h = location.hash.slice(1) || 'top';
   const v = h.startsWith('d-') ? 'driver' : h.startsWith('omiyage') ? 'omiyage' : h.startsWith('deco') ? 'deco' : h.startsWith('sim') ? 'sim' : h;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === v));
   const on = document.querySelector('#nav a.on'); if (on) { const p = $('#nav'); const r = on.getBoundingClientRect(), pr = p.getBoundingClientRect(); p.scrollTo({ left: p.scrollLeft + r.left - pr.left - (p.clientWidth - r.width) / 2, behavior: 'smooth' }); }
@@ -92,10 +92,49 @@ function route() {
   else if (v === 'updates') showUpdates();
   else if (v === 'space') showSpace();
   else if (v === 'dan') showDan();
+  else if (v === 'top') showTop();
   else showHome();
   if (v !== 'home') window.scrollTo(0, 0);
 }
 const link = (x, extra = '') => `<a class="chip" href="#d-${esc(x.i)}"><i class="dot" style="background:${color(x.c)}"></i>${esc(x.n)}${extra}</a>`;
+
+// ---------- トップ：今週の注目ドライバー ----------
+// 先週の自分のペースより、今週どれだけ伸ばしているか（書き出し側で計算した M.rise.hot）で選ぶ
+function showTop() {
+  const R = M.rise || {}, hot = (R.hot || []).filter((r) => BY.get(r[0]));
+  const last = (R.hist || []).length ? R.hist[R.hist.length - 1] : null;
+  const champ = last && last.k === R.prevWeek && BY.get(last.i);
+  const nb = (R.newbies || []).filter((r) => BY.get(r[0]));
+  const rk = (x) => (window.RANKS ? RANKS.of({ rideH: x.rh }).full : '');
+  const why = ([i, sc, w, lw]) => {
+    if (!R.ready) return `今週 <b>${km(w)}</b>`;
+    if (!(lw > 0)) return `先週は走っていなかったのに、今週 <b>${km(w)}</b>`;
+    const pace = lw * (R.frac || 1);
+    return w >= lw ? `もう先週の <b>${km(lw)}</b> を超えて、今週 <b>${km(w)}</b>` : `先週の同じころより <b>+${km(Math.max(0, w - pace))}</b>（今週 ${km(w)}）`;
+  };
+  const bar = ([i, sc, w, lw]) => {
+    if (!R.ready || !(lw > 0)) return '';
+    const max = Math.max(w, lw), pw = Math.round((w / max) * 100), pl = Math.round((lw / max) * 100);
+    return `<div class="hbar" title="今週 ${km(w)} ／ 先週 ${km(lw)}"><i class="lw" style="width:${pl}%"></i><i class="w" style="width:${pw}%"></i></div><div class="hleg"><span>今週</span><span>先週 ${km(lw)}</span></div>`;
+  };
+  const big = hot.slice(0, 3), rest = hot.slice(3, 12);
+  const wk = R.week ? `${fmtD(R.week)}〜` : '今週';
+  main.innerHTML = `<section class="sec hero">
+    <h2>今週の注目ドライバー</h2>
+    <p class="note">${R.ready ? `先週の自分のペースより、今週ぐんぐん距離を伸ばしている人たちです（${wk}）。` : `今週（${wk}）よく走っている人たちです。来週からは「先週の自分より伸ばしている人」を紹介します。`}2時間ごとに入れ替わります。</p>
+    ${big.length ? `<div class="hot3">${big.map((r, k) => { const x = BY.get(r[0]); return `<a class="hotc" href="#d-${esc(x.i)}">
+      <span class="hno">${k === 0 ? 'いちばんの注目' : '注目'}</span>
+      ${ride(x, 'big')}
+      <span class="hnm">${nameTag(x)}</span>
+      <small class="hrk">${esc(rk(x))}・乗った日 ${num(x.d)}日${x.sk > 1 ? `・${num(x.sk)}日連続` : ''}</small>
+      <span class="hwhy">${why(r)}</span>${bar(r)}</a>`; }).join('')}</div>`
+    : '<p class="note">今週はまだ誰も走っていません。いま乗れば、ここにいちばんに名前が載ります。</p>'}
+    ${rest.length ? `<ol class="rows hotl">${rest.map((r, k) => { const x = BY.get(r[0]); return `<li><a href="#d-${esc(x.i)}"><span class="rk">${k + 4}</span>${ride(x)}<span class="nm">${nameTag(x)}</span><span class="v">${R.ready && r[3] > 0 ? '+' + km(r[1]) : km(r[2])}</span></a></li>`; }).join('')}</ol>` : ''}
+  </section>
+  ${champ ? `<section class="sec"><div class="risechamp"><small>先週（${fmtD(last.k)}〜）の急上昇王</small>${link(champ)}<b>前の週より +${km(last.gain)}</b></div></section>` : ''}
+  ${nb.length ? `<section class="sec"><h2 style="font-size:22px">今週はじめて乗った人</h2><p class="note">ようこそ。いっしょに日本一周しましょう。</p><div class="hits">${nb.map(([i, w]) => link(BY.get(i), `<small class="note">&nbsp;${km(w)}</small>`)).join('')}</div></section>` : ''}
+  <section class="sec hgo"><a href="#home">ランキング・ドライバー検索へ</a><a href="#space">みんなで走った宇宙の旅へ</a><a href="#chars">キャラの好感度へ</a></section>`;
+}
 
 // ---------- ランキング・検索 ----------
 const rkName = (h) => (window.RANKS ? RANKS.of({ rideH: h }).full : num(h) + '時間');
@@ -112,13 +151,12 @@ function showHome() {
     <div class="tabs" id="bt">${BOARDS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === board ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div id="board"></div>
   </section>
-  <section class="sec"><h2>今週の急上昇</h2><div id="rise"></div></section>
   <section class="sec"><h2>歴代の王者</h2><div class="champs" id="champs"></div></section>`;
   const q = $('#q');
   q.addEventListener('input', () => hits(q.value));
   $('#sf').addEventListener('submit', (e) => { e.preventDefault(); const r = find(q.value); if (r.length) location.hash = 'd-' + r[0].i; });
   $('#bt').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; board = b.dataset.k; shown = 30; $('#bt').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); drawBoard(); });
-  drawBoard(); drawRise(); drawChamps();
+  drawBoard(); drawChamps();
 }
 
 // みんなで地球◯周（全員の通算距離の合計。くわしくは宇宙の旅）
@@ -131,20 +169,6 @@ function earthCard() {
 }
 
 // 今週の急上昇：先週も乗った人のうち、先週の距離からいちばん伸びた人。先週乗っていない人は「今週の新人」
-function drawRise() {
-  const R = M.rise || {}, el = $('#rise');
-  const last = (R.hist || []).length ? R.hist[R.hist.length - 1] : null;
-  const champ = last && last.k === R.prevWeek && BY.get(last.i);
-  const live = (R.live || []).filter((r) => BY.get(r[0]));
-  const nb = (R.newbies || []).filter((r) => BY.get(r[0]));
-  const hist = (R.hist || []).slice().reverse().filter((h) => BY.get(h.i)).slice(0, 8);
-  el.innerHTML = `${champ ? `<div class="risechamp"><small>先週（${fmtD(last.k)}〜）の急上昇王</small>${link(champ)}<b>前の週より +${km(last.gain)}</b></div>` : ''}
-  ${!R.ready ? '<p class="note">先週の記録を取り始めたところです。1週間たつと、先週より距離を伸ばしている人をここで紹介します。</p>'
-    : live.length ? `<ol class="rows">${live.map(([i, g, w, lw], k) => { const x = BY.get(i); return `<li><a href="#d-${esc(i)}"><span class="rk">${k + 1}</span><span class="nm"><i class="dot" style="background:${color(x.c)}"></i><span>${esc(x.n)}</span></span><span class="v">+${km(g)}<small class="note"> 先週 ${km(lw)}</small></span></a></li>`; }).join('')}</ol>`
-    : '<p class="note">今週はまだ、先週の距離を超えた人がいません。今乗れば、ここに名前が載るチャンスです。</p>'}
-  ${nb.length ? `<h3 style="margin:16px 0 8px">今週の新人</h3><div class="hits">${nb.map(([i, w]) => link(BY.get(i), `<small class="note">&nbsp;${km(w)}</small>`)).join('')}</div>` : ''}
-  ${hist.length ? `<h3 style="margin:16px 0 8px">歴代の急上昇王</h3><div class="champs">${hist.map((h) => `<div class="card"><small>${fmtD(h.k)} からの週</small>${link(BY.get(h.i))}<small>+${km(h.gain)}</small></div>`).join('')}</div>` : ''}`;
-}
 const nk = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/^@/, '').replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, '');
 function find(q) {
   const k = nk(q); if (!k) return [];
