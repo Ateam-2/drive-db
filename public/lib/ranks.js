@@ -1,6 +1,7 @@
 // ランク（東方Projectの幻想郷の場所にちなんだ段位）とランクのエンブレム
-// 乗っていた時間の合計で上がる。各ランクは「参 → 弐 → 壱」の3段。最上位の「幻想郷の賢者」だけは段なし。
-// 800時間（時速50kmでちょうど日本一周ぶん）で幻想郷の賢者になる。全15ランク（14ランク×3段＋賢者）。
+// 乗っていた時間の合計で上がる。各ランクは「参 → 弐 → 壱」の3段。最上位の「幻想郷の龍神」だけは段なし。
+// 800時間（時速50kmでちょうど日本一周ぶん）で幻想郷の賢者。2026-12-20 に賢者の上を足して、4000時間で幻想郷の龍神（頂点）。
+// 全24ランク（23ランク×3段＋龍神）。今までのランクの番号（key）は変えていない。
 // エンブレムはカフェ × 東方のコラボ：幻想郷の場所ごとのカフェメニューの絵（キャラクターの絵は使わない）。
 (() => {
 'use strict';
@@ -19,7 +20,17 @@ const TIERS = [
   { name: '天界',         en: 'Heaven',               from: 260, c1: '#6a5a1a', c2: '#ffe680', sym: 'peach' },       // 桃のパフェ
   { name: '永遠亭',       en: 'Eientei',              from: 380, c1: '#3a2a6a', c2: '#c8b0ff', sym: 'frappe' },      // フラッペ
   { name: '月の都',       en: 'Lunar Capital',        from: 550, c1: '#2c2f6a', c2: '#d9dcff', sym: 'moon' },        // 月見だんご
-  { name: '幻想郷の賢者', en: 'Sage of Gensokyo',     from: 800, c1: '#3a1a5a', c2: '#ffd34d', sym: 'orb', top: true }, // 陰陽玉のラテアート
+  { name: '幻想郷の賢者', en: 'Sage of Gensokyo',     from: 800, c1: '#3a1a5a', c2: '#ffd34d', sym: 'orb' },          // 陰陽玉のラテアート
+  // ↓ 2026-12-20 追加（賢者の先）
+  { name: '魔界',         en: 'Makai',                from: 1000, c1: '#3a0f4a', c2: '#e07cff', sym: 'grimoire' },   // 魔導書のチョコタルト
+  { name: '夢の世界',     en: 'Dream World',          from: 1200, c1: '#2a2a5a', c2: '#ffc8f0', sym: 'dream' },      // 羊のマシュマロココア
+  { name: '後戸の国',     en: 'Land of the Back Door', from: 1450, c1: '#123a3a', c2: '#7ff0d8', sym: 'door' },      // 扉のガトーショコラ
+  { name: '彼岸',         en: 'Higan',                from: 1700, c1: '#4a0a0a', c2: '#ff5a5a', sym: 'lycoris' },    // 彼岸花のハーブティー
+  { name: '夢幻館',       en: 'Fantasy Mansion',      from: 2000, c1: '#4a3a0a', c2: '#ffd23c', sym: 'sunflower' },  // 向日葵のレモネード
+  { name: '地獄',         en: 'Hell',                 from: 2400, c1: '#3a0a0a', c2: '#ff7a2a', sym: 'lava' },       // 溶岩ショコラ
+  { name: '虹龍洞',       en: 'Rainbow Dragon Cave',  from: 2850, c1: '#1a2a4a', c2: '#9ad8ff', sym: 'gemsoda' },    // 宝石のクリームソーダ
+  { name: '博麗大結界',   en: 'Great Hakurei Barrier', from: 3350, c1: '#5a0a1a', c2: '#ffffff', sym: 'barrier' },   // お札と結界のラテ
+  { name: '幻想郷の龍神', en: 'Dragon God of Gensokyo', from: 4000, c1: '#0a2a4a', c2: '#ffe9a0', sym: 'dragon', top: true }, // 龍と虹のラテアート
 ];
 const DIV = ['参', '弐', '壱'], DIV_EN = ['III', 'II', 'I'];
 
@@ -51,6 +62,15 @@ const SYM = {
   sakura: (c) => `<g fill="${c}">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="32" cy="16" rx="3.2" ry="4.4" transform="rotate(${a} 32 21)"/>`).join('')}</g><circle cx="32" cy="21" r="2" fill="#fff6c0"/><path d="M16 32h32a16 14 0 0 1-32 0z" fill="#2e2626"/><path d="M18 32h28" stroke="#86c96c" stroke-width="3.2" stroke-linecap="round"/><path d="M27 47h10" stroke="#2e2626" stroke-width="3" stroke-linecap="round"/>`,
   peach: (c) => `<path d="M32 11c5-3 10 1 9 6-1 5-5 8-9 8s-8-3-9-8c-1-5 4-9 9-6z" fill="${c}"/><path d="M32 11c2-3 5-4 8-3-2 3-5 4-8 3z" fill="#5cb85c"/><path d="M21 24h22l-4 14H25z" fill="#fff" opacity=".9"/><path d="M22.5 28h19M23.6 32h16.8" stroke="${c}" stroke-width="2.4" opacity=".85"/><rect x="30" y="38" width="4" height="7" fill="#fff" opacity=".9"/><rect x="24" y="45" width="16" height="3" rx="1.5" fill="#fff" opacity=".9"/>`,
   moon: (c) => `<path d="M44 11a8 8 0 1 0 5 14 6.5 6.5 0 1 1-5-14z" fill="${c}"/><g fill="#fff"><circle cx="24" cy="40" r="4.6"/><circle cx="33" cy="40" r="4.6"/><circle cx="28.5" cy="32.5" r="4.6"/><circle cx="37.5" cy="32.5" r="4.6" opacity="0"/></g><path d="M16 45h26l-3 4H19z" fill="#c9a26b"/><path d="M14 45h30" stroke="#a37a46" stroke-width="1.4"/>`,
+  grimoire: (c) => `<rect x="16" y="17" width="32" height="27" rx="3" fill="#5a3420"/><rect x="18.5" y="19.5" width="27" height="22" rx="2" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M32 22l2.4 5 5.4.6-4 3.7 1.1 5.3L32 34l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z" fill="${c}"/><path d="M14 44h36v3.4H14z" fill="#f3ead2"/><path d="M18 48h28" stroke="#c9a26b" stroke-width="1.4"/>`,
+  dream: (c) => `<path d="M45 10a6 6 0 1 0 4.5 10 5 5 0 1 1-4.5-10z" fill="${c}"/><path d="M18 28h24v12a7 7 0 0 1-7 7H25a7 7 0 0 1-7-7z" fill="#f3ead2"/><path d="M42 31h2.5a4 4 0 0 1 0 8H42" stroke="#f3ead2" stroke-width="2.6" fill="none"/><ellipse cx="30" cy="29" rx="11" ry="2.4" fill="#6b3e26"/><g fill="#fff"><circle cx="27" cy="25.5" r="3"/><circle cx="31" cy="24" r="3.2"/><circle cx="35" cy="25.5" r="3"/></g><circle cx="24.2" cy="25" r="2" fill="#3b2216"/><circle cx="34" cy="37" r="2.2" fill="${c}"/>`,
+  door: (c) => `<path d="M21 46V25a11 11 0 0 1 22 0v21z" fill="#5a3420"/><path d="M24.5 46V25.5a7.5 7.5 0 0 1 15 0V46" fill="none" stroke="${c}" stroke-width="1.4"/><circle cx="36" cy="36" r="1.8" fill="${c}"/><path d="M15 46h34v3.4H15z" fill="#f3ead2"/><path d="M32 13l1.3 2.7 3 .4-2.2 2 .6 3L32 19.7 29.3 21.1l.6-3-2.2-2 3-.4z" fill="#fff"/>`,
+  lycoris: (c) => `<g stroke="${c}" stroke-width="1.3" fill="none" stroke-linecap="round">${[-160, -130, -100, -80, -50, -20].map((a) => { const r = a * Math.PI / 180, x = 32 + Math.cos(r) * 9, y = 19 + Math.sin(r) * 7; return `<path d="M32 19Q${(32 + x) / 2} ${y - 3} ${x.toFixed(1)} ${y.toFixed(1)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".9" fill="${c}"/>`; }).join('')}</g><g fill="${c}">${[-150, -110, -70, -30].map((a) => `<ellipse cx="32" cy="15" rx="1.6" ry="4" transform="rotate(${a + 90} 32 19)"/>`).join('')}</g><path d="M32 19v7" stroke="#5cb85c" stroke-width="1.4"/><path d="M17 27h28c0 10-6 16-14 16s-14-6-14-16z" fill="#fff8ec"/><path d="M45 30h2a4 4 0 0 1 0 8h-3" stroke="#fff8ec" stroke-width="2.4" fill="none"/><ellipse cx="31" cy="27.5" rx="13" ry="2.6" fill="#d9a05a"/><ellipse cx="31" cy="46" rx="17" ry="3" fill="#fff8ec" opacity=".9"/>`,
+  dragon: (c) => `<path d="M14 26a18 18 0 0 1 36 0" stroke="#ff7a7a" stroke-width="1.6" fill="none"/><path d="M16.5 26a15.5 15.5 0 0 1 31 0" stroke="#ffe066" stroke-width="1.6" fill="none"/><path d="M19 26a13 13 0 0 1 26 0" stroke="#7ac8ff" stroke-width="1.6" fill="none"/><circle cx="32" cy="35" r="14" fill="#f3ead2"/><rect x="45" y="32" width="7" height="6" rx="3" fill="#f3ead2"/><circle cx="32" cy="35" r="11" fill="#6b3e26"/><path d="M23 40c3-7 6 2 9-5s6 1 8-5" stroke="#fff8ec" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="40.5" cy="29.5" r="2" fill="#fff8ec"/><path d="M41 27.5l2-2.5M42.5 29l3-1" stroke="#fff8ec" stroke-width="1.2" stroke-linecap="round"/><circle cx="25" cy="33" r="1.4" fill="${c}"/>`,
+  sunflower: (c) => `<g fill="${c}">${[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => `<ellipse cx="40" cy="11.5" rx="1.8" ry="3.6" transform="rotate(${a} 40 16)"/>`).join('')}</g><circle cx="40" cy="16" r="2.6" fill="#6b3e26"/><path d="M21 22h22l-3 25H24z" fill="#fff" opacity=".2"/><path d="M22.2 28h19.6l-2.3 19H24.5z" fill="#ffe680"/><circle cx="28" cy="36" r="3.4" fill="#fff8b0" stroke="#fff" stroke-width="1"/><path d="M28 32.6v6.8M24.6 36h6.8" stroke="#e0c040" stroke-width=".8"/><path d="M21 22h22l-3 25H24z" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M33 11l-3 16" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+  lava: (c) => `<path d="M20 30h24v12a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5z" fill="#3b2216"/><path d="M20 30c3 3 5-2 8 1s5-3 8 0 5-2 8 0" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M27 33v5M36 32v7M31 34v3" stroke="${c}" stroke-width="2" stroke-linecap="round"/><path d="M15 47h34v3H15z" fill="#f3ead2"/><path d="M28 16c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 2.5 2 2.5-.5-2.5 0-4.5 0-6.5zM37 19c.8 2 3 3 3 5.5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 0 1.4.6 1.8 1.4 1.8-.4-1.8 0-3 .1-4.3z" fill="${c}"/>`,
+  gemsoda: (c) => `<circle cx="32" cy="18" r="6" fill="#fff"/><circle cx="34" cy="13" r="2" fill="#ff4a5a"/><path d="M21 22h22l-3 25H24z" fill="#fff" opacity=".2"/><path d="M22 25h20l-2.6 22H24.6z" fill="${c}" opacity=".7"/><path d="M27 33l3-3 3 3-3 3zM34 39l2.5-2.5 2.5 2.5-2.5 2.5zM25.5 41l2-2 2 2-2 2z" fill="#fff"/><path d="M27 33l3-3 3 3z" fill="#ff8ad0"/><path d="M34 39l2.5-2.5 2.5 2.5z" fill="#ffe066"/><path d="M21 22h22l-3 25H24z" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M40 9l-4 14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+  barrier: (c) => `<circle cx="32" cy="32" r="17" fill="#f3ead2"/><circle cx="32" cy="32" r="13.5" fill="#6b3e26"/><circle cx="32" cy="32" r="10" fill="none" stroke="#fff8ec" stroke-width="1.4"/><path d="M32 22l8.7 15h-17.4zM32 42l-8.7-15h17.4z" fill="none" stroke="#fff8ec" stroke-width="1.2"/><rect x="45" y="29" width="7" height="6" rx="3" fill="#f3ead2"/><rect x="13" y="12" width="7" height="14" rx="1" fill="#fff" transform="rotate(-15 16.5 19)"/><path d="M15.4 15l2.2 8" stroke="#d02a2a" stroke-width="1.4" transform="rotate(-15 16.5 19)"/><rect x="44" y="40" width="7" height="14" rx="1" fill="#fff" transform="rotate(15 47.5 47)"/><path d="M46.4 43l2.2 8" stroke="#d02a2a" stroke-width="1.4" transform="rotate(15 47.5 47)"/>`,
   orb: () => `<circle cx="32" cy="32" r="18" fill="#f3ead2"/><rect x="47" y="29" width="8" height="6" rx="3" fill="#f3ead2"/><circle cx="32" cy="32" r="14" fill="#6b3e26"/><circle cx="32" cy="32" r="10" fill="#fff8ec"/><path d="M32 22a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10z" fill="#3b2216"/><circle cx="32" cy="27" r="1.8" fill="#3b2216"/><circle cx="32" cy="37" r="1.8" fill="#fff8ec"/>`,
 };
 const cache = new Map();
@@ -58,12 +78,13 @@ function svg(rk) {
   const T = TIERS[rk.tier], id = 'g' + rk.key.replace(/[^a-z0-9]/gi, '_');
   // 台はカフェのコースター（ふちに飾りの点線）
   const wings = rk.tier >= 4 ? `<g fill="${T.c2}" opacity=".85"><path d="M5 22l-4 4 5 2-4 5 6 1-2 5 6-2V20z"/><path d="M59 22l4 4-5 2 4 5-6 1 2 5-6-2V20z"/></g>` : '';
+  const crown = T.top ? `<circle cx="32" cy="32" r="31.5" fill="none" stroke="${T.c2}" stroke-width="1.6"/><path d="M24 4l4 4 4-6 4 6 4-4-1.5 6h-13z" fill="${T.c2}" stroke="#fff" stroke-width=".8"/>` : '';
   const halo = rk.tier >= 10 ? `<circle cx="32" cy="32" r="31" fill="none" stroke="${T.c2}" stroke-width="1.2" stroke-dasharray="2 3" opacity=".9"/>` : '';
   const pips = T.top ? `<path d="M32 55l3 3-3 3-3-3z" fill="#fff"/><path d="M24 55l2.5 2.5-2.5 2.5-2.5-2.5zM40 55l2.5 2.5-2.5 2.5-2.5-2.5z" fill="${T.c2}"/>`
     : [0, 1, 2].slice(0, rk.div + 1).map((i, _, a) => { const x = 32 + (i - (a.length - 1) / 2) * 8; return `<ellipse cx="${x}" cy="57.5" rx="3.2" ry="2.3" fill="#fff" transform="rotate(-30 ${x} 57.5)"/>`; }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
 <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.c2}"/><stop offset="1" stop-color="${T.c1}"/></linearGradient></defs>
-${halo}${wings}<circle cx="32" cy="32" r="28" fill="url(#${id})" stroke="#fff" stroke-width="1.6"/>
+${halo}${crown}${wings}<circle cx="32" cy="32" r="28" fill="url(#${id})" stroke="#fff" stroke-width="1.6"/>
 <circle cx="32" cy="32" r="24.5" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="1.5 2.5" opacity=".7"/>
 <circle cx="32" cy="32" r="22" fill="#1c140f" stroke="${T.c2}" stroke-width="1" opacity=".96"/>
 <g transform="translate(32 31.5) scale(.8) translate(-32 -32)">${SYM[T.sym](T.c2)}</g>${pips}</svg>`;
