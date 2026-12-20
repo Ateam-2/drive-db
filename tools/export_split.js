@@ -23,7 +23,7 @@ const CHARS = ['reimu', 'marisa', 'sakuya', 'remilia', 'youmu', 'cirno', 'flandr
 const PRIVATE_KEYS = ['it', 'a', 'gv', 'inv', 'eq', 's', 'b', 'bt', 'g', 'n1', 'p', 'v1', 'vt', 'pa'];
 // 2026-12-20：一番乗り（f）は公開しない。助手席のキャラ（st）と顔の絵（sf）を足した
 // 2026-12-20：つけている飾り（eq。配信の画面に出ているもの）・連続日数（sk 今続いている／sb いちばん長い）も公開
-const PUBLIC_KEYS = ['i', 'n', 'c', 'km', 't', 'w', 'm', 'xp', 'rh', 'car', 'd', 'st', 'sf', 'eq', 'sk', 'sb'];
+const PUBLIC_KEYS = ['i', 'n', 'c', 'km', 't', 'w', 'm', 'xp', 'rh', 'car', 'd', 'st', 'sf', 'eq', 'sk', 'sb', 'ps', 'rn', 'ac'];
 const LIB_FILES = ['gacha.js', 'gacha_art.js', 'gacha_winter.js', 'ranks.js', 'items_japan.js', 'item_icons.js'];
 const CHUNK = 200;
 
@@ -232,6 +232,14 @@ window.CARSIM = { FREE_CARS, SC_CARS, carSVG, carFor, byKind: (k) => ALL.get(k) 
     for (const [i, o] of b.byId) byId.set(i, { ...(byId.get(i) || {}), ...o });
     more = b.meta; stops = b.stops;
     if (feat) more.feat = feat;
+    try {
+      // 日本地図（現在地）・実績・みんなのできごと
+      const rk = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'ranks.js'), 'utf8'), rk);
+      const route = readJson(path.join(dir, 'data', 'cache', 'japan-route.json'), null);
+      const f = require('./stream_fun').build({ dir, st, idOf: (ch) => idOfCh(cfg, ch), labelOf: (r) => r.nick || r.name, stops: route.stops, tiers: rk.window.RANKS.TIERS, chars: Object.keys(names), streaksOf: require('./stream_more').streaks, today: day });
+      for (const [i, o] of f.byId) byId.set(i, { ...(byId.get(i) || {}), ...o });
+      Object.assign(more, f.meta);
+    } catch (e) { log('日本地図・実績・できごとを作れませんでした: ' + (e && e.stack || e)); }
   } catch (e) { log('連続日数・到着日時などを作れませんでした: ' + (e && e.stack || e)); }
   return { byId, carJs, names, chars, listFaces, otomo, more, stops, faceDir: path.join(affDir, 'face') };
 }

@@ -79,7 +79,7 @@ function route() {
   if (!D.length) return;
   clearTimeout(mePoll);
   const h = location.hash.slice(1) || 'top';
-  const v = h.startsWith('d-') ? 'driver' : h.startsWith('omiyage') ? 'omiyage' : h.startsWith('deco') ? 'deco' : h.startsWith('sim') ? 'sim' : h;
+  const v = h.startsWith('d-') ? 'driver' : h.startsWith('omiyage') ? 'omiyage' : h.startsWith('deco') ? 'deco' : h.startsWith('sim') ? 'sim' : h.startsWith('map') ? 'map' : h.startsWith('ach') ? 'ach' : h;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === v));
   const on = document.querySelector('#nav a.on'); if (on) { const p = $('#nav'); const r = on.getBoundingClientRect(), pr = p.getBoundingClientRect(); p.scrollTo({ left: p.scrollLeft + r.left - pr.left - (p.clientWidth - r.width) / 2, behavior: 'smooth' }); }
   if (v === 'driver') showDriver(h.slice(2));
@@ -93,6 +93,8 @@ function route() {
   else if (v === 'space') showSpace();
   else if (v === 'dan') showDan();
   else if (v === 'top') showTop();
+  else if (v === 'map') showMap(h.startsWith('map-') ? h.slice(4) : '');
+  else if (v === 'ach') showAch(h.startsWith('ach-') ? h.slice(4) : '');
   else showHome();
   if (v !== 'home') window.scrollTo(0, 0);
 }
@@ -130,13 +132,15 @@ function showTop() {
       <span class="hwhy">${why(r)}</span>${bar(r)}</a>`; }).join('')}</div>`
     : '<p class="note">今週はまだ誰も走っていません。いま乗れば、ここにいちばんに名前が載ります。</p>'}
   </section>
+  ${feedSection()}
   ${featHtml()}
   <section class="sec">${rest.length ? `<h2 style="font-size:22px">${R.ready ? '距離の急上昇' : '今週よく走っている人'}（4位から）</h2><ol class="rows hotl">${rest.map((r, k) => { const x = BY.get(r[0]); return `<li><a href="#d-${esc(x.i)}"><span class="rk">${k + 4}</span>${ride(x)}<span class="nm">${nameTag(x)}</span><span class="v">${R.ready && r[3] > 0 ? '+' + km(r[1]) : km(r[2])}</span></a></li>`; }).join('')}</ol>` : ''}
   </section>
   ${champ ? `<section class="sec"><div class="risechamp"><small>先週（${fmtD(last.k)}〜）の急上昇王</small>${link(champ)}<b>前の週より +${km(last.gain)}</b></div></section>` : ''}
   ${nb.length ? `<section class="sec"><h2 style="font-size:22px">今週はじめて乗った人</h2><p class="note">ようこそ。いっしょに日本一周しましょう。</p><div class="hits">${nb.map(([i, w]) => link(BY.get(i), `<small class="note">&nbsp;${km(w)}</small>`)).join('')}</div></section>` : ''}
   ${memberHtml()}
-  <section class="sec hgo"><a href="#home">ランキング・ドライバー検索へ</a><a href="#space">みんなで走った宇宙の旅へ</a><a href="#chars">キャラの好感度へ</a></section>`;
+  <section class="sec hgo"><a href="#home">ランキング・ドライバー検索へ</a><a href="#space">みんなで走った宇宙の旅へ</a><a href="#map">日本地図へ</a><a href="#ach">実績の一覧へ</a><a href="#chars">キャラの好感度へ</a></section>`;
+  bindFeed();
 }
 
 // 部門ごとの注目（今週のガチャ・好感度・コメント・コマンド。書き出し側で数えた M.feat）
@@ -286,10 +290,13 @@ function showDriver(id) {
   main.innerHTML = `${headHtml(x, false)}
   <section class="sec goals">${goals(x, false)}</section>
   ${rivals(x)}
+  <div id="nearbox"></div>
+  ${achBadges(x, mine)}
   ${affPublic(x)}
   <section class="sec mecta"><b>${mine ? 'これはあなたのページです' : 'このドライバーは あなた？'}</b>
     <p>好感度の内訳、集めたおみやげと日本地図の塗り絵、持っている飾り、豆は、本人だけが「自分のページ」で見られます。</p>
     <a class="go" href="#me">${mine ? '自分のページを開く' : 'Googleでログインして自分のページを見る'}</a></section>`;
+  loadStops().then(() => { const b = $('#nearbox'); if (b) b.innerHTML = nearHtml(x, mine); }).catch(() => {});
 }
 function headHtml(x, full) {
   const R = window.RANKS, rk = R ? R.of({ rideH: x.rh }) : null, lv = level(x.xp);
@@ -852,7 +859,10 @@ function meFull(st) {
     const S = { ...x, ic: x.it ? prefStats(x).got.reduce((a, b) => a + b, 0) : x.ic };
     main.innerHTML = `${headHtml(S, true)}
     <section class="sec goals">${goals(S, true)}</section>
+    <section class="sec"><h2>旅の日記</h2><div id="diarybox"><p class="note">読み込み中…</p></div></section>
+    <div id="nearbox"></div>
     ${rivals(S)}
+    ${achBadges(S, true)}
     <section class="sec"><h2>好感度</h2><div class="chars">${Object.keys(CH).map((c) => affCard(S, c, (S.ar || {})[c])).join('')}</div>
       <p class="note">順位は、そのキャラにおみやげを渡した人の中での順位です。おみやげは町に着くたびに渡せるようになります。配信で <code>!乗せる 霊夢</code> してから <code>!渡す 10</code>。</p></section>
     <section class="sec"><h2>好感度の絵</h2>${galleryHtml(S)}</section>
@@ -863,10 +873,338 @@ function meFull(st) {
       <p><a class="chip" href="#d-${esc(x.i)}">みんなに見えている自分のページ</a> <button type="button" class="more" id="ul">連携を解除</button> <button type="button" class="more" id="lo">ログアウト</button></p>
       <p class="note">記録そのものを消したいときは、配信のチャットで <code>!データ削除</code> と打ってください。</p></section>`;
     bindGallery(S);
-    loadStops().then(() => { if (S.it) drawMap(S); $('#arrbox').innerHTML = arrivalsHtml(S); bindArrivals(S); })
+    loadStops().then(() => { if (S.it) drawMap(S); $('#arrbox').innerHTML = arrivalsHtml(S); bindArrivals(S); $('#diarybox').innerHTML = diaryHtml(S); bindDiary(S); $('#nearbox').innerHTML = nearHtml(S, true); })
       .catch(() => { if (S.it) drawMap(S); $('#arrbox').innerHTML = '<p class="note">町の一覧を読み込めませんでした。</p>'; });
   }
   $('#ul')?.addEventListener('click', async () => { if (!confirm('連携を解除しますか？ もう一度見るには、また !連携 が必要です。')) return; await post('/api/unlink'); ME = null; showMe(); });
   $('#lo')?.addEventListener('click', logout);
 }
+
+// 日本地図・近くの仲間・実績・旅の日記・みんなのできごと（site.js の部品を使う。site.js のあとに読む）
+
+// ---------- 共通 ----------
+// ps：通った町の数（周をまたいで数える）→ いまいる町の番号と周
+const posOf = (x, N) => { const p = +x.ps || 0; return p > 0 ? { i: (p - 1) % N, lap: Math.floor((p - 1) / N) } : null; };
+const stopName = (i) => (STOPS && STOPS[i] ? `${STOPS[i][2]} ${STOPS[i][1]}` : '');
+const meId = () => (ME && ME.linked ? ME.driverId : null);
+
+// ---------- 近くの仲間 ----------
+// 通った町の数が近い人（前後15町）を、近い順に
+function nearList(x, n = 12) {
+  const p = +x.ps || 0; if (!p) return [];
+  return D.filter((y) => y.i !== x.i && y.ps && Math.abs(y.ps - p) <= 15).sort((a, b) => Math.abs(a.ps - p) - Math.abs(b.ps - p) || (b.rn || 0) - (a.rn || 0)).slice(0, n);
+}
+function nearHtml(x, mine) {
+  const L = nearList(x);
+  const where = STOPS && posOf(x, STOPS.length) ? `いま <b>${esc(stopName(posOf(x, STOPS.length).i))}</b> あたり。` : '';
+  if (!L.length) return `<section class="sec"><h2 style="font-size:22px">近くを走っている仲間</h2><p class="note">${where}近く（前後15町）を走っている人はいません。ひとり旅の区間です。</p></section>`;
+  const rel = (y) => { const d = y.ps - x.ps; return d === 0 ? '同じ町' : d > 0 ? `${d}町先` : `${-d}町うしろ`; };
+  return `<section class="sec"><h2 style="font-size:22px">近くを走っている仲間</h2>
+    <p class="note">${where}${mine ? 'あなた' : 'この人'}の前後15町を走っている人たちです。${L.some((y) => y.rn) ? '🟢 は、さっき乗っていた人。' : ''}配信で声をかけてみては？</p>
+    <div class="hits">${L.map((y) => link(y, `<small class="note">&nbsp;${y.rn ? '🟢 ' : ''}${rel(y)}</small>`)).join('')}</div>
+    <p style="margin:10px 0 0"><a class="chip" href="#map-${esc(x.i)}">🗾 日本地図で見る</a></p></section>`;
+}
+
+// ---------- 日本地図 ----------
+let MAPV = null; // { scale, cx, cy } 表示の倍率と中心（地図の座標）
+function showMap(focusId) {
+  main.innerHTML = `<section class="sec"><h2>日本地図</h2>
+    <p class="note">ドライバー全員が、それぞれ今いる町にいます（点の色は車の色）。光っている点は、書き出しのときに乗っていた人です。点を押すと、その人が分かります。指2本・ホイールで拡大、ドラッグで移動できます。</p>
+    <form class="search" id="mf"><label for="mq">地図で探す</label><input id="mq" type="search" placeholder="ドライバーの名前" autocomplete="off"></form>
+    <div class="hits" id="mhits"></div>
+    <div class="wmap" id="wmap"><canvas id="wcv" aria-label="ドライバー全員の現在地の日本地図"></canvas>
+      <div class="wbtn"><button type="button" data-z="in" aria-label="拡大">＋</button><button type="button" data-z="out" aria-label="縮小">－</button><button type="button" data-z="all" aria-label="全体">全体</button>${meId() ? '<button type="button" data-z="me">自分</button>' : ''}</div>
+      <div class="wpop" id="wpop" hidden></div></div>
+    <div class="wleg"><span><i class="lg rn"></i>乗っていた人</span><span><i class="lg"></i>ほかのドライバー</span>${meId() ? '<span><i class="lg me"></i>あなた</span>' : ''}<span>👑 先頭</span></div>
+  </section>
+  <div class="wside"><section class="sec card" id="wstat"></section><section class="sec card"><h3>みんなのできごと</h3><div id="wfeed"></div><p style="margin:8px 0 0"><a href="#top">もっと見る</a></p></section></div>`;
+  loadStops().then(() => initMap(focusId)).catch(() => { $('#wmap').innerHTML = '<p class="note">町の一覧を読み込めませんでした。</p>'; });
+  $('#wfeed').innerHTML = feedHtml(8);
+}
+
+function initMap(focusId) {
+  const N = STOPS.length, cv = $('#wcv'); if (!cv) return;
+  const box = $('#wmap'), ctx = cv.getContext('2d');
+  // 地図の座標（経度をその緯度の縮みで補正した平らな地図）
+  const K = Math.cos(36 * Math.PI / 180);
+  const P = STOPS.map((s) => [s[4] * K, -s[3]]);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const [x, y] of P) { if (!Number.isFinite(x)) continue; minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+  // 人の点：同じ町にいる人は、らせん状に少しずつずらす
+  // 同じ町にいる人：少ないときは、らせん状に少しずつずらして描く。多い町（CROWD人より多い）は人数入りの丸にまとめる
+  const CROWD = 12, per = new Map(), dots = [];
+  let lead = null;
+  for (const x of D) {
+    const po = posOf(x, N); if (!po || !P[po.i]) continue;
+    if (!per.has(po.i)) per.set(po.i, []);
+    const d = { x, i: po.i, lap: po.lap, k: per.get(po.i).length, mx: P[po.i][0], my: P[po.i][1] };
+    per.get(po.i).push(d); dots.push(d);
+    if (!lead || x.ps > lead.x.ps) lead = d;
+  }
+  const groups = [...per].filter(([, L]) => L.length > CROWD).map(([i, L]) => ({ i, L, rn: L.filter((d) => d.x.rn).length }));
+  for (const g of groups) for (const d of g.L) d.g = g;
+  dots.sort((a, b) => (a.x.rn || 0) - (b.x.rn || 0)); // 乗っている人を上に描く
+  const me = meId() ? dots.find((d) => d.x.i === meId()) : null;
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+  let W = 0, H = 0, dpr = 1, sel = null, t0 = performance.now();
+  const fitAll = () => { MAPV = { scale: Math.min(W / (maxX - minX), H / (maxY - minY)) * 0.94, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 }; };
+  const toS = (mx, my) => [(mx - MAPV.cx) * MAPV.scale + W / 2, (my - MAPV.cy) * MAPV.scale + H / 2];
+  const toM = (sx, sy) => [(sx - W / 2) / MAPV.scale + MAPV.cx, (sy - H / 2) / MAPV.scale + MAPV.cy];
+  function resize() {
+    dpr = window.devicePixelRatio || 1; W = box.clientWidth; H = Math.round(Math.min(Math.max(W * 0.95, 360), window.innerHeight * 0.82));
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+    if (!MAPV) fitAll();
+    draw();
+  }
+  function draw() {
+    if (!cv.isConnected) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = dark ? '#132029' : '#e8f3f8'; ctx.fillRect(0, 0, W, H);
+    // 道（町を順につないだ線）と町の点で、日本の形を描く
+    ctx.lineWidth = 1; ctx.strokeStyle = dark ? 'rgba(200,180,160,.18)' : 'rgba(120,90,60,.16)';
+    ctx.beginPath(); let pen = false;
+    for (let i = 0; i < N; i++) {
+      const p = P[i]; if (!Number.isFinite(p[0])) { pen = false; continue; }
+      const [x, y] = toS(p[0], p[1]);
+      if (pen && i > 0 && Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) < 1.2) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      pen = true;
+    }
+    ctx.stroke();
+    const land = dark ? 'rgba(235,215,190,.45)' : 'rgba(150,120,90,.5)', rs = Math.max(1.2, Math.min(3, MAPV.scale * 0.012));
+    ctx.fillStyle = land;
+    for (const p of P) { if (!Number.isFinite(p[0])) continue; const [x, y] = toS(p[0], p[1]); if (x < -5 || y < -5 || x > W + 5 || y > H + 5) continue; ctx.fillRect(x - rs / 2, y - rs / 2, rs, rs); }
+    // 自分の通った道
+    if (me) {
+      ctx.strokeStyle = 'rgba(230,70,120,.75)'; ctx.lineWidth = 2.5; ctx.beginPath();
+      const end = me.lap >= 1 ? N - 1 : me.i;
+      for (let i = 0; i <= end; i++) { const [x, y] = toS(P[i][0], P[i][1]); if (i && Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) < 1.2) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    // 人
+    const z = Math.max(2.2, Math.min(6, MAPV.scale * 0.022)), ph = (performance.now() - t0) / 1000;
+    for (const g of groups) {
+      const [x, y] = toS(P[g.i][0], P[g.i][1]); g.sx = x; g.sy = y; g.r = 8 + 3 * Math.log2(g.L.length / CROWD + 1);
+      for (const d of g.L) { d.sx = x; d.sy = y; }
+      if (g.rn) { ctx.fillStyle = 'rgba(255,210,80,.35)'; ctx.beginPath(); ctx.arc(x, y, g.r + 6, 0, 7); ctx.fill(); }
+      ctx.fillStyle = dark ? 'rgba(240,120,150,.9)' : 'rgba(214,70,110,.88)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, g.r, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(Math.max(11, g.r * 0.75))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(num(g.L.length), x, y + 1);
+    }
+    ctx.textBaseline = 'alphabetic';
+    for (const d of dots) {
+      if (d.g) continue;
+      const [x0, y0] = toS(d.mx, d.my), a = d.k * 2.39996, rr = d.k ? z * 1.7 * Math.sqrt(d.k) : 0;
+      const x = x0 + Math.cos(a) * rr, y = y0 + Math.sin(a) * rr; d.sx = x; d.sy = y;
+      if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
+      const c = color(d.x.c);
+      if (d.x.rn) {
+        const g = 0.5 + 0.5 * Math.sin(ph * 2.4 + (d.mx * 50));
+        ctx.fillStyle = 'rgba(255,210,80,' + (0.25 + 0.3 * g).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(x, y, z * (2.1 + 0.5 * g), 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = c; ctx.strokeStyle = d.x.rn ? '#fff' : 'rgba(0,0,0,.35)'; ctx.lineWidth = d.x.rn ? 1.4 : 0.6;
+      ctx.beginPath(); ctx.arc(x, y, d.x.rn ? z * 1.15 : z * 0.8, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    if (lead) { ctx.font = `${Math.round(z * 4)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('👑', lead.sx, lead.sy - z * 2.2); }
+    for (const d of [me, sel]) {
+      if (!d) continue;
+      ctx.strokeStyle = d === me ? '#e6467a' : (dark ? '#fff' : '#222'); ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(d.sx, d.sy, d.g ? d.g.r + 5 : z * 2.6, 0, 7); ctx.stroke();
+    }
+  }
+  // 乗っている人がゆっくり光る（画面にあるあいだだけ。動きを減らす設定なら止める）
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = 0;
+  (function loop(t) { if (!cv.isConnected) return; if (!calm && document.visibilityState === 'visible' && t - last > 60) { last = t; draw(); } requestAnimationFrame(loop); })(0);
+
+  // 拡大・移動
+  const zoomAt = (f, sx, sy) => {
+    const [mx, my] = toM(sx, sy);
+    MAPV.scale = Math.max(Math.min(W / (maxX - minX), H / (maxY - minY)) * 0.6, Math.min(MAPV.scale * f, 6000));
+    const [nx, ny] = toM(sx, sy); MAPV.cx += mx - nx; MAPV.cy += my - ny; draw();
+  };
+  const focus = (d, sc) => { if (!d) return; MAPV.scale = Math.max(MAPV.scale, sc || 220); MAPV.cx = d.mx; MAPV.cy = d.my; sel = d; draw(); pop(d); };
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  const pts = new Map(); let moved = 0, pinch = 0;
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  cv.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1];
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { moved += Math.abs(dx) + Math.abs(dy); MAPV.cx -= dx / MAPV.scale; MAPV.cy -= dy / MAPV.scale; draw(); }
+    else if (pts.size === 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = cv.getBoundingClientRect();
+      if (pinch) zoomAt(d / pinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+      pinch = d; moved = 99;
+    }
+  });
+  const up = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId); if (pts.size < 2) pinch = 0;
+    if (moved < 6 && pts.size === 0) {
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const g = groups.find((q) => Math.hypot(q.sx - x, q.sy - y) <= q.r + 4);
+      if (g) { sel = null; draw(); popGroup(g); return; }
+      let best = null, bd = 18;
+      for (const d of dots) { if (d.g) continue; const k = Math.hypot(d.sx - x, d.sy - y); if (k < bd) { bd = k; best = d; } }
+      sel = best; draw(); pop(best);
+    }
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  box.querySelector('.wbtn').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.z === 'in') zoomAt(1.5, W / 2, H / 2); else if (b.dataset.z === 'out') zoomAt(1 / 1.5, W / 2, H / 2);
+    else if (b.dataset.z === 'all') { fitAll(); sel = null; pop(null); draw(); } else if (b.dataset.z === 'me') focus(me);
+  });
+  // 押した人の小さなカード
+  function pop(d) {
+    const el = $('#wpop');
+    if (!d) { el.hidden = true; return; }
+    const x = d.x, near = nearList(x, 6);
+    el.innerHTML = `<button type="button" class="wx" aria-label="閉じる">×</button>
+      <div class="wph">${ride(x)}<div><b>${nameTag(x)}</b><small>${esc(stopName(d.i))}${d.lap ? `・${d.lap + 1}周目` : ''}${x.rn ? '・🟢 乗っていた' : ''}</small></div></div>
+      ${near.length ? `<small class="note">近くの仲間</small><div class="hits" style="margin-top:4px">${near.map((y) => `<a class="chip" href="#map-${esc(y.i)}"><i class="dot" style="background:${color(y.c)}"></i>${esc(y.n)}</a>`).join('')}</div>` : ''}
+      <a class="go" href="#d-${esc(x.i)}">この人のページへ</a>`;
+    el.hidden = false;
+    el.querySelector('.wx').addEventListener('click', () => { sel = null; el.hidden = true; draw(); });
+  }
+  function popGroup(g) {
+    const el = $('#wpop'), L = g.L.map((d) => d.x).sort((a, b) => (b.rn || 0) - (a.rn || 0) || b.km - a.km);
+    el.innerHTML = `<button type="button" class="wx" aria-label="閉じる">×</button>
+      <b>${esc(stopName(g.i))}</b> <small class="note">${num(L.length)}人${g.rn ? `・🟢 ${num(g.rn)}人が乗っていた` : ''}</small>
+      <div class="hits wgl">${L.slice(0, 40).map((y) => `<a class="chip" href="#d-${esc(y.i)}"><i class="dot" style="background:${color(y.c)}"></i>${y.rn ? '🟢 ' : ''}${esc(y.n)}</a>`).join('')}</div>${L.length > 40 ? `<small class="note">ほか ${num(L.length - 40)}人</small>` : ''}`;
+    el.hidden = false;
+    el.querySelector('.wx').addEventListener('click', () => { el.hidden = true; });
+  }
+  // 名前で探す
+  const q = $('#mq');
+  q.addEventListener('input', () => { const r = find(q.value).slice(0, 8); $('#mhits').innerHTML = r.map((x) => `<a class="chip" href="#map-${esc(x.i)}"><i class="dot" style="background:${color(x.c)}"></i>${esc(x.n)}</a>`).join(''); });
+  $('#mf').addEventListener('submit', (e) => { e.preventDefault(); const r = find(q.value); if (r.length) location.hash = 'map-' + r[0].i; });
+
+  // 横の数字
+  const prefN = new Map(); let riding = 0;
+  for (const d of dots) { const p = STOPS[d.i][2]; prefN.set(p, (prefN.get(p) || 0) + 1); if (d.x.rn) riding++; }
+  const topP = [...prefN].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const front = dots.slice().sort((a, b) => b.x.ps - a.x.ps).slice(0, 3);
+  $('#wstat').innerHTML = `<h3>いまの日本</h3>
+    <p class="wbig"><b>${num(dots.length)}</b>人が旅の途中・<b>${num(riding)}</b>人が乗っていた</p>
+    <small class="note">人が多い都道府県</small><ol class="wtop">${topP.map(([p, n]) => `<li><span>${esc(p)}</span><b>${num(n)}人</b></li>`).join('')}</ol>
+    <small class="note">先頭を走っている人</small><ol class="wtop">${front.map((d) => `<li><a href="#map-${esc(d.x.i)}">${esc(d.x.n)}</a><b>${esc(STOPS[d.i][2])}</b></li>`).join('')}</ol>`;
+
+  new ResizeObserver(() => { if (!cv.isConnected) return; const w = box.clientWidth; if (w && w !== W) resize(); }).observe(box);
+  resize();
+  const f = focusId ? dots.find((d) => d.x.i === focusId) : null;
+  if (f) focus(f, 260);
+}
+
+// ---------- 実績 ----------
+const ACH = () => M.achDefs || [];
+let achN = null;
+function achCount() {
+  if (achN) return achN;
+  achN = new Map();
+  for (const x of D) for (const a of x.ac || []) achN.set(a, (achN.get(a) || 0) + 1);
+  return achN;
+}
+function rareOf(n) {
+  const p = D.length ? n / D.length : 0;
+  return p === 0 ? '' : p < 0.01 ? '伝説級' : p < 0.05 ? 'とても珍しい' : p < 0.2 ? '珍しい' : '';
+}
+const achPct = (n) => (D.length ? (n / D.length * 100 < 1 ? (n / D.length * 100).toFixed(1) : Math.round(n / D.length * 100)) : 0) + '%';
+function achBadges(x, mine) {
+  const have = new Set(x.ac || []), C = achCount();
+  const got = ACH().filter((d) => have.has(d[0])).sort((a, b) => (C.get(a[0]) || 0) - (C.get(b[0]) || 0));
+  if (!ACH().length) return '';
+  return `<section class="sec"><h2 style="font-size:22px">実績 <small class="note">${got.length} / ${ACH().length}</small></h2>
+    ${got.length ? `<div class="achs">${got.map((d) => `<span class="ach${rareOf(C.get(d[0]) || 0) ? ' rare' : ''}" title="${esc(d[3])}（${achPct(C.get(d[0]) || 0)}の人が持っています）"><i>${d[1]}</i>${esc(d[2])}</span>`).join('')}</div>` : '<p class="note">まだありません。</p>'}
+    <p style="margin:10px 0 0"><a class="chip" href="#ach">🏆 実績の一覧${mine ? '（まだ取っていないもの）' : ''}</a></p></section>`;
+}
+function showAch(open) {
+  const C = achCount(), mine = meId() ? new Set((BY.get(meId()) || {}).ac || []) : null;
+  const groups = [...new Set(ACH().map((d) => d[4]))];
+  main.innerHTML = `<section class="sec"><h2>実績</h2>
+    <p class="note">走った距離・通った都道府県・乗った日・ガチャ・好感度などで、自動でもらえます。数字は持っている人の数と、ドライバー全体（${num(D.length)}人）に対する割合です。まだ誰も持っていない実績は「？？？」になっています。${mine ? '<br>色が付いているのが、あなたが持っている実績です。' : ''}</p>
+    ${groups.map((g) => `<h3 class="achg">${esc(g)}</h3><div class="achl">${ACH().filter((d) => d[4] === g).map((d) => {
+      const n = C.get(d[0]) || 0, r = rareOf(n), own = mine ? mine.has(d[0]) : true;
+      if (!n) return `<div class="achc none"><i>？</i><div><b>？？？</b><small>まだ誰も持っていません</small></div></div>`;
+      return `<button type="button" class="achc${own ? '' : ' off'}${open === d[0] ? ' on' : ''}" data-a="${d[0]}"><i>${d[1]}</i><div><b>${esc(d[2])}</b><small>${esc(d[3])}</small><em>${num(n)}人・${achPct(n)}${r ? `・<span class="rr">${r}</span>` : ''}</em></div></button>`;
+    }).join('')}</div>`).join('')}
+    <div id="achw"></div></section>`;
+  const show = (a) => {
+    const d = ACH().find((z) => z[0] === a); if (!d) return;
+    const L = D.filter((x) => (x.ac || []).includes(a)).sort((p, q) => (q.km || 0) - (p.km || 0));
+    $('#achw').innerHTML = `<div class="card" style="margin-top:16px"><h3>${d[1]} ${esc(d[2])} を持っている人 <small class="note">${num(L.length)}人</small></h3><div class="hits">${L.slice(0, 80).map((x) => link(x)).join('')}</div>${L.length > 80 ? `<p class="note">ほか ${num(L.length - 80)}人</p>` : ''}</div>`;
+    main.querySelectorAll('.achc').forEach((b) => b.classList.toggle('on', b.dataset.a === a));
+    $('#achw').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  main.querySelector('.sec').addEventListener('click', (e) => { const b = e.target.closest('.achc[data-a]'); if (b) show(b.dataset.a); });
+  if (open) show(open);
+}
+
+// ---------- 旅の日記（本人だけ） ----------
+function diaryHtml(S, all) {
+  if (!STOPS) return '<p class="note">読み込み中…</p>';
+  const L = [], pa = S.pa || 0;
+  let first = null, prev = '';
+  for (let i = 0; i < pa && i < STOPS.length; i++) {
+    const a = arrivalOf(S, i), pref = STOPS[i][2];
+    if (a && !first) first = [i, a];
+    if (pref !== prev && a && i > 0) L.push([a.day, a.t, `🗾 <b>${esc(pref)}</b>に入りました（${esc(STOPS[i][1])}）`]);
+    prev = pref;
+  }
+  if (first) L.push([first[1].day, first[1].t, `🚗 旅の記録がはじまりました（${esc(STOPS[first[0]][1])}）`]);
+  if ((S.ps || 0) >= STOPS.length) L.push([9e9, '', '🏁 日本一周を走りきりました！']);
+  // URレア
+  const G = window.GACHA, U = M.urOwners || {};
+  for (const [id, own] of Object.entries(U)) for (const [i, d] of own) {
+    if (i !== S.i || !d) continue;
+    const it = G && G.ITEMS.find((z) => z.id === id);
+    const day = Math.round((Date.parse(d + 'T00:00:00Z') - LAP_BASE) / 864e5);
+    L.push([day, '', `🌈 URレア「${esc(it ? it.n : id)}」を引き当てました`]);
+  }
+  L.sort((a, b) => b[0] - a[0] || String(b[1]).localeCompare(String(a[1])));
+  const po = posOf(S, STOPS.length);
+  const now = po ? `<li class="now"><time>いま</time><span>📍 <b>${esc(stopName(po.i))}</b> を走っています${po.lap ? `（${po.lap + 1}周目）` : ''}</span></li>` : '';
+  if (!L.length) return `<ol class="diary">${now}</ol><p class="note">日記はまだありません。乗って、県をまたぐと書かれていきます。</p>`;
+  const row = (e) => `<li><time>${e[0] > 1e8 ? '' : dayNoText(e[0])}${e[1] ? ' ' + e[1] : ''}</time><span>${e[2]}</span></li>`;
+  return `<ol class="diary" id="dl">${now}${L.slice(0, all ? L.length : 10).map(row).join('')}</ol>${!all && L.length > 10 ? `<button type="button" class="more" id="dmore">ぜんぶ見る（${num(L.length)}件）</button>` : ''}
+    <p class="note">県に入った日時は、配信の到着の記録から作っています（2026年11月18日より前の分は日付だけ、または記録がありません）。</p>`;
+}
+function bindDiary(S) {
+  const b = $('#dmore'); if (!b) return;
+  b.addEventListener('click', () => { $('#diarybox').innerHTML = diaryHtml(S, true); });
+}
+
+// ---------- みんなのできごと ----------
+const FEED_T = {
+  new: (n) => `<b>${n}</b>さんが、はじめて乗りました。ようこそ！`,
+  ur: (n, v) => `<b>${n}</b>さんが、URレア「${esc(v)}」を引き当てた！`,
+  lv: (n, v) => `<b>${n}</b>さんが、Lv${esc(v)}になりました`,
+  day: (n, v) => `<b>${n}</b>さんが、通算${esc(v)}日目の乗車`,
+  streak: (n, v) => `<b>${n}</b>さんが、${esc(v)}日連続で乗っています`,
+  pref: (n, v) => `<b>${n}</b>さんが、${esc(v)}に入りました`,
+};
+const FEED_I = { new: '🎉', ur: '🌈', lv: '⭐', day: '☕', streak: '🔥', pref: '🗾' };
+function feedHtml(n, kind) {
+  const today = (M.day || '').slice(5);
+  const L = (M.feed || []).filter((f) => BY.get(f[2]) && FEED_T[f[1]] && (!kind || f[1] === kind)).slice(0, n);
+  if (!L.length) return '<p class="note">まだありません。</p>';
+  return `<ol class="feed">${L.map((f) => { const x = BY.get(f[2]); return `<li><time>${f[0].slice(0, 5) === today ? f[0].slice(6) : (f[0].slice(0, 5).replace('-', '/') + ' ' + f[0].slice(6))}</time><i>${FEED_I[f[1]]}</i><a href="#d-${esc(x.i)}">${FEED_T[f[1]](esc(x.n), f[3])}</a></li>`; }).join('')}</ol>`;
+}
+function feedSection() {
+  if (!(M.feed || []).length) return '';
+  return `<section class="sec"><h2 style="font-size:22px">みんなのできごと</h2>
+    <p class="note">今日と昨日、配信で起きたことです。3時間ごとに新しくなります。</p>
+    <div class="tabs" id="fk"><button type="button" class="on" data-k="">ぜんぶ</button>${Object.keys(FEED_T).filter((k) => M.feed.some((f) => f[1] === k)).map((k) => `<button type="button" data-k="${k}">${FEED_I[k]} ${{ new: 'はじめて', ur: 'URレア', lv: 'レベル', day: '通算', streak: '連続', pref: '県に入った' }[k]}</button>`).join('')}</div>
+    <div id="feedb">${feedHtml(15)}</div><button type="button" class="more" id="fmore">もっと見る</button></section>`;
+}
+function bindFeed() {
+  const t = $('#fk'); if (!t) return;
+  let k = '', n = 15;
+  const draw = () => { $('#feedb').innerHTML = feedHtml(n, k); };
+  t.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; k = b.dataset.k; n = 15; t.querySelectorAll('button').forEach((z) => z.classList.toggle('on', z === b)); draw(); });
+  $('#fmore').addEventListener('click', () => { n += 30; draw(); });
+}
+
 }

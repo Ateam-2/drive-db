@@ -136,7 +136,7 @@ function build({ dir, st, labelOf, idOf, today, gachaItems, totalKm, todayKm }) 
   const route = readJson(path.join(dir, 'data', 'cache', 'japan-route.json'), null);
   const STOPS = route && route.stops;
   if (Array.isArray(STOPS) && STOPS.length) {
-    out.stops = STOPS.map((s) => [s.code, s.name, s.pref || '']);
+    out.stops = STOPS.map((s) => [s.code, s.name, s.pref || '', Math.round(s.lat * 1000) / 1000, Math.round(s.lon * 1000) / 1000]); // 日本地図用に緯度・経度も
     const lap1 = readJson(path.join(dir, 'data', 'cache', 'lap1-days.json'), {});
     // 日ごと・町ごとに、着いた人の名前と時刻
     const idx = new Map();

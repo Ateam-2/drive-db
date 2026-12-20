@@ -1,0 +1,152 @@
+// サイトの「日本地図・実績・みんなのできごと」の材料を、配信のデータから作る（配信のファイルは読むだけ）
+// ・ps：通った町の数（配信の r.passed。周をまたいで数える）・rn：書き出しのときに乗っていたか
+// ・ac：持っている実績の番号
+// ・feed：今日と昨日のイベント記録から拾った「できごと」（名前と出来事だけ。コメントの中身は使わない）
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+// 好感度の段階（サイトの TH と同じ）
+const TH = [0, 0, 20, 50, 100, 170, 240, 320, 400, 500, 610, 720, 830, 960, 1090, 1230, 1370, 1520, 1670, 1830, 2000];
+const affLv = (p) => { let lv = 1; while (lv < 20 && p >= TH[lv + 1]) lv++; return lv; };
+
+// 実績の一覧：[番号, 絵, 名前, 説明, 分類]
+function achDefs(tiers) {
+  const D = [
+    ['k1', '🚗', 'はじめの一歩', '日本一周の旅に出発した', '走る'],
+    ['k2', '🛣️', '100km', '合計100km走った', '走る'],
+    ['k3', '🛣️', '1,000km', '合計1,000km走った', '走る'],
+    ['k4', '🛣️', '5,000km', '合計5,000km走った', '走る'],
+    ['k5', '🛣️', '10,000km', '合計10,000km走った', '走る'],
+    ['k6', '🚀', '30,000km', '合計30,000km走った', '走る'],
+    ['p1', '🗾', '10都道府県', '10の都道府県に入った', '旅'],
+    ['p2', '🗾', '全国の半分', '24の都道府県に入った', '旅'],
+    ['p3', '🎌', '47都道府県', 'すべての都道府県に入った', '旅'],
+    ['p4', '🐻', '北海道上陸', '北海道に入った', '旅'],
+    ['p5', '🍊', '四国上陸', '四国に入った', '旅'],
+    ['p6', '🌋', '九州上陸', '九州に入った', '旅'],
+    ['p7', '🌺', '沖縄上陸', '沖縄県に入った', '旅'],
+    ['p8', '🏁', '日本一周', '日本一周を走りきった', '旅'],
+    ['d1', '📅', '1週間', '7日乗った', '通う'],
+    ['d2', '📅', '1か月', '30日乗った', '通う'],
+    ['d3', '🏠', '100日', '100日乗った', '通う'],
+    ['s1', '🔥', '7日連続', '7日続けて乗った', '通う'],
+    ['s2', '🔥', '14日連続', '14日続けて乗った', '通う'],
+    ['s3', '☄️', '30日連続', '30日続けて乗った', '通う'],
+    ['l1', '⭐', 'Lv10', 'レベル10になった', '育つ'],
+    ['l2', '⭐', 'Lv20', 'レベル20になった', '育つ'],
+    ['l3', '🌟', 'Lv30', 'レベル30になった', '育つ'],
+  ];
+  // 段位：3つ目・真ん中・いちばん上の手前・いちばん上（段位の数が増えても自動で合う）
+  const pick = [...new Set([2, Math.floor(tiers.length / 2), tiers.length - 2, tiers.length - 1])].filter((i) => i > 0 && tiers[i]);
+  for (const i of pick) D.push(['r' + i, '🏅', tiers[i].name, `段位「${tiers[i].name}」にたどり着いた`, '育つ']);
+  D.push(
+    ['g1', '🎰', 'ガチャデビュー', 'ガチャを10回引いた', 'ガチャ'],
+    ['g2', '🎰', 'ガチャ100回', 'ガチャを100回引いた', 'ガチャ'],
+    ['g3', '🎰', 'ガチャ500回', 'ガチャを500回引いた', 'ガチャ'],
+    ['g4', '🎀', '飾りコレクター', '飾りを30種類集めた', 'ガチャ'],
+    ['g5', '🌈', 'URレア', 'URレアの飾りを持っている', 'ガチャ'],
+    ['a1', '💗', '仲よし', 'だれかと好感度Lv5になった', '好感度'],
+    ['a2', '💗', '大の仲よし', 'だれかと好感度Lv10になった', '好感度'],
+    ['a3', '💞', '特別な人', 'だれかと好感度Lv15になった', '好感度'],
+    ['a4', '👑', '最高の相棒', 'だれかと好感度Lv20になった', '好感度'],
+    ['a5', '🤝', 'みんなと顔なじみ', 'すべてのキャラと好感度Lv2以上になった', '好感度'],
+  );
+  return D;
+}
+
+const ISLAND = { '北海道': 'p4', '徳島県': 'p5', '香川県': 'p5', '愛媛県': 'p5', '高知県': 'p5', '福岡県': 'p6', '佐賀県': 'p6', '長崎県': 'p6', '熊本県': 'p6', '大分県': 'p6', '宮崎県': 'p6', '鹿児島県': 'p6', '沖縄県': 'p7' };
+
+function build({ dir, st, idOf, labelOf, stops, tiers, chars, streaksOf, today }) {
+  const N = stops.length, byId = new Map();
+  const defs = achDefs(tiers);
+  const tierOf = (h) => { let t = 0; while (t + 1 < tiers.length && h >= tiers[t + 1].from) t++; return t; };
+  const rpick = defs.filter((d) => d[0][0] === 'r').map((d) => +d[0].slice(1));
+  // 町の番号までに入った都道府県（先に作っておく）
+  const prefAt = []; { const seen = new Set(); stops.forEach((s, i) => { if (s.pref) seen.add(s.pref); prefAt[i] = new Set(seen); }); }
+  const allPref = prefAt[N - 1] ? prefAt[N - 1].size : 47;
+
+  for (const r of st.riders || []) {
+    if (!r || !r.id || !(r.km > 0) || r.banned) continue;
+    const ac = [], km = +r.km || 0, ps = +r.passed || 0;
+    const add = (k, ok) => { if (ok) ac.push(k); };
+    add('k1', km > 0); add('k2', km >= 100); add('k3', km >= 1000); add('k4', km >= 5000); add('k5', km >= 10000); add('k6', km >= 30000);
+    const lap = ps > 0 ? Math.floor((ps - 1) / N) : 0, idx = ps > 0 ? (ps - 1) % N : -1;
+    const prefs = lap >= 1 ? prefAt[N - 1] : idx >= 0 ? prefAt[idx] : new Set();
+    add('p1', prefs.size >= 10); add('p2', prefs.size >= 24); add('p3', prefs.size >= allPref);
+    const isl = new Set(); for (const p of prefs) if (ISLAND[p]) isl.add(ISLAND[p]);
+    for (const k of ['p4', 'p5', 'p6', 'p7']) add(k, isl.has(k));
+    add('p8', ps >= N);
+    const days = +r.rideDays || 0;
+    add('d1', days >= 7); add('d2', days >= 30); add('d3', days >= 100);
+    const sb = streaksOf ? (streaksOf(r, today).sb || 0) : 0;
+    add('s1', sb >= 7); add('s2', sb >= 14); add('s3', sb >= 30);
+    const lv = +r.lv || 0;
+    add('l1', lv >= 10); add('l2', lv >= 20); add('l3', lv >= 30);
+    const t = tierOf(+r.rideH || 0);
+    for (const i of rpick) add('r' + i, t >= i);
+    const gn = +r.gachaN || 0, inv = r.inv || {};
+    add('g1', gn >= 10); add('g2', gn >= 100); add('g3', gn >= 500);
+    add('g4', Object.keys(inv).filter((k) => inv[k] > 0).length >= 30);
+    add('g5', Object.keys(inv).some((k) => k.startsWith('ur:') && inv[k] > 0));
+    const ap = (r.aff && r.aff.p) || {}, best = Math.max(0, ...Object.values(ap).map(Number).filter(Number.isFinite));
+    const bl = affLv(best);
+    add('a1', bl >= 5); add('a2', bl >= 10); add('a3', bl >= 15); add('a4', bl >= 20);
+    add('a5', chars.length > 0 && chars.every((c) => affLv(+ap[c] || 0) >= 2));
+    const o = { ps, ac };
+    if (r.riding) o.rn = 1;
+    byId.set(idOf(r.id), o);
+  }
+
+  return { byId, meta: { achDefs: defs.map((d) => d.slice(0, 5)), feed: feed({ dir, st, idOf, labelOf, stops, today }) } };
+}
+
+// ---------- みんなのできごと ----------
+function feed({ dir, st, idOf, labelOf, stops, today }) {
+  const riders = (st.riders || []).filter((r) => r && r.id && !r.banned);
+  const byName = new Map();
+  const addN = (n, r) => { if (!n) return; if (!byName.has(n)) byName.set(n, new Set()); byName.get(n).add(r); };
+  for (const r of riders) { addN(r.name, r); addN(r.nick, r); addN(labelOf(r), r); }
+  const who = (n) => { const s = byName.get(n); return s && s.size === 1 ? idOf([...s][0].id) : null; };
+  // 県に入った町：前の町と県が違う町。名前 → その町の県（同じ名前で県が分かれるときは使わない）
+  const entry = new Map(), nameCnt = new Map();
+  for (const s of stops) nameCnt.set(s.name, (nameCnt.get(s.name) || 0) + 1);
+  stops.forEach((s, i) => {
+    if (i === 0 || !s.pref || stops[i - 1].pref === s.pref) return;
+    if (nameCnt.get(s.name) === 1) entry.set(s.name, s.pref); // ほかに同じ名前の町がないときだけ
+  });
+  const MS = new Set([7, 14, 21, 30, 40, 50, 60, 70, 80, 90, 100]);
+  const RX = [
+    [/🚗 はじめまして、(.+?)さん。日本一周の旅へようこそ/, (m) => [m[1], 'new']],
+    [/🚗 (.+?)さん、はじめての乗車です/, (m) => [m[1], 'new']],
+    [/🌈 URレア！！ (.+?)さん、「(.+?)」を引き当てました/, (m) => [m[1], 'ur', m[2]]],
+    [/^\[[\d:]+\] (.+?)さん、Lv(\d+)になりました/, (m) => (+m[2] % 5 === 0 ? [m[1], 'lv', +m[2]] : null)],
+    [/☕ (.+?)さん、今日で通算(\d+)日目の乗車/, (m) => [m[1], 'day', +m[2]]],
+    [/🚗 (\d+)日連続の(.+?)さん、おかえり/, (m) => (MS.has(+m[1]) ? [m[2], 'streak', +m[1]] : null)],
+    [/🚗 おかえりなさい、(.+?)さん。これで(\d+)日連続/, (m) => (MS.has(+m[2]) ? [m[1], 'streak', +m[2]] : null)],
+    [/📍 (.+?)さん、(.+?)(?:に到着|でひと休み)/, (m) => { const p = entry.get(m[2]); return p ? [m[1], 'pref', p] : null; }],
+  ];
+  const out = [];
+  const y = new Date(Date.parse(today + 'T00:00:00Z') - 86400e3).toISOString().slice(0, 10);
+  for (const day of [y, today]) {
+    let txt = '';
+    try { txt = fs.readFileSync(path.join(dir, 'data', 'logs', `イベント_${day}.txt`), 'utf8'); } catch { continue; }
+    const seen = new Set();
+    for (const ln of txt.split(/\r?\n/)) {
+      const tm = ln.match(/^\[(\d\d:\d\d)/); if (!tm) continue;
+      for (const [re, f] of RX) {
+        const m = ln.match(re); if (!m) continue;
+        const v = f(m); if (!v) break;
+        const id = who(v[0]); if (!id) break;
+        const key = id + v[1] + (v[2] || '');
+        if (seen.has(key)) break; // 同じ日の同じできごとは1回だけ（URは2行出るため）
+        seen.add(key);
+        out.push([`${day.slice(5)} ${tm[1]}`, v[1], id, v[2] === undefined ? '' : v[2]]);
+        break;
+      }
+    }
+  }
+  return out.reverse().slice(0, 150);
+}
+
+module.exports = { build };
