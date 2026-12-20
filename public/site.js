@@ -73,6 +73,17 @@ const has = (bytes, i) => !!(bytes[i >> 3] & (1 << (i & 7)));
   }, { passive: true });
 })();
 
+// スマホのメニュー：2行に収まる幅にする（全部の幅の半分より少し広く）
+function navRows() {
+  const w = $('#nav'); if (!w) return;
+  if (innerWidth > 760) { w.style.removeProperty('--nw'); return; }
+  const L = [...w.children].map((a) => a.offsetWidth + 4), total = L.reduce((a, b) => a + b, 0);
+  let row = 0, need = total / 2;
+  for (const x of L) { row += x; if (row >= need) break; }
+  w.style.setProperty('--nw', Math.ceil(row + 40) + 'px');
+}
+addEventListener('resize', navRows); addEventListener('load', navRows); navRows();
+
 // ---------- 画面の切り替え ----------
 window.addEventListener('hashchange', route);
 function route() {
@@ -81,7 +92,7 @@ function route() {
   const h = location.hash.slice(1) || 'top';
   const v = h.startsWith('d-') ? 'driver' : h.startsWith('omiyage') ? 'omiyage' : h.startsWith('deco') ? 'deco' : h.startsWith('sim') ? 'sim' : h.startsWith('map') ? 'map' : h.startsWith('ach') ? 'ach' : h;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === v));
-  const on = document.querySelector('#nav a.on'); if (on) { const p = $('#nav'); const r = on.getBoundingClientRect(), pr = p.getBoundingClientRect(); p.scrollTo({ left: p.scrollLeft + r.left - pr.left - (p.clientWidth - r.width) / 2, behavior: 'smooth' }); }
+  const on = document.querySelector('#nav a.on'); if (on) { const p = innerWidth <= 760 ? $('#nav').parentElement : $('#nav'); const r = on.getBoundingClientRect(), pr = p.getBoundingClientRect(); p.scrollTo({ left: p.scrollLeft + r.left - pr.left - (p.clientWidth - r.width) / 2, behavior: 'smooth' }); }
   if (v === 'driver') showDriver(h.slice(2));
   else if (v === 'me') showMe();
   else if (v === 'chars') showChars();
@@ -93,6 +104,8 @@ function route() {
   else if (v === 'space') showSpace();
   else if (v === 'dan') showDan();
   else if (v === 'top') showTop();
+  else if (v === 'feat') { main.innerHTML = featHtml() || '<p class="note">まだありません。</p>'; }
+  else if (v === 'feed') { main.innerHTML = feedSection() || '<p class="note">まだありません。</p>'; bindFeed(); }
   else if (v === 'map') showMap(h.startsWith('map-') ? h.slice(4) : '');
   else if (v === 'ach') showAch(h.startsWith('ach-') ? h.slice(4) : '');
   else showHome();
@@ -132,15 +145,12 @@ function showTop() {
       <span class="hwhy">${why(r)}</span>${bar(r)}</a>`; }).join('')}</div>`
     : '<p class="note">今週はまだ誰も走っていません。いま乗れば、ここにいちばんに名前が載ります。</p>'}
   </section>
-  ${feedSection()}
-  ${featHtml()}
   <section class="sec">${rest.length ? `<h2 style="font-size:22px">${R.ready ? '距離の急上昇' : '今週よく走っている人'}（4位から）</h2><ol class="rows hotl">${rest.map((r, k) => { const x = BY.get(r[0]); return `<li><a href="#d-${esc(x.i)}"><span class="rk">${k + 4}</span>${ride(x)}<span class="nm">${nameTag(x)}</span><span class="v">${R.ready && r[3] > 0 ? '+' + km(r[1]) : km(r[2])}</span></a></li>`; }).join('')}</ol>` : ''}
   </section>
   ${champ ? `<section class="sec"><div class="risechamp"><small>先週（${fmtD(last.k)}〜）の急上昇王</small>${link(champ)}<b>前の週より +${km(last.gain)}</b></div></section>` : ''}
   ${nb.length ? `<section class="sec"><h2 style="font-size:22px">今週はじめて乗った人</h2><p class="note">ようこそ。いっしょに日本一周しましょう。</p><div class="hits">${nb.map(([i, w]) => link(BY.get(i), `<small class="note">&nbsp;${km(w)}</small>`)).join('')}</div></section>` : ''}
   ${memberHtml()}
-  <section class="sec hgo"><a href="#home">ランキング・ドライバー検索へ</a><a href="#space">みんなで走った宇宙の旅へ</a><a href="#map">日本地図へ</a><a href="#ach">実績の一覧へ</a><a href="#chars">キャラの好感度へ</a></section>`;
-  bindFeed();
+  <section class="sec hgo"><a href="#home">ランキング・ドライバー検索へ</a><a href="#space">みんなで走った宇宙の旅へ</a><a href="#feat">部門別の注目へ</a><a href="#feed">みんなのできごとへ</a><a href="#map">日本地図へ</a><a href="#ach">実績の一覧へ</a><a href="#chars">キャラの好感度へ</a></section>`;
 }
 
 // 部門ごとの注目（今週のガチャ・好感度・コメント・コマンド。書き出し側で数えた M.feat）
@@ -161,7 +171,7 @@ function featHtml() {
       ${L.length > 1 ? `<ol class="f2">${L.slice(1).map((r, j) => `<li><a href="#d-${esc(r[0])}"><span>${j + 2}</span><b>${esc(BY.get(r[0]).n)}</b><em>${v(r)}</em></a></li>`).join('')}</ol>` : ''}</div>`;
   }).filter(Boolean);
   if (!cards.length) return '';
-  return `<section class="sec"><h2 style="font-size:22px">部門ごとの注目</h2><p class="note">今週（月曜0時から）の数です。コメントは中身ではなく、件数だけを数えています。</p><div class="fcats">${cards.join('')}</div></section>`;
+  return `<section class="sec"><h2>部門ごとの注目</h2><p class="note">今週（月曜0時から）の数です。コメントは中身ではなく、件数だけを数えています。</p><div class="fcats">${cards.join('')}</div></section>`;
 }
 
 // メンバーシップの紹介（強く勧めず、旅の「席」として静かに置く）
@@ -917,7 +927,7 @@ function showMap(focusId) {
       <div class="wpop" id="wpop" hidden></div></div>
     <div class="wleg"><span><i class="lg rn"></i>乗っていた人</span><span><i class="lg"></i>ほかのドライバー</span>${meId() ? '<span><i class="lg me"></i>あなた</span>' : ''}<span>👑 先頭</span></div>
   </section>
-  <div class="wside"><section class="sec card" id="wstat"></section><section class="sec card"><h3>みんなのできごと</h3><div id="wfeed"></div><p style="margin:8px 0 0"><a href="#top">もっと見る</a></p></section></div>`;
+  <div class="wside"><section class="sec card" id="wstat"></section><section class="sec card"><h3>みんなのできごと</h3><div id="wfeed"></div><p style="margin:8px 0 0"><a href="#feed">もっと見る</a></p></section></div>`;
   loadStops().then(() => initMap(focusId)).catch(() => { $('#wmap').innerHTML = '<p class="note">町の一覧を読み込めませんでした。</p>'; });
   $('#wfeed').innerHTML = feedHtml(8);
 }
@@ -1194,7 +1204,7 @@ function feedHtml(n, kind) {
 }
 function feedSection() {
   if (!(M.feed || []).length) return '';
-  return `<section class="sec"><h2 style="font-size:22px">みんなのできごと</h2>
+  return `<section class="sec"><h2>みんなのできごと</h2>
     <p class="note">今日と昨日、配信で起きたことです。3時間ごとに新しくなります。</p>
     <div class="tabs" id="fk"><button type="button" class="on" data-k="">ぜんぶ</button>${Object.keys(FEED_T).filter((k) => M.feed.some((f) => f[1] === k)).map((k) => `<button type="button" data-k="${k}">${FEED_I[k]} ${{ new: 'はじめて', ur: 'URレア', lv: 'レベル', day: '通算', streak: '連続', pref: '県に入った' }[k]}</button>`).join('')}</div>
     <div id="feedb">${feedHtml(15)}</div><button type="button" class="more" id="fmore">もっと見る</button></section>`;

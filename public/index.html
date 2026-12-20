@@ -32,8 +32,10 @@ header .tag{color:#e7c9b4;font-size:14px;margin-top:6px}
 .cta .live{background:#ff3b3b;color:#fff}.cta .live::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff}
 .cta .mem{background:#fff7f0;color:var(--band)}
 nav{background:var(--band2)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:0;padding-bottom:0}
-nav a{flex:none;color:#f6e4d6;text-decoration:none;padding:12px 14px;font-weight:700;border-bottom:3px solid transparent}
+nav .wrap{display:flex;flex-wrap:wrap;gap:0 4px;padding-top:2px;padding-bottom:2px}
+/* スマホ：2行のまま横にすべらせる（幅は site.js がメニューの半分ほどに決める） */
+@media (max-width:760px){nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav .wrap{width:var(--nw,max-content);max-width:none;margin:0}}
+nav a{flex:none;color:#f6e4d6;text-decoration:none;padding:9px 12px;font-weight:700;border-bottom:3px solid transparent}
 nav a.on{color:#fff;border-color:var(--acc)}
 nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
@@ -51,6 +53,8 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 </header>
 <nav><div class="wrap" id="nav">
   <a href="#top" data-v="top">注目のドライバー</a>
+  <a href="#feat" data-v="feat">部門別の注目</a>
+  <a href="#feed" data-v="feed">みんなのできごと</a>
   <a href="#map" data-v="map">日本地図</a>
   <a href="#home" data-v="home">ランキング・検索</a>
   <a href="#me" data-v="me" class="menav">自分のページ</a>
