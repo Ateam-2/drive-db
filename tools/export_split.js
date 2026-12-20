@@ -19,9 +19,11 @@ const MODE_PUBLIC = args.has('--public');
 const FULL = args.has('--full');
 const DRY = args.has('--dry-run');
 const CHARS = ['reimu', 'marisa', 'sakuya', 'remilia', 'youmu', 'cirno', 'flandre'];
-const PRIVATE_KEYS = ['it', 'a', 'gv', 'inv', 'eq', 's', 'b', 'bt', 'g', 'n1', 'p'];
+// 2026-12-20：v1（1周目の町ごとの通過日）・vt（着いた時刻）を本人用に足した
+const PRIVATE_KEYS = ['it', 'a', 'gv', 'inv', 'eq', 's', 'b', 'bt', 'g', 'n1', 'p', 'v1', 'vt', 'pa'];
 // 2026-12-20：一番乗り（f）は公開しない。助手席のキャラ（st）と顔の絵（sf）を足した
-const PUBLIC_KEYS = ['i', 'n', 'c', 'km', 't', 'w', 'm', 'xp', 'rh', 'car', 'd', 'st', 'sf'];
+// 2026-12-20：つけている飾り（eq。配信の画面に出ているもの）・連続日数（sk 今続いている／sb いちばん長い）も公開
+const PUBLIC_KEYS = ['i', 'n', 'c', 'km', 't', 'w', 'm', 'xp', 'rh', 'car', 'd', 'st', 'sf', 'eq', 'sk', 'sb'];
 const LIB_FILES = ['gacha.js', 'gacha_art.js', 'gacha_winter.js', 'ranks.js', 'items_japan.js', 'item_icons.js'];
 const CHUNK = 200;
 
@@ -68,6 +70,7 @@ function split(drivers, meta, cfg, ex) {
   m.affTopN = topN;
   if (ex) {
     m.otomo = { ...(meta.otomo || {}), ...ex.otomo };
+    Object.assign(m, ex.more || {}); // URレアを持っている人・宇宙の旅の歴史・好感度の絵の一覧
     m.seatNames = Object.fromEntries(Object.entries(ex.names).map(([k, v]) => [k, v.n]));
     // キャラの称号：配信の data/lines/<キャラ>.json から、全部のキャラの分
     const old = new Map((meta.chars || []).map((c) => [c.k, c]));
@@ -172,7 +175,20 @@ window.CARSIM = { FREE_CARS, SC_CARS, carSVG, carFor, byKind: (k) => ALL.get(k) 
   for (const k of Object.keys(names)) for (const lv of [1, 6, 18]) { const f = faceOf(k, lv); if (f) listFaces.push([f, `${k}_lv${String(lv).padStart(2, '0')}_1`]); }
   // 今週のお供：全部のキャラの分
   const otomo = Object.fromEntries(Object.entries((st.affOtomo && st.affOtomo.m) || {}).filter(([c]) => names[c]).map(([c, id]) => [c, idOfCh(cfg, id)]));
-  return { byId, carJs, names, chars, listFaces, otomo, faceDir: path.join(affDir, 'face') };
+  // 連続日数・町に着いた日時・URレア・宇宙の旅の歴史など（stream_more.js）
+  let more = null, stops = null;
+  try {
+    const gbox = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(dir, 'gacha.js'), 'utf8'), gbox);
+    const riders = (st.riders || []).filter((r) => r && r.id && r.km > 0 && !r.banned);
+    const day = new Date((st.savedAt || Date.now()) + 9 * 3600e3).toISOString().slice(0, 10);
+    const totalKm = riders.reduce((a, r) => a + (+r.km || 0), 0);
+    const todayKm = riders.reduce((a, r) => a + (r.today && r.today.k === day ? +r.today.km || 0 : 0), 0);
+    const b = require('./stream_more').build({ dir, st, labelOf: (r) => r.nick || r.name, idOf: (ch) => idOfCh(cfg, ch), today: day, gachaItems: gbox.window.GACHA && gbox.window.GACHA.ITEMS, totalKm, todayKm });
+    for (const [i, o] of b.byId) byId.set(i, { ...(byId.get(i) || {}), ...o });
+    more = b.meta; stops = b.stops;
+  } catch (e) { log('連続日数・到着日時などを作れませんでした: ' + (e && e.stack || e)); }
+  return { byId, carJs, names, chars, listFaces, otomo, more, stops, faceDir: path.join(affDir, 'face') };
 }
 
 // ---------- 今週の急上昇（先週の距離を取っておく） ----------
@@ -232,8 +248,17 @@ async function sendPrivate(cfg, priv) {
   log(`本人用: 変わった人 ${ups.length} 人、消す人 ${delAll.length} 人（全体 ${priv.size} 人）`);
   if (DRY) return true;
   let ok = true;
-  for (let k = 0; k < ups.length || (k === 0 && delAll.length); k += CHUNK) {
-    const part = ups.slice(k, k + CHUNK);
+  // 1回に送る量：人数（CHUNK）と大きさ（約1.5MB。サイト側は3MBまで）の両方で区切る
+  const parts = [];
+  for (let k = 0, cur = [], size = 0; k <= ups.length; k++) {
+    const r = ups[k];
+    const n = r ? JSON.stringify(r.d).length + 40 : 0;
+    if (cur.length && (!r || cur.length >= CHUNK || size + n > 1_500_000)) { parts.push(cur); cur = []; size = 0; }
+    if (r) { cur.push(r); size += n; }
+  }
+  if (!parts.length && delAll.length) parts.push([]);
+  for (let k = 0; k < parts.length; k++) {
+    const part = parts[k];
     const delPart = k === 0 ? delAll : [];
     try {
       await api(cfg, '/api/admin/sync', { upsert: part.map(({ i, d }) => ({ i, d })), delete: delPart });
@@ -269,6 +294,7 @@ function sendPublic(cfg, src, out, ex) {
   // 車の絵（配信の app.js から）と、助手席のキャラの顔（使っている分だけ）
   if (ex) {
     fs.writeFileSync(path.join(site, 'lib', 'car.js'), ex.carJs);
+    if (ex.stops) writeJson(path.join(site, 'data', 'stops.json'), ex.stops); // 町の一覧（番号・コード・名前・県）
     const need = new Set(out.pub.map((p) => p.sf).filter(Boolean));
     for (const [from, as] of ex.listFaces) {
       const to = path.join(site, 'img', 'face', as + '.jpg');
@@ -331,6 +357,8 @@ async function run(cfg) {
   let ok = true;
   if (MODE_PRIVATE) ok = (await sendPrivate(cfg, out.priv)) && ok;
   if (MODE_PUBLIC) sendPublic(cfg, src, out, ex);
+  // 好感度の絵（新しい分だけ。失敗しても次の回にまた送る）
+  if (MODE_PUBLIC && !DRY) { try { await require('./upload_aff_images').uploadAffImages(cfg); } catch (e) { log('好感度の絵の送信に失敗（次の回に送ります）: ' + e.message); } }
   process.exitCode = ok ? 0 : 1;
 }
 

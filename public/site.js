@@ -21,7 +21,7 @@ const level = (xp) => Math.floor(Math.sqrt(xp / 60)) + 1;
 
 let D = [], M = {}, BY = new Map(), RANK = {}, codes = [], codeIdx = new Map();
 let ME = null; // 自分のページのデータ（ログインして連携した本人だけ。/api/me から）
-const RANK_KEYS = ['km', 't', 'w', 'm', 'ic', 'ga', 'rh', 'xp', 'd'];
+const RANK_KEYS = ['km', 't', 'w', 'm', 'ic', 'ga', 'rh', 'xp', 'd', 'sk'];
 
 // ---------- 読み込み ----------
 // 公開データ（public.json）には本人用の項目（おみやげの中身・好感度の内訳・飾り・豆など）は入っていない
@@ -49,17 +49,18 @@ function route() {
   if (!D.length) return;
   clearTimeout(mePoll);
   const h = location.hash.slice(1) || 'home';
-  const v = h.startsWith('d-') ? 'driver' : h.startsWith('omiyage') ? 'omiyage' : h.startsWith('sim') ? 'sim' : h;
+  const v = h.startsWith('d-') ? 'driver' : h.startsWith('omiyage') ? 'omiyage' : h.startsWith('deco') ? 'deco' : h.startsWith('sim') ? 'sim' : h;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === v));
   if (v === 'driver') showDriver(h.slice(2));
   else if (v === 'me') showMe();
   else if (v === 'chars') showChars();
   else if (v === 'omiyage') showOmiyage(h.split('-')[1]);
-  else if (v === 'deco') showDeco();
+  else if (v === 'deco') showDeco(h.split('-')[1]);
   else if (v === 'sim' || h.startsWith('sim-')) showSim(h.startsWith('sim-') ? h.slice(4) : '');
   else if (v === 'commands') showCommands();
   else if (v === 'updates') showUpdates();
   else if (v === 'space') showSpace();
+  else if (v === 'dan') showDan();
   else showHome();
   if (v !== 'home') window.scrollTo(0, 0);
 }
@@ -67,7 +68,7 @@ const link = (x, extra = '') => `<a class="chip" href="#d-${esc(x.i)}"><i class=
 
 // ---------- ランキング・検索 ----------
 const rkName = (h) => (window.RANKS ? RANKS.of({ rideH: h }).full : num(h) + '時間');
-const BOARDS = [['t', '今日', km], ['w', '今週', km], ['m', '今月', km], ['km', '通算', km], ['ga', '渡したおみやげ', (v) => num(v) + '個'], ['ic', '集めたおみやげ', (v) => num(v) + '種'], ['rh', '段位', rkName], ['xp', 'レベル', (v) => 'Lv' + level(v)], ['d', '乗った日数', (v) => num(v) + '日']];
+const BOARDS = [['t', '今日', km], ['w', '今週', km], ['m', '今月', km], ['km', '通算', km], ['ga', '渡したおみやげ', (v) => num(v) + '個'], ['ic', '集めたおみやげ', (v) => num(v) + '種'], ['rh', '段位', rkName], ['xp', 'レベル', (v) => 'Lv' + level(v)], ['d', '乗った日数', (v) => num(v) + '日'], ['sk', '連続日数', (v) => num(v) + '日連続']];
 let board = 'w', shown = 30;
 function showHome() {
   main.innerHTML = `
@@ -75,7 +76,6 @@ function showHome() {
     <form class="search" id="sf"><label for="q">ドライバーを探す</label><input id="q" type="search" placeholder="配信で表示されている名前" autocomplete="off"></form>
     <div class="hits" id="hits"></div>
   </section>
-  <section class="sec">${earthCard()}</section>
   ${(window.UPDATES || []).length ? `<section class="sec"><h2 style="font-size:22px">最新のアップデート</h2><div class="news">${UPDATES.slice(0, 3).map((u, i) => `<a href="#updates"><small>${fmtD(u.d)}・${esc(u.tag)}</small><b>${esc(u.t)}</b></a>`).join('')}</div></section>` : ''}
   <section class="sec"><h2>ランキング</h2>
     <div class="tabs" id="bt">${BOARDS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === board ? 'on' : ''}">${n}</button>`).join('')}</div>
@@ -129,19 +129,31 @@ function drawBoard() {
   if (!L.length) { $('#board').innerHTML = '<p class="note">まだ記録がありません。</p>'; return; }
   const top = L.slice(0, 3), order = [1, 0, 2].filter((i) => top[i]);
   $('#board').innerHTML = `<div class="podium">${order.map((i) => `<a class="pod p${i + 1}" href="#d-${esc(top[i].i)}"><span class="no">${i + 1}位</span>${ride(top[i], 'big')}<b>${esc(top[i].n)}</b><span class="km">${f(top[i][k])}</span></a>`).join('')}</div>
-  <ol class="rows">${L.slice(3, shown).map((x, i) => `<li><a href="#d-${esc(x.i)}"><span class="rk">${i + 4}</span>${ride(x)}<span class="nm"><span>${esc(x.n)}</span></span><span class="v">${f(x[k])}</span></a></li>`).join('')}</ol>
+  <ol class="rows">${L.slice(3, shown).map((x, i) => `<li><a href="#d-${esc(x.i)}"><span class="rk">${i + 4}</span>${ride(x)}<span class="nm">${nameTag(x)}</span><span class="v">${f(x[k])}</span></a></li>`).join('')}</ol>
   ${L.length > shown ? `<button class="more" type="button" id="more">もっと見る（全${num(L.length)}人）</button>` : ''}`;
   $('#more')?.addEventListener('click', () => { shown += 50; drawBoard(); });
 }
 // その人の車（配信と同じ絵・色）と、助手席のキャラの顔。車は右向きに寝かせて描く
 const carName = (x) => { const c = window.CARSIM && CARSIM.byKind && CARSIM.byKind(x.car); return c ? c.name : (CARS.find((c) => c[1] === x.car) || CARS[0])[2]; };
+// つけている飾り（屋根・しっぽ・オーラ・URレア）も、試着と同じ組み立てで描く。名札の枠は名前のほうに付ける
 function ride(x, size) {
   const C = window.CARSIM;
   let car = '';
-  if (C && C.carFor) { const c = C.carFor(x.car, x.xp); car = `<span class="cv" style="--l:${c.L + 14}px;--w:${c.W + 14}px">${C.carSVG(c, color(x.c), 1)}</span>`; }
+  if (C && C.carFor) {
+    const c = C.carFor(x.car, x.xp), gp = gearParts(x.eq || {}, c);
+    const len = (c.L + 14) * 1.9, s = Math.min(size ? 1.15 : 0.62, (size ? 150 : 96) / len);
+    car = `<span class="cvbox"><span class="mini" style="--s:${s.toFixed(3)}"><span class="car"><span class="gbox gaura">${gp.aura}</span><span class="body">${gp.tail}${C.carSVG(c, color(x.c), 1)}</span><span class="gbox groof">${gp.roof}</span></span></span></span>`;
+  }
   const n = x.st && CH[x.st];
   const seat = n ? `<img class="seat" alt="助手席：${esc(n)}" title="助手席：${esc(n)}" loading="lazy" src="img/face/${esc(x.sf || x.st + '_lv01_1')}.jpg">` : '';
   return `<span class="ride${size ? ' ' + size : ''}" title="${esc(carName(x))}${n ? '・助手席：' + esc(n) : ''}">${car}${seat}</span>`;
+}
+
+function nameTag(x) {
+  const fk = x.eq && x.eq.frame && String(x.eq.frame).split(':')[1], A = window.GACHA_ART;
+  if (!fk || !A || !A.FRAME[fk]) return `<span>${esc(x.n)}</span>`;
+  const gp = gearParts({ frame: x.eq.frame }, {});
+  return `<span class="ntag" style="${esc(gp.frame)}">${gp.deco}${esc(x.n)}</span>`;
 }
 
 // 訪問者数（1日1回だけ数える。数えられなくてもページはそのまま）
@@ -179,7 +191,7 @@ function headHtml(x, full) {
   const stat = (l, v, k) => `<div class="stat"><small>${l}</small><b>${v}</b>${k ? pos(k) : ''}</div>`;
   return `<section class="sec">
     <div class="dhead">${rk ? `<img alt="${esc(rk.full)}" src="${R.icon(rk)}">` : ''}<div><h2>${esc(x.n)}</h2><div class="sub">${esc(rk ? rk.full : '')}・Lv${lv}・${esc(car)}・乗った日 ${num(x.d)}日${x.st && CH[x.st] ? `・助手席：${esc(CH[x.st])}` : ''}</div></div>${ride(x, 'big')}</div>
-    <div class="stats">${stat('通算', kmH(x.km), 'km')}${stat('今月', kmH(x.m), 'm')}${stat('今週', kmH(x.w), 'w')}${stat('今日', kmH(x.t), 't')}${stat('集めたおみやげ', `${num(x.ic)}<small class="u">/${num(codes.length)}</small>`, 'ic')}${stat('渡したおみやげ', num(x.ga) + '<small class="u">個</small>', 'ga')}${full ? stat('豆', num(x.b) + '<small class="u">粒</small>') + stat('ガチャ', num(x.g) + '<small class="u">回</small>') : ''}</div>
+    <div class="stats">${stat('通算', kmH(x.km), 'km')}${stat('今月', kmH(x.m), 'm')}${stat('今週', kmH(x.w), 'w')}${stat('今日', kmH(x.t), 't')}${stat('集めたおみやげ', `${num(x.ic)}<small class="u">/${num(codes.length)}</small>`, 'ic')}${stat('渡したおみやげ', num(x.ga) + '<small class="u">個</small>', 'ga')}${stat('連続で乗った日', num(x.sk || 0) + `<small class="u">日${x.sb > (x.sk || 0) ? `・最長${num(x.sb)}日` : ''}</small>`, 'sk')}${full ? stat('豆', num(x.b) + '<small class="u">粒</small>') + stat('ガチャ', num(x.g) + '<small class="u">回</small>') : ''}</div>
   </section>`;
 }
 function goals(x, full) {
@@ -243,13 +255,7 @@ function affCard(x, c, rank) {
   return `<div class="ch${ot ? ' ot' : ''}"><img alt="" loading="lazy" src="${face(c, p ? l : 1)}"><b>${CH[c]}${ot ? '<span class="badge">今週のお供</span>' : ''}${rank ? `<span class="badge rk">${num(rank)}位</span>` : ''}</b><span><span class="lv">${p ? 'Lv' + l : '—'}</span> <small>${esc(title)}</small></span><span><div class="bar"><i style="width:${pct(p ? nx : 0)}"></i></div><small>${num(p)}個${l < 20 && p ? `・次まで ${num(TH[l + 1] - p)}` : ''}</small></span></div>`;
 }
 
-// ---------- レア度（持っている人の数。誰が持っているかは出さない） ----------
-function rarity(n) {
-  if (n === 0) return '<span class="rare r0">まだ誰も持っていない</span>';
-  if (n <= 3) return `<span class="rare r1">超レア・${num(n)}人</span>`;
-  if (n <= 10) return `<span class="rare r2">レア・${num(n)}人</span>`;
-  return `<small class="note">${num(n)}人</small>`;
-}
+// 2026-12-20：おみやげのレア度は出さない
 
 // ---------- 日本地図の塗り絵（本人だけ） ----------
 // 都道府県をタイルで並べた地図。おみやげを1つでも持った県を塗り、集めた割合で色を濃くする
@@ -278,15 +284,12 @@ function drawMap(x) {
     <p class="note">色が濃いほど、その県のおみやげを多く集めています。県を押すと中身が見られます。</p>`;
   const open = (p) => {
     const L = codes.map((c, i) => [c, i]).filter(([c]) => +c.slice(0, 2) - 1 === p);
-    $('#plist').innerHTML = `<h3 style="margin-top:16px">${PREFS[p]} <small class="note">${S.got[p]} / ${S.tot[p]}</small></h3><div class="items">${L.map(([c, i]) => itemRow(c, has(S.bytes, i), rarity(M.owners[i]))).join('')}</div>`;
+    $('#plist').innerHTML = `<h3 style="margin-top:16px">${PREFS[p]} <small class="note">${S.got[p]} / ${S.tot[p]}</small></h3><div class="items">${L.map(([c, i]) => itemRow(c, has(S.bytes, i), arrivedAt(S, c))).join('')}</div>`;
     $('#plist').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const svg = $('#jmapbox svg');
   svg.addEventListener('click', (e) => { const g = e.target.closest('.tile'); if (g) open(+g.dataset.p); });
   svg.addEventListener('keydown', (e) => { const g = e.target.closest('.tile'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(+g.dataset.p); } });
-  // 自慢できるレアなおみやげ（持っている人が少ない順）
-  const mine = codes.map((c, i) => [c, i]).filter(([, i]) => has(S.bytes, i) && M.owners[i] <= 10).sort((a, b) => M.owners[a[1]] - M.owners[b[1]]).slice(0, 12);
-  $('#myrare').innerHTML = mine.length ? `<h3 style="margin:18px 0 8px">自慢できるレアなおみやげ</h3><div class="items">${mine.map(([c, i]) => itemRow(c, true, rarity(M.owners[i]))).join('')}</div>` : '';
 }
 function itemRow(c, own, extra = '') {
   const n = (window.ITEMS_JAPAN || {})[c] || c;
@@ -323,6 +326,16 @@ function decoCell(it, own, cnt) {
   const tag = n == null ? '' : n === 0 ? '<span class="rare r0">まだ誰も</span>' : n <= 3 ? `<span class="rare r1">超レア</span>` : '';
   return `<div class="dc ${own === false ? 'no' : 'own'}">${own ? '<b class="ck">✓</b>' : ''}<div class="dp">${decoPic(it)}</div><div class="dn">${esc(it.n)}${it.season ? ' ❄' : ''}</div><span class="rar ${it.rar}">${it.rar === 'SR' ? 'Sレア' : it.rar === 'UR' ? 'URレア' : it.rar === 'R' ? 'レア' : 'ノーマル'}</span>${n != null ? `<span class="cnt">${cnt != null ? esc(it.src) + '・' : ''}${num(n)}人${tag}</span>` : ''}</div>`;
 }
+// URレアを持っている人（ドライバー名と、引いた年月）。日付はイベント記録から（2026年11月20日より前の分と、名前を変えた人は分からないことがある）
+const ym = (d) => { const [y, m] = d.split('-'); return `${y}年${+m}月`; };
+function urOwnersHtml(L) {
+  const U = M.urOwners || {};
+  return `<h3 style="margin:22px 0 8px">URレアを持っている人</h3>${L.map((it) => {
+    const own = (U[it.id] || []).filter(([i]) => BY.get(i));
+    return `<div class="card urcard"><div class="urhead"><div class="dp">${decoPic(it)}</div><b>${esc(it.n)}</b><small class="note">${num(own.length)}人</small></div>
+      ${own.length ? `<ol class="urlist">${own.map(([i, d]) => `<li><a href="#d-${esc(i)}">${esc(BY.get(i).n)}</a><small>${d ? ym(d) : '時期不明'}</small></li>`).join('')}</ol>` : '<p class="note">まだ誰も持っていません。</p>'}</div>`;
+  }).join('')}<p class="note">年月は、ガチャで引いた月です。</p>`;
+}
 function decoOwned(x) {
   const G = window.GACHA; if (!G) return '';
   const eq = Object.values(x.eq || {}).map((id) => G.BY_ID.get(id)).filter(Boolean);
@@ -331,11 +344,17 @@ function decoOwned(x) {
   <h3>持っている飾り</h3><div class="deco" style="margin-top:10px">${own.map((it) => decoCell(it, true)).join('') || '<p class="note">まだありません。配信で <code>!ガチャ</code>（豆150粒）。</p>'}</div>`;
 }
 let decoKind = 'roof';
-function showDeco() {
+function showDeco(k) {
   const G = window.GACHA;
+  if (k && KINDS.some(([x]) => x === k)) decoKind = k;
   main.innerHTML = `<section class="sec"><h2>飾り図鑑</h2><p class="note">ガチャ（豆150粒で1回）で出る車の飾り、全${G ? G.ITEMS.length : ''}種。数字は持っている人の数です。ダブるとかけらになり、かけら10個で好きな飾り（URレア以外）と交換できます。❄は冬限定。</p>
-  <div class="tabs" id="dk">${KINDS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === decoKind ? 'on' : ''}">${n}</button>`).join('')}</div><div class="deco" id="dl"></div></section>`;
-  const draw = () => { const L = G.ITEMS.filter((x) => x.kind === decoKind).sort((a, b) => ORD[a.rar] - ORD[b.rar] || (a.season ? 1 : 0) - (b.season ? 1 : 0)); $('#dl').innerHTML = L.map((it) => decoCell(it, null, (M.decoOwners || {})[it.id] || 0)).join(''); };
+  <div class="tabs" id="dk">${KINDS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === decoKind ? 'on' : ''}">${n}</button>`).join('')}</div><div class="deco" id="dl"></div><div id="urown"></div></section>`;
+  const draw = () => {
+    const L = G.ITEMS.filter((x) => x.kind === decoKind).sort((a, b) => ORD[a.rar] - ORD[b.rar] || (a.season ? 1 : 0) - (b.season ? 1 : 0));
+    $('#dl').innerHTML = L.map((it) => decoCell(it, null, (M.decoOwners || {})[it.id] || 0)).join('');
+    $('#dl').classList.toggle('urmode', decoKind === 'ur');
+    $('#urown').innerHTML = decoKind === 'ur' ? urOwnersHtml(L) : '';
+  };
   $('#dk').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; decoKind = b.dataset.k; $('#dk').querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === b)); draw(); });
   draw();
 }
@@ -443,7 +462,7 @@ function showChars() {
   main.innerHTML = `<section class="sec"><h2>好感度</h2><p class="note">キャラは${Object.keys(CH).length}人。好感度は視聴者ごと・キャラごとで、おみやげを1個渡すと1上がります。月曜0時に、先週いちばん多く渡した人がそのキャラの「今週のお供」になります。ここには各キャラの上位${N}人を載せています。自分の好感度と順位は「<a href="#me">自分のページ</a>」で見られます。</p>
   <div class="grid" style="margin-top:12px">${Object.keys(CH).map((c) => { const o = BY.get((M.otomo || {})[c]); const meta = (M.chars || []).find((m) => m.k === c); const L = top(c);
     return `<div class="card"><div class="ch" style="border:0;padding:0;margin-bottom:10px"><img alt="" src="${face(c, 6)}"><b>${esc(meta ? meta.full : CH[c])}</b><small>今週のお供</small><span>${o ? link(o) : '<small>まだいません</small>'}</span></div>
-    <ol class="rows">${L.map(([i, v], k) => { const x = BY.get(i); return `<li class="${k >= 5 ? 'more5' : ''}"><a href="#d-${esc(i)}"><span class="rk">${k + 1}</span><span class="nm"><i class="dot" style="background:${color(x.c)}"></i><span>${esc(x.n)}</span></span><span class="v">Lv${affLv(v)}<small class="note"> ${num(v)}個</small></span></a></li>`; }).join('') || '<li class="note" style="padding:10px">まだ誰も渡していません</li>'}</ol>
+    <ol class="rows full">${L.map(([i, v], k) => { const x = BY.get(i); return `<li class="${k >= 5 ? 'more5' : ''}"><a href="#d-${esc(i)}"><span class="rk">${k + 1}</span><span class="nm"><i class="dot" style="background:${color(x.c)}"></i><span>${esc(x.n)}</span></span><span class="v">Lv${affLv(v)}<small class="note"> ${num(v)}個</small></span></a></li>`; }).join('') || '<li class="note" style="padding:10px">まだ誰も渡していません</li>'}</ol>
     ${L.length > 5 ? `<button class="more" type="button" data-open="1">${N}位まで見る</button>` : ''}</div>`; }).join('')}</div></section>
   <section class="sec"><h2>段階と呼び名</h2><div class="tabs" id="sc">${Object.entries(CH).map(([k, n]) => `<button type="button" data-k="${k}" class="${k === stageChar ? 'on' : ''}">${n}</button>`).join('')}</div><div id="st"></div>
   <p class="note">Lv5で名前を覚えてくれます。Lv6から私服、Lv18からカフェ店員の姿になります。<code>!絵 霊夢 6</code> で、今の段階までの好きな絵に変えられます。</p></section>`;
@@ -455,22 +474,14 @@ function showChars() {
 }
 
 // ---------- おみやげ図鑑 ----------
-let omiFilter = 'all';
 function showOmiyage(p) {
   const pi = Math.max(0, Math.min(46, (parseInt(p, 10) || 13) - 1));
-  const zero = M.owners.filter((n) => n === 0).length, few = M.owners.filter((n) => n > 0 && n <= 3).length;
-  main.innerHTML = `<section class="sec"><h2>おみやげ図鑑</h2><p class="note">日本一周の全${num(codes.length)}市区町村に、それぞれのおみやげがあります。町に着くと手に入ります。数字は持っている人の数です。いま、まだ誰も持っていないおみやげが <b>${num(zero)}種</b>、持っている人が3人以下の超レアが <b>${num(few)}種</b> あります。</p>
+  main.innerHTML = `<section class="sec"><h2>おみやげ図鑑</h2><p class="note">日本一周の全${num(codes.length)}市区町村に、それぞれのおみやげがあります。町に着くと手に入ります。</p>
   <p><label for="ps" style="font-weight:800;margin-right:8px">都道府県</label><select id="ps">${PREFS.map((n, i) => `<option value="${i + 1}"${i === pi ? ' selected' : ''}>${n}</option>`).join('')}</select></p>
-  <div class="tabs" id="of">${[['all', 'すべて'], ['rare', 'レアだけ（10人以下）'], ['none', 'まだ誰も持っていない']].map(([k, n]) => `<button type="button" data-k="${k}" class="${k === omiFilter ? 'on' : ''}">${n}</button>`).join('')}</div>
   <div class="items" id="ol"></div></section>`;
   $('#ps').addEventListener('change', (e) => { location.hash = 'omiyage-' + e.target.value; });
-  const draw = () => {
-    const ok = (n) => (omiFilter === 'rare' ? n <= 10 : omiFilter === 'none' ? n === 0 : true);
-    const L = codes.map((c, i) => [c, i]).filter(([c, i]) => +c.slice(0, 2) - 1 === pi && ok(M.owners[i]));
-    $('#ol').innerHTML = L.map(([c, i]) => itemRow(c, true, rarity(M.owners[i]))).join('') || '<p class="note">この県には当てはまるおみやげがありません。</p>';
-  };
-  $('#of').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; omiFilter = b.dataset.k; $('#of').querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === b)); draw(); });
-  draw();
+  const L = codes.map((c, i) => [c, i]).filter(([c]) => +c.slice(0, 2) - 1 === pi);
+  $('#ol').innerHTML = L.map(([c]) => itemRow(c, true)).join('') || '<p class="note">この県にはおみやげがありません。</p>';
 }
 
 // ---------- アップデート履歴 ----------
@@ -496,6 +507,89 @@ function showCommands() {
   <p class="note" style="margin-top:18px">乗っている時間で距離・レベル・豆がたまります。乗車1分で経験値1、Lv10はおよそ81時間です。</p></section>`;
 }
 
+// ---------- 段位図鑑（2026-12-20） ----------
+// 段位は乗っていた時間の合計で上がる。各段位のエンブレム・必要な時間・いまその段位にいる人数
+function showDan() {
+  const R = window.RANKS;
+  if (!R) { main.innerHTML = '<p class="note">段位の部品を読み込めませんでした。</p>'; return; }
+  const T = R.TIERS, cnt = {};
+  for (const x of D) { const k = R.of({ rideH: x.rh }); const key = k.tier + '-' + k.div; cnt[key] = (cnt[key] || 0) + 1; }
+  const hrs = (h) => (h < 1 ? Math.round(h * 60) + '分' : (Math.round(h * 10) / 10) + '時間');
+  const top = D.filter((x) => R.of({ rideH: x.rh }).tier === T.length - 1).sort((a, b) => b.rh - a.rh);
+  main.innerHTML = `<section class="sec"><h2>段位図鑑</h2><p class="note">段位は、配信で車に乗っていた時間の合計で上がります。幻想郷の場所にちなんだ全${T.length}段位で、各段位は「参 → 弐 → 壱」の3段。800時間（時速50kmでちょうど日本一周ぶん）で最上位の「${esc(T[T.length - 1].name)}」になります。人数は、いまその段にいるドライバーの数です。</p>
+  <div class="dan">${T.map((t, i) => {
+    if (t.top) { const n = cnt[i + '-3'] || 0; return `<div class="card dant top"><img alt="" src="${R.icon({ tier: i, div: 3, key: 'v2-' + i })}"><div><b>${esc(t.name)}</b><small>${esc(t.en)}</small><p>${num(t.from)}時間から</p><p class="note">${num(n)}人</p>${top.length ? `<div class="hits">${top.slice(0, 12).map((x) => link(x)).join('')}</div>` : ''}</div></div>`; }
+    const span = T[i + 1].from - t.from;
+    return `<div class="card dant"><img alt="" src="${R.icon({ tier: i, div: 2, key: `v2-${i}-2` })}"><div><b>${esc(t.name)}</b><small>${esc(t.en)}</small>
+      <table class="dtab"><tbody>${[0, 1, 2].map((d) => `<tr><td><img alt="" src="${R.icon({ tier: i, div: d, key: `v2-${i}-${d}` })}"> ${R.DIV[d]}</td><td>${hrs(t.from + (span / 3) * d)}から</td><td>${num(cnt[i + '-' + d] || 0)}人</td></tr>`).join('')}</tbody></table></div></div>`;
+  }).join('')}</div></section>`;
+}
+
+// ---------- 町に着いた日時（本人だけ。1周目） ----------
+// v1：[[町の番号, 日の番号], …]（日が変わったところだけ）・vt：{町の番号: "時:分"}・pa：1周目に通った町の数
+let STOPS = null, STOP_IDX = null;
+async function loadStops() {
+  if (!STOPS) { STOPS = await fetch('data/stops.json').then((r) => r.json()); STOP_IDX = new Map(); STOPS.forEach((s, i) => { if (!STOP_IDX.has(s[0])) STOP_IDX.set(s[0], i); }); }
+  return STOPS;
+}
+const LAP_BASE = Date.UTC(2026, 10, 1);
+const dayNoText = (n) => { const d = new Date(LAP_BASE + n * 864e5); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
+function arrivalOf(S, i) {
+  const v1 = S.v1 || [];
+  if (!v1.length || i >= (S.pa || 0) || i < v1[0][0]) return null;
+  let d = null; for (const x of v1) { if (x[0] <= i) d = x[1]; else break; }
+  return d == null ? null : { day: d, t: (S.vt || {})[i] || '' };
+}
+const arrText = (a) => (a ? `${dayNoText(a.day)}${a.t ? ' ' + a.t : ''}` : '');
+function arrivedAt(S, code) {
+  if (!STOP_IDX) return '';
+  const a = arrivalOf(S, STOP_IDX.get(code));
+  return a ? `<small class="arr">${arrText(a)}着</small>` : '';
+}
+function arrivalsHtml(S) {
+  if (!STOPS || !(S.v1 || []).length) return '<p class="note">着いた日時の記録はまだありません。</p>';
+  const L = [];
+  for (let i = (S.pa || 0) - 1; i >= 0; i--) { const a = arrivalOf(S, i); if (a && /^\d{5}$/.test(STOPS[i][0])) L.push([i, a]); }
+  return `<form class="search" id="af" style="padding:12px"><label for="aq" style="font-size:16px">町を探す</label><input id="aq" type="search" placeholder="市区町村の名前" autocomplete="off"></form>
+    <ol class="arrl" id="al">${L.slice(0, 30).map(([i, a]) => arrRow(i, a)).join('')}</ol>
+    <p class="note">新しい順に30件を出しています。1周目に着いた日時です（2026年11月18日より前の分は記録がありません。時刻は配信の記録から分かった分だけ）。</p>`;
+}
+const arrRow = (i, a) => `<li><span>${esc(STOPS[i][2])} <b>${esc(STOPS[i][1])}</b></span><time>${arrText(a)}</time></li>`;
+function bindArrivals(S) {
+  const q = $('#aq'); if (!q) return;
+  $('#af').addEventListener('submit', (e) => e.preventDefault());
+  q.addEventListener('input', () => {
+    const k = nk(q.value), out = [];
+    for (let i = (S.pa || 0) - 1; i >= 0 && out.length < 60; i--) { const s = STOPS[i]; if (!/^\d{5}$/.test(s[0]) || (k && !nk(s[1]).includes(k) && !nk(s[2]).includes(k))) continue; const a = arrivalOf(S, i); if (a) out.push(arrRow(i, a)); else if (k) out.push(`<li><span>${esc(s[2])} <b>${esc(s[1])}</b></span><time class="note">記録なし</time></li>`); }
+    $('#al').innerHTML = out.join('') || '<li class="note">見つかりませんでした。</li>';
+  });
+}
+
+// ---------- 好感度の絵（本人だけ。開放した段階まで） ----------
+let galChar = null, galLv = 1;
+function galleryHtml(S) {
+  return `<div class="tabs" id="gc">${Object.keys(CH).map((c) => `<button type="button" data-c="${c}" class="${c === galChar ? 'on' : ''}">${esc(CH[c])}</button>`).join('')}</div><div id="gv"></div>`;
+}
+function drawGallery(S) {
+  const el = $('#gv'); if (!el) return;
+  if (!galChar) { el.innerHTML = '<p class="note">キャラを選ぶと、開放した段階の絵が見られます。</p>'; return; }
+  const p = (S.a || {})[galChar] || 0, lv = affLv(p), imgs = (M.affImg || {})[galChar] || {};
+  if (galLv > lv) galLv = lv;
+  const meta = (M.chars || []).find((m) => m.k === galChar);
+  el.innerHTML = `<p class="note">${esc(CH[galChar])}の好感度は Lv${lv}（${num(p)}個）。Lv${lv}までの絵が見られます。</p>
+    <div class="lvs" id="gl">${Array.from({ length: 20 }, (_, i) => i + 1).map((l) => l <= lv ? `<button type="button" data-l="${l}" class="${l === galLv ? 'on' : ''}">Lv${l}</button>` : `<button type="button" disabled title="まだ開放していません">🔒</button>`).join('')}</div>
+    <h3 style="margin:12px 0 6px">Lv${galLv}${meta && meta.titles[galLv - 1] ? `「${esc(meta.titles[galLv - 1])}」` : ''}</h3>
+    <div class="gal">${(imgs[galLv] || []).map((n) => `<img alt="${esc(CH[galChar])} Lv${galLv}" loading="lazy" src="/api/aff-img?c=${galChar}&lv=${galLv}&n=${encodeURIComponent(n)}">`).join('') || '<p class="note">この段階の絵はありません。</p>'}</div>`;
+  $('#gl').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (!b) return; galLv = +b.dataset.l; drawGallery(S); });
+}
+function bindGallery(S) {
+  const t = $('#gc'); if (!t) return;
+  // はじめは、いちばん仲良しのキャラ（助手席のキャラがいればそのキャラ）
+  if (!galChar) { const best = Object.entries(S.a || {}).sort((x, y) => y[1] - x[1])[0]; galChar = (S.st && CH[S.st] ? S.st : best ? best[0] : Object.keys(CH)[0]); galLv = affLv(((S.a || {})[galChar]) || 0); t.querySelectorAll('button').forEach((y) => y.classList.toggle('on', y.dataset.c === galChar)); }
+  t.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; galChar = b.dataset.c; galLv = affLv(((S.a || {})[galChar]) || 0); t.querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === b)); drawGallery(S); });
+  drawGallery(S);
+}
+
 // ---------- 宇宙の旅（lib/space.js で描く） ----------
 let spRO = null, spRaf = 0;
 function showSpace() {
@@ -508,6 +602,12 @@ function showSpace() {
     <canvas id="spmap" role="img" aria-label="地球から恒星までの距離を対数で並べた宇宙の航路と、みんなの車が今いる場所"></canvas>
     <div class="sp-over"><h2>みんなの車は、いま宇宙のここ</h2><div class="sp-big" id="sptotal"></div><div class="sp-facts" id="spfacts"></div></div>
     <button class="sp-play" id="spplay" type="button">出発から再生</button></div></section>
+  ${M.spaceHist ? `<section class="sec"><h2>旅の歴史</h2>
+    <p class="note">日付を動かすと、その日の終わりにみんなの車がどこまで来ていたかを見られます。</p>
+    <div class="sp-hist"><input type="range" id="sphr" aria-label="日付"><output id="spho"></output></div>
+    <h3 style="margin:16px 0 8px">できごと</h3><ol class="sp-tl" id="sptl"></ol>
+    <details class="sp-days"><summary>毎日の記録</summary><div class="scroll"><table><thead><tr><th>日付</th><th>その日に走った距離</th><th>走った人</th><th>合計</th><th>地球</th></tr></thead><tbody id="spdt"></tbody></table></div></details>
+    <p class="note">配信の日報（みんなの合計走行距離）から作っています。記録は2026年11月20日からです。</p></section>` : ''}
   <section class="sec"><h2 id="spnh"></h2><div class="sp-lead" id="splead"></div><div class="sp-bar" aria-hidden="true"><i id="sppb"></i></div>
     <canvas id="spleg" role="img" aria-label="ひとつ前の天体から次の天体までを実際の比率で描いた区間図"></canvas>
     <p class="note">ドライバー全員の通算距離の合計です。ペースは今月の合計を${dd || 0}日で割った1日約${num(pace / 1e4)}万kmで計算しています。</p></section>
@@ -540,6 +640,22 @@ function showSpace() {
   $('#spplay').addEventListener('click', play);
   spRO && spRO.disconnect(); spRO = new ResizeObserver(draw); spRO.observe($('#spmap'));
   if (document.fonts) document.fonts.ready.then(draw);
+  // 旅の歴史：各日の終わりの合計（M.spaceHist）
+  const H = M.spaceHist;
+  if (H && $('#sphr')) {
+    const fmt = (d) => { const [, m, dd] = d.split('-'); return `${+m}月${+dd}日`; };
+    const pts = [...H.days.map(([d, dk, cum, n]) => ({ d, dk, cum, n })), { d: H.today[0], dk: H.today[1], cum: total, n: 0, now: true }];
+    const r = $('#sphr'); r.min = 0; r.max = pts.length - 1; r.value = pts.length - 1;
+    const show = (k) => { const q = pts[k]; r.value = k; cancelAnimationFrame(spRaf); $('#spho').innerHTML = `<b>${fmt(q.d)}${q.now ? '（今）' : 'の終わり'}</b>　合計 ${num(q.cum)} km（その日 +${num(q.dk)} km）`; set(q.cum); };
+    r.addEventListener('input', () => show(+r.value));
+    // 目印を通った日
+    const ev = S.MILES.filter((m) => m.km <= total).map((m) => { const k = pts.findIndex((q) => q.cum >= m.km); return { m, k, early: m.km <= H.before }; });
+    $('#sptl').innerHTML = ev.slice().reverse().map(({ m, k, early }) => `<li><button type="button" data-k="${early ? 0 : k}"><time>${early ? '11月19日まで' : fmt(pts[k].d)}</time><b>${esc(m.n)}</b><span>${esc(S.jp(m.km))}</span></button></li>`).join('');
+    $('#sptl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { show(+b.dataset.k); $('#spmap').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+    $('#spdt').innerHTML = pts.slice().reverse().map((q, j) => `<tr><td><button type="button" class="lnk" data-k="${pts.length - 1 - j}">${fmt(q.d)}${q.now ? '（今日・途中）' : ''}</button></td><td>${num(q.dk)} km</td><td>${q.n ? num(q.n) + '人' : '—'}</td><td>${num(q.cum)} km</td><td>${num(Math.floor(q.cum / 40075) + 1)}周目</td></tr>`).join('');
+    $('#spdt').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { show(+b.dataset.k); $('#spmap').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+    $('#spho').innerHTML = `<b>${fmt(pts[pts.length - 1].d)}（今）</b>　合計 ${num(total)} km`;
+  }
   set(total);
   play();
 }
@@ -617,12 +733,16 @@ function meFull(st) {
     ${rivals(S)}
     <section class="sec"><h2>好感度</h2><div class="chars">${Object.keys(CH).map((c) => affCard(S, c, (S.ar || {})[c])).join('')}</div>
       <p class="note">順位は、そのキャラにおみやげを渡した人の中での順位です。おみやげは町に着くたびに渡せるようになります。配信で <code>!乗せる 霊夢</code> してから <code>!渡す 10</code>。</p></section>
-    <section class="sec"><h2>日本地図の塗り絵 <small class="note">おみやげ ${num(S.ic)}種</small></h2><div id="jmapbox"></div><div id="plist"></div><div id="myrare"></div></section>
+    <section class="sec"><h2>好感度の絵</h2>${galleryHtml(S)}</section>
+    <section class="sec"><h2>日本地図の塗り絵 <small class="note">おみやげ ${num(S.ic)}種</small></h2><div id="jmapbox"></div><div id="plist"></div></section>
+    <section class="sec"><h2>着いた町の記録</h2><div id="arrbox"><p class="note">読み込み中…</p></div></section>
     <section class="sec"><h2>飾り <small class="note">${(S.inv || []).length} / ${window.GACHA ? GACHA.ITEMS.length : ''}種・かけら ${num(S.s || 0)}個</small></h2><p><a class="chip" href="#sim-me">この車で飾りを試着する</a></p>${decoOwned(S)}</section>
     <section class="sec"><p class="note">この情報はあなたにだけ見えています。${st.updatedAt ? `本人用データは ${new Date(st.updatedAt).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 時点（30分ごとに更新）。` : ''}</p>
       <p><a class="chip" href="#d-${esc(x.i)}">みんなに見えている自分のページ</a> <button type="button" class="more" id="ul">連携を解除</button> <button type="button" class="more" id="lo">ログアウト</button></p>
       <p class="note">記録そのものを消したいときは、配信のチャットで <code>!データ削除</code> と打ってください。</p></section>`;
-    if (S.it) drawMap(S);
+    bindGallery(S);
+    loadStops().then(() => { if (S.it) drawMap(S); $('#arrbox').innerHTML = arrivalsHtml(S); bindArrivals(S); })
+      .catch(() => { if (S.it) drawMap(S); $('#arrbox').innerHTML = '<p class="note">町の一覧を読み込めませんでした。</p>'; });
   }
   $('#ul')?.addEventListener('click', async () => { if (!confirm('連携を解除しますか？ もう一度見るには、また !連携 が必要です。')) return; await post('/api/unlink'); ME = null; showMe(); });
   $('#lo')?.addEventListener('click', logout);
