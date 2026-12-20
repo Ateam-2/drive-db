@@ -133,7 +133,23 @@ function showTop() {
   </section>
   ${champ ? `<section class="sec"><div class="risechamp"><small>先週（${fmtD(last.k)}〜）の急上昇王</small>${link(champ)}<b>前の週より +${km(last.gain)}</b></div></section>` : ''}
   ${nb.length ? `<section class="sec"><h2 style="font-size:22px">今週はじめて乗った人</h2><p class="note">ようこそ。いっしょに日本一周しましょう。</p><div class="hits">${nb.map(([i, w]) => link(BY.get(i), `<small class="note">&nbsp;${km(w)}</small>`)).join('')}</div></section>` : ''}
+  ${memberHtml()}
   <section class="sec hgo"><a href="#home">ランキング・ドライバー検索へ</a><a href="#space">みんなで走った宇宙の旅へ</a><a href="#chars">キャラの好感度へ</a></section>`;
+}
+
+// メンバーシップの紹介（強く勧めず、旅の「席」として静かに置く）
+// M.members（メンバーのドライバー番号）は、配信側でメンバーが分かるようになったら書き出しに入る。ないときは名前の欄を出さない
+const JOIN = 'https://www.youtube.com/@Ateam-0/join';
+function memberHtml() {
+  const mem = (M.members || []).map((i) => BY.get(i)).filter(Boolean);
+  return `<section class="sec seats"><h2>この旅を、いっしょに支える席</h2>
+  <p class="note">日本一周ドライブは、24時間みんなの「!乗る」で走っています。もう少し近くで旅に関わりたい人のために、YouTubeのメンバーシップがあります。</p>
+  <div class="seatc">
+    <div class="seat1"><b>同乗者</b><small>一緒に旅する応援席・月290円</small><p>メンバー用のバッジと絵文字が使えます。ドライブ配信のメンバー限定の演出も、これから順番に増えていきます。</p></div>
+    <div class="seat1"><b>ナビゲーター</b><small>次の方向性を決める席・月490円</small><p>次の曲・キャラ・新機能を決める投票に参加できます。同乗者の特典もついてきます。</p></div>
+  </div>
+  ${mem.length ? `<p class="note" style="margin-top:14px">いま一緒に旅を支えてくれている人たち</p><div class="hits">${mem.map((x) => link(x)).join('')}</div>` : ''}
+  <p class="seatgo"><a href="${JOIN}" target="_blank" rel="noopener">メンバーシップを見る（YouTube）</a></p></section>`;
 }
 
 // ---------- ランキング・検索 ----------
