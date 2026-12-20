@@ -43,6 +43,36 @@ function bitsOf(b64) { const s = atob(b64 || ''); const a = new Uint8Array(s.len
 function countBits(b64) { let n = 0; for (const v of bitsOf(b64)) { let x = v; while (x) { n += x & 1; x >>= 1; } } return n; }
 const has = (bytes, i) => !!(bytes[i >> 3] & (1 << (i & 7)));
 
+// ---------- 指で左右にはらうと、となりのタブへ（スマホ用） ----------
+// 横にスクロールできる所（アップデートの列・表など）や、スライダー・入力欄・試着の画面では動かさない
+(function () {
+  let sx = 0, sy = 0, st = 0, ok = false;
+  const scrollsX = (el) => {
+    for (; el && el !== document.body; el = el.parentElement) {
+      if (el.matches('nav,input,select,textarea,button,iframe,.stage,.sim,canvas')) return true;
+      const o = getComputedStyle(el).overflowX;
+      if ((o === 'auto' || o === 'scroll') && el.scrollWidth > el.clientWidth + 2) return true;
+    }
+    return false;
+  };
+  document.addEventListener('touchstart', (e) => {
+    ok = e.touches.length === 1 && !scrollsX(e.target);
+    if (!ok) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!ok) return; ok = false;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    const tabs = [...document.querySelectorAll('#nav a')], i = tabs.findIndex((a) => a.classList.contains('on'));
+    if (i < 0) return;   // ドライバーのページなど、タブに入っていない画面では動かさない
+    const j = i + (dx < 0 ? 1 : -1);
+    if (j < 0 || j >= tabs.length) return;
+    main.classList.remove('swl', 'swr'); void main.offsetWidth; main.classList.add(dx < 0 ? 'swl' : 'swr');
+    location.hash = tabs[j].getAttribute('href');
+  }, { passive: true });
+})();
+
 // ---------- 画面の切り替え ----------
 window.addEventListener('hashchange', route);
 function route() {
@@ -51,6 +81,7 @@ function route() {
   const h = location.hash.slice(1) || 'home';
   const v = h.startsWith('d-') ? 'driver' : h.startsWith('omiyage') ? 'omiyage' : h.startsWith('deco') ? 'deco' : h.startsWith('sim') ? 'sim' : h;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === v));
+  const on = document.querySelector('#nav a.on'); if (on) { const p = $('#nav'); const r = on.getBoundingClientRect(), pr = p.getBoundingClientRect(); p.scrollTo({ left: p.scrollLeft + r.left - pr.left - (p.clientWidth - r.width) / 2, behavior: 'smooth' }); }
   if (v === 'driver') showDriver(h.slice(2));
   else if (v === 'me') showMe();
   else if (v === 'chars') showChars();

@@ -64,6 +64,9 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 
 <style>
 main.wrap{padding-top:24px;padding-bottom:60px}
+main.swl{animation:swl .22s ease-out}main.swr{animation:swr .22s ease-out}
+@keyframes swl{from{opacity:.3;transform:translateX(40px)}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}}
+@media (prefers-reduced-motion:reduce){main.swl,main.swr{animation:none}}
 .sec{margin:0 0 34px}
 .sec>h2{font-size:clamp(24px,3.4vw,32px);margin:0 0 14px}
 .note{color:var(--sub);font-size:14px}
