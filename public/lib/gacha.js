@@ -89,6 +89,8 @@
   const SEASONS = {
     winter: { n: '冬限定', icon: '❄', from: '12-01', to: '02-28' },
     newyear: { n: 'お正月限定', icon: '🎍', from: '12-26', to: '01-15' },
+    // 2026-12-21：日本一周を完走した人だけの飾り。ガチャでは出ない・かけらでも交換できない（ゴールしたときに自動でもらえる）
+    goal: { n: '日本一周記念', en: 'Finisher only', icon: '🗼', never: true },
   };
   const PICKUP = 1 / 3;
   // [種類, 番号, レア度, 名前, 英語名, もとになったキャラクター, 期間]
@@ -118,6 +120,10 @@
     ['frame', 'yukilace', 'R', '雪のレース', 'Snow Lace', 'アリス・マーガトロイド', 'winter'],
     ['frame', 'mizuhiki', 'R', '紅白水引', 'Red & White Mizuhiki', '博麗霊夢', 'newyear'],
     ['ur', 'blizzard', 'UR', '白銀のブリザード', 'Silver Blizzard', 'レティ・ホワイトロック', 'winter'],
+    // 2026-12-21：日本一周を完走した人だけ（絵は gacha_winter.js の最後）
+    ['roof', 'tower', 'SR', '東京タワー', 'Tokyo Tower', '', 'goal'],
+    ['aura', 'goalfete', 'SR', '完走の紙吹雪', 'Finish Confetti', '', 'goal'],
+    ['frame', 'hall', 'SR', '殿堂入りの札', 'Hall of Fame Tag', '', 'goal'],
   ];
   const ITEMS = L.concat(W).map(([kind, key, rar, n, en, src, season]) => ({ id: kind + ':' + key, kind, key, rar, n, en, src: src || '', season: season || '' }));
   // 2026-12-05：名前を短くした（画面の図鑑で読みやすいように）。前の名前は on / oen に残して、探すときに使う
@@ -127,7 +133,7 @@
   const BY_RAR = { N: [], R: [], SR: [], UR: [] }; ITEMS.forEach((x) => { if (!x.season) BY_RAR[x.rar].push(x); }); // ふだんの飾り
   // 日本時間の「月-日」で期間を判定（年をまたぐ期間にも対応）
   const mdNow = (t = Date.now()) => { const d = new Date(t + 9 * 3600e3); return String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); };
-  const inSeason = (key, t) => { const S = SEASONS[key]; if (!S) return false; const m = mdNow(t); return S.from <= S.to ? m >= S.from && m <= S.to : m >= S.from || m <= S.to; };
+  const inSeason = (key, t) => { const S = SEASONS[key]; if (!S || S.never) return false; const m = mdNow(t); return S.from <= S.to ? m >= S.from && m <= S.to : m >= S.from || m <= S.to; };
   const available = (x, t) => !x.season || inSeason(x.season, t); // 今ガチャで出る・交換できるか
   const seasonOf = (x) => (x && x.season ? SEASONS[x.season] : null);
   const activeSeasons = (t) => Object.keys(SEASONS).filter((k) => inSeason(k, t));
@@ -147,5 +153,6 @@
     return list.find((x) => names(x).includes(k)) || list.find((x) => names(x).some((n) => n.startsWith(k))) || list.find((x) => names(x).some((n) => n.includes(k))) || null;
   }
   function slotOf(word) { const k = nk(word); for (const [s, ws] of Object.entries(SLOT_WORDS)) if (ws.some((w) => nk(w) === k)) return s; return null; }
-  window.GACHA = { COST, SHARD, RATE, KIND, KIND_EN, ITEMS, BY_ID, BY_RAR, TOTAL: ITEMS.length, draw, findByName, slotOf, SEASONS, PICKUP, inSeason, available, seasonOf, activeSeasons };
+  const GOAL_ITEMS = ITEMS.filter((x) => x.season === 'goal');
+  window.GACHA = { GOAL_ITEMS, COST, SHARD, RATE, KIND, KIND_EN, ITEMS, BY_ID, BY_RAR, TOTAL: ITEMS.length, draw, findByName, slotOf, SEASONS, PICKUP, inSeason, available, seasonOf, activeSeasons };
 })();

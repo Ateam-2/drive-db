@@ -129,3 +129,58 @@ GA.UR.blizzard = {
   tail: () => flowSVG(pts('botan', 12, 501, 54, 1.1) + pts('snowball', 6, 503, 40, .8) + [40, 70, 100].map((x, i) => `<path d="M${x} 0 c -14 25, 14 50, 0 75 c -14 25, 14 50, 0 75" stroke="#fff" stroke-width="${4 - i}" fill="none" opacity=".7"/>`).join(''), 2.2),
 };
 })();
+
+// 日本一周を完走した人だけの飾りの絵（2026-12-21）。gacha_winter.js のあとに読み込み、window.GACHA_ART に足す
+// 飾りの一覧は gacha.js（期間 'goal'）。ガチャでは出ない・かけらでも交換できない。ゴールしたときに自動でもらえる
+(function () {
+'use strict';
+const GA = window.GACHA_ART; if (!GA) return;
+const SH = GA.SH;
+const O = 'stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"';
+const both = (s) => `<g ${O}>${s}</g>${s}`;
+const spark = (x, y, s = 1, c = '#fff', o = 1) => `<path opacity="${o}" d="M${x} ${y - 5 * s} Q${x + s} ${y - s} ${x + 5 * s} ${y} Q${x + s} ${y + s} ${x} ${y + 5 * s} Q${x - s} ${y + s} ${x - 5 * s} ${y} Q${x - s} ${y - s} ${x} ${y - 5 * s}Z" fill="${c}"/>`;
+const rng = (seed) => { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+const ring = (f, n, rad, seed = 1) => { const r = rng(seed); let out = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + r() * .3, x = 110 + Math.cos(a) * rad * (1 + (r() - .5) * .2), y = 110 + Math.sin(a) * rad * .95; out += f(+x.toFixed(1), +y.toFixed(1), i); } return out; };
+const RED = '#e8462e', DRED = '#a8281a';
+
+// 東京タワー（赤白の鉄塔。展望台2つ）。cx を中心に、高さ h、上の先 y0
+const tower = (cx, y0, h, lw = 1) => {
+  const w = h * .62, yb = y0 + h, k = (t) => [cx - (w / 2) * (1 - t) - 1.2 * t, cx + (w / 2) * (1 - t) + 1.2 * t, y0 + h * (1 - t)]; // t=0 足元, t=1 先
+  const leg = (t0, t1, c) => { const [a0, b0, y0_] = k(t0), [a1, b1, y1] = k(t1); return `<path d="M${a0} ${y0_} L${a1} ${y1} L${b1} ${y1} L${b0} ${y0_}Z" fill="${c}"/>`; };
+  const bands = [[0, .14, RED], [.14, .28, '#fff'], [.28, .42, RED], [.42, .56, '#fff'], [.56, .7, RED], [.7, .8, '#fff'], [.8, .9, RED]];
+  const [ax, bx] = k(.0), [mx0, mx1, my] = k(.36), [tx0, tx1, ty] = k(.72);
+  const lattice = [.07, .21, .35, .49, .63].map((t) => { const [a, b, y] = k(t), [a2, b2, y2] = k(t + .07); return `<path d="M${a} ${y} L${b2} ${y2} M${b} ${y} L${a2} ${y2}" stroke="${DRED}" stroke-width="${.7 * lw}" opacity=".7"/>`; }).join('');
+  const arch = `<path d="M${cx - w * .3} ${yb} Q${cx} ${yb - h * .2} ${cx + w * .3} ${yb}Z" fill="#fff"/>`;
+  const deck = (y, ww, hh) => `<rect x="${cx - ww / 2}" y="${y}" width="${ww}" height="${hh}" rx="1.4" fill="#fff" stroke="${DRED}" stroke-width="${.9 * lw}"/><rect x="${cx - ww / 2 + 1.5}" y="${y + hh * .3}" width="${ww - 3}" height="${hh * .35}" fill="#8fd0ff"/>`;
+  const ant = `<path d="M${cx} ${y0 - h * .12} V${y0 + h * .12}" stroke="${RED}" stroke-width="${1.6 * lw}"/><circle cx="${cx}" cy="${y0 - h * .12}" r="${1.2 * lw}" fill="#ffd23d"/>`;
+  return ant + bands.map(([a, b, c]) => leg(a, b, c)).join('') + lattice + arch + deck(my - h * .05, (mx1 - mx0) + w * .16, h * .085) + deck(ty - h * .03, (tx1 - tx0) + w * .1, h * .06);
+};
+// ゴールの旗（白黒の市松）
+const flag = (x, y, s = 1, flip = 1) => { let c = ''; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2 === 0) c += `<rect x="${1.5 + i * 3}" y="${-10 + j * 3}" width="3" height="3" fill="#2a2a34"/>`; return `<g transform="translate(${x},${y}) scale(${s * flip},${s})"><path d="M0 9 V-11" stroke="#fff" stroke-width="3.4"/><path d="M0 9 V-11" stroke="#6a5a4a" stroke-width="1.4"/><rect x="1.5" y="-10" width="12" height="9" fill="#fff" stroke="#fff" stroke-width="2" paint-order="stroke"/>${c}<rect x="1.5" y="-10" width="12" height="9" fill="none" stroke="#2a2a34" stroke-width=".8"/></g>`; };
+
+// ---- 屋根：東京タワー ----
+Object.assign(GA.ROOF, {
+  tower: { n: '東京タワー', s: '', w: 66, h: 82, x: 10, y: 4, svg:
+    `<g ${O}>${tower(33, 11, 66)}</g>` + tower(33, 11, 66) + flag(7, 70, 1, 1) + flag(59, 70, 1, -1) + spark(12, 26, 1, '#ffd23d') + spark(60, 20, .8, '#fff') + spark(56, 48, .6, '#ffd23d') },
+});
+
+// ---- オーラ：完走の紙吹雪（金色の光＋紙吹雪＋ゴールの旗） ----
+Object.assign(GA.AURA, {
+  goalfete: { n: '完走の紙吹雪', s: 'rgba(255,206,60,.88)', p: () =>
+    ring((x, y, i) => SH.confetti(x, y, 1.6, i * 47, 1, i), 12, 86, 611) +
+    ring((x, y, i) => SH.twinkle(x, y, i % 2 ? .9 : 1.3, 0, 1, i), 6, 66, 613) +
+    flag(110 - 6, 30, 1.2, 1) + flag(110 + 6, 196, 1.2, -1) },
+});
+
+// ---- 名札の枠：殿堂入りの札（紺に金のフチ、両側に小さな東京タワー） ----
+Object.assign(GA.FRAME, {
+  hall: { n: '殿堂入りの札', css: 'background:linear-gradient(180deg,#24357a,#121c44);border:3px solid #f6c945;box-shadow:0 0 0 2px #fff,0 0 0 4px #e8462e,0 0 14px rgba(246,201,69,.85);color:#ffe9a0;text-shadow:0 0 3px #0a1030,0 0 3px #0a1030', deco: 'tower' },
+});
+const label0 = GA.label;
+GA.label = (k, text = 'こよみ') => {
+  const f = GA.FRAME[k];
+  if (!f || f.deco !== 'tower') return label0(k, text);
+  const one = `<g ${O.replace('stroke-width="5"', 'stroke-width="3"')}>${tower(0, -8, 17, .6)}</g>${tower(0, -8, 17, .6)}`;
+  return `<div class="lbl" style="${f.css}"><svg class="deco l" width="18" height="18" viewBox="-10 -10 20 20">${one}</svg><svg class="deco r" width="18" height="18" viewBox="-10 -10 20 20">${one}</svg>${text}</div>`;
+};
+})();
