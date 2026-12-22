@@ -190,3 +190,20 @@ URレアの飾りを{n}種類持っている	Own {n} kinds of UR rare decoration
 月のランキングで{n}位になった	Placed #{n} in a monthly ranking	在月排行榜获得第{n}名	월간 랭킹에서 {n}위가 되었다	在月排行榜獲得第{n}名
 名乗り	Named Myself	报上名号	이름 짓기	報上名號
 !名前 で自分の名前を決めた	Chose a display name with !名前	用 !名前 决定了自己的名字	!名前 로 자기 이름을 정했다	用 !名前 決定了自己的名字
+# 2026-12-22 好感度の実績を増やした分・実績のタブ
+すべて	All	全部	전체	全部
+キャラ別	By Character	按角色	캐릭터별	按角色
+はじめての助手席	First Passenger	第一次坐副驾驶	첫 조수석	第一次坐副駕駛
+キャラを助手席に乗せた	Invited a character to the passenger seat	让角色坐上了副驾驶	캐릭터를 조수석에 태웠다	讓角色坐上了副駕駛
+お気に入りの一枚	Favorite Picture	最喜欢的一张	마음에 드는 한 장	最喜歡的一張
+!絵 で好きな段階の絵を選んだ	Picked a favorite stage picture with !絵	用 !絵 选了喜欢的阶段的图	!絵 로 좋아하는 단계의 그림을 골랐다	用 !絵 選了喜歡的階段的圖
+{n}人と旅した	Traveled with {n} Characters	和{n}位角色一起旅行	캐릭터 {n}명과 여행했다	和{n}位角色一起旅行
+全員と旅した	Traveled with Everyone	和所有角色一起旅行	모두와 여행했다	和所有角色一起旅行
+すべてのキャラにおみやげを渡した	Gave souvenirs to every character	给所有角色都送了伴手礼	모든 캐릭터에게 기념품을 건넸다	給所有角色都送了伴手禮
+だれかの「{q}」になった	Became someone's "{q}"	成为了某位角色的「{q}」	누군가의 「{q}」이(가) 되었다	成為了某位角色的「{q}」
+みんなのお供	Everyone's Companion	大家的旅伴	모두의 동행	大家的旅伴
+{n}人のキャラの「{q}」になった	Became the "{q}" of {n} characters	成为了{n}位角色的「{q}」	캐릭터 {n}명의 「{q}」이(가) 되었다	成為了{n}位角色的「{q}」
+{t}と仲よし	Friends with {t}	和{t}很要好	{t}와(과) 친한 사이	和{t}很要好
+{t}の親友	{t}'s Best Friend	{t}的挚友	{t}의 절친	{t}的摯友
+{t}と最高の絆	Unbreakable Bond with {t}	与{t}的最强羁绊	{t}와(과)의 최고의 인연	與{t}的最強羈絆
+{t}と好感度Lv{n}になった	Reached affection Lv{n} with {t}	与{t}的好感度达到了Lv{n}	{t}와(과) 호감도 Lv{n}이 되었다	與{t}的好感度達到了Lv{n}

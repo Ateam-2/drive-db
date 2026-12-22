@@ -11,7 +11,7 @@ const TH = [0, 0, 20, 50, 100, 170, 240, 320, 400, 500, 610, 720, 830, 960, 1090
 const affLv = (p) => { let lv = 1; while (lv < 20 && p >= TH[lv + 1]) lv++; return lv; };
 
 // 実績の一覧：[番号, 絵, 名前, 説明, 分類]
-function achDefs(tiers) {
+function achDefs(tiers, charNames = {}) {
   // 2026-12-22：37個 → 85個に増やした。番号は前からの物をそのまま使う（持っている人の記録が変わらないように）
   const D = [
     ['k1', '🚗', 'はじめの一歩', '日本一周の旅に出発した', '走る'],
@@ -91,9 +91,25 @@ function achDefs(tiers) {
     ['a6', '🚙', 'にぎやかな助手席', '3人のキャラにおみやげを渡した', '好感度'],
     ['a5', '🤝', 'みんなと顔なじみ', 'すべてのキャラと好感度Lv2以上になった', '好感度'],
     ['a7', '🫶', 'みんなと仲よし', 'すべてのキャラと好感度Lv5以上になった', '好感度'],
+    ['a11', '💺', 'はじめての助手席', 'キャラを助手席に乗せた', '好感度'],
+    ['a12', '🖼️', 'お気に入りの一枚', '!絵 で好きな段階の絵を選んだ', '好感度'],
+    ['a13', '🚙', '5人と旅した', '5人のキャラにおみやげを渡した', '好感度'],
+    ['a14', '🎪', '全員と旅した', 'すべてのキャラにおみやげを渡した', '好感度'],
+    ['a17', '🌟', '今週のお供', 'だれかの「今週のお供」になった', '好感度'],
+    ['a18', '🌟', 'みんなのお供', '3人のキャラの「今週のお供」になった', '好感度'],
     ['a8', '🎁', 'おみやげ100個', 'おみやげを合計100個渡した', '好感度'],
+    ['a15', '🎁', 'おみやげ500個', 'おみやげを合計500個渡した', '好感度'],
     ['a9', '🎁', 'おみやげ1,000個', 'おみやげを合計1,000個渡した', '好感度'],
+    ['a16', '🎁', 'おみやげ3,000個', 'おみやげを合計3,000個渡した', '好感度'],
     ['a10', '🎁', 'おみやげ5,000個', 'おみやげを合計5,000個渡した', '好感度'],
+  );
+  // キャラ別（2026-12-22）：キャラごとに Lv5・Lv10・Lv20。番号は h<キャラ><段階>（例 hreimu5）
+  for (const [c, n] of Object.entries(charNames)) D.push(
+    ['h' + c + '5', '💗', `${n}と仲よし`, `${n}と好感度Lv5になった`, 'キャラ別'],
+    ['h' + c + '10', '💞', `${n}の親友`, `${n}と好感度Lv10になった`, 'キャラ別'],
+    ['h' + c + '20', '👑', `${n}と最高の絆`, `${n}と好感度Lv20になった`, 'キャラ別'],
+  );
+  D.push(
     ['c1', '🏆', '週のチャンピオン', '週のランキングで1位になった', 'その他'],
     ['c2', '👑', '月のチャンピオン', '月のランキングで1位になった', 'その他'],
     ['n1', '📛', '名乗り', '!名前 で自分の名前を決めた', 'その他'],
@@ -103,9 +119,15 @@ function achDefs(tiers) {
 
 const ISLAND = { '北海道': 'p4', '徳島県': 'p5', '香川県': 'p5', '愛媛県': 'p5', '高知県': 'p5', '福岡県': 'p6', '佐賀県': 'p6', '長崎県': 'p6', '熊本県': 'p6', '大分県': 'p6', '宮崎県': 'p6', '鹿児島県': 'p6', '沖縄県': 'p7' };
 
-function build({ dir, st, idOf, labelOf, stops, tiers, chars, streaksOf, today }) {
+function build({ dir, st, idOf, labelOf, stops, tiers, chars, streaksOf, today, charNames, stateDir }) {
   const N = stops.length, byId = new Map();
-  const defs = achDefs(tiers);
+  const names = charNames || Object.fromEntries((chars || []).map((c) => [c, c]));
+  const defs = achDefs(tiers, names);
+  // 今週のお供になった人の記録（st.affOtomo は今週の分だけなので、毎回ためておく）
+  const otoPath = stateDir ? path.join(stateDir, 'otomo-hist.json') : null;
+  let oto = {}; try { if (otoPath && fs.existsSync(otoPath)) oto = JSON.parse(fs.readFileSync(otoPath, 'utf8')); } catch { oto = {}; }
+  { let ch2 = false; for (const [c, id] of Object.entries((st.affOtomo && st.affOtomo.m) || {})) { if (!id) continue; const a = oto[id] || (oto[id] = []); if (!a.includes(c)) { a.push(c); ch2 = true; } }
+    if (ch2 && otoPath) { try { fs.writeFileSync(otoPath, JSON.stringify(oto)); } catch { /* 書けなくても続ける */ } } }
   const tierOf = (h) => { let t = 0; while (t + 1 < tiers.length && h >= tiers[t + 1].from) t++; return t; };
   const rpick = defs.filter((d) => d[0][0] === 'r').map((d) => +d[0].slice(1));
   // 町の番号までに入った都道府県（先に作っておく）
@@ -157,7 +179,15 @@ function build({ dir, st, idOf, labelOf, stops, tiers, chars, streaksOf, today }
     add('a6', gave.length >= 3);
     add('a5', chars.length > 0 && chars.every((c) => affLv(+ap[c] || 0) >= 2));
     add('a7', chars.length > 0 && chars.every((c) => affLv(+ap[c] || 0) >= 5));
-    add('a8', gsum >= 100); add('a9', gsum >= 1000); add('a10', gsum >= 5000);
+    add('a8', gsum >= 100); add('a15', gsum >= 500); add('a9', gsum >= 1000); add('a16', gsum >= 3000); add('a10', gsum >= 5000);
+    const af = r.aff || {};
+    add('a11', !!(af.seat || af.sw || gsum > 0));
+    add('a12', !!(af.pic && Object.keys(af.pic).length));
+    add('a13', gave.length >= 5);
+    add('a14', chars.length > 0 && chars.every((c) => (+ap[c] || 0) > 0));
+    const ot = oto[r.id] || [];
+    add('a17', ot.length >= 1); add('a18', ot.length >= 3);
+    for (const c of Object.keys(names)) { const l = affLv(+ap[c] || 0); add('h' + c + '5', l >= 5); add('h' + c + '10', l >= 10); add('h' + c + '20', l >= 20); }
     add('c1', champW.has(r.id)); add('c2', champM.has(r.id));
     add('n1', !!r.nick);
     const o = { ps, ac };

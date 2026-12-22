@@ -1160,17 +1160,30 @@ function achBadges(x, mine) {
     ${got.length ? `<div class="achs">${got.map((d) => `<span class="ach${rareOf(C.get(d[0]) || 0) ? ' rare' : ''}" title="${esc(d[3])}（${achPct(C.get(d[0]) || 0)}の人が持っています）"><i>${d[1]}</i>${esc(d[2])}</span>`).join('')}</div>` : '<p class="note">まだありません。</p>'}
     <p style="margin:10px 0 0"><a class="chip" href="#ach">🏆 実績の一覧${mine ? '（まだ取っていないもの）' : ''}</a></p></section>`;
 }
+let achTab = '';
 function showAch(open) {
   const C = achCount(), mine = meId() ? new Set((BY.get(meId()) || {}).ac || []) : null;
   const groups = [...new Set(ACH().map((d) => d[4]))];
+  // 2026-12-22：分類ごとのタブ。はじめは「すべて」。開く実績が決まっていれば、その分類
+  if (open) { const d0 = ACH().find((z) => z[0] === open); if (d0) achTab = d0[4]; }
+  if (achTab && !groups.includes(achTab)) achTab = '';
+  const cnt = (g) => { const L = ACH().filter((d) => !g || d[4] === g); return mine ? `${L.filter((d) => mine.has(d[0])).length}/${L.length}` : `${L.length}`; };
   main.innerHTML = `<section class="sec"><h2>実績</h2>
     <p class="note">走った距離・通った都道府県・乗った日・ガチャ・好感度などで、自動でもらえます。数字は持っている人の数と、ドライバー全体（${num(D.length)}人）に対する割合です。まだ誰も持っていない実績は「？？？」になっています。${mine ? '<br>色が付いているのが、あなたが持っている実績です。' : ''}</p>
-    ${groups.map((g) => `<h3 class="achg">${esc(g)}</h3><div class="achl">${ACH().filter((d) => d[4] === g).map((d) => {
-      const n = C.get(d[0]) || 0, r = rareOf(n), own = mine ? mine.has(d[0]) : true;
-      if (!n) return `<div class="achc none"><i>？</i><div><b>？？？</b><small>まだ誰も持っていません</small></div></div>`;
-      return `<button type="button" class="achc${own ? '' : ' off'}${open === d[0] ? ' on' : ''}" data-a="${d[0]}"><i>${d[1]}</i><div><b>${esc(d[2])}</b><small>${esc(d[3])}</small><em>${num(n)}人・${achPct(n)}${r ? `・<span class="rr">${r}</span>` : ''}</em></div></button>`;
-    }).join('')}</div>`).join('')}
+    <div class="tabs achtabs" id="acht" role="tablist">${['', ...groups].map((g) => `<button type="button" role="tab" data-g="${esc(g)}" class="${g === achTab ? 'on' : ''}" aria-selected="${g === achTab}">${esc(g || 'すべて')}<small>${cnt(g)}</small></button>`).join('')}</div>
+    <div id="achbox"></div>
     <div id="achw"></div></section>`;
+  const card = (d) => {
+    const n = C.get(d[0]) || 0, r = rareOf(n), own = mine ? mine.has(d[0]) : true;
+    if (!n) return `<div class="achc none"><i>？</i><div><b>？？？</b><small>まだ誰も持っていません</small></div></div>`;
+    return `<button type="button" class="achc${own ? '' : ' off'}${open === d[0] ? ' on' : ''}" data-a="${d[0]}"><i>${d[1]}</i><div><b>${esc(d[2])}</b><small>${esc(d[3])}</small><em>${num(n)}人・${achPct(n)}${r ? `・<span class="rr">${r}</span>` : ''}</em></div></button>`;
+  };
+  const draw = () => {
+    const gs = achTab ? [achTab] : groups;
+    $('#achbox').innerHTML = gs.map((g) => `${achTab ? '' : `<h3 class="achg">${esc(g)} <small class="note">${cnt(g)}</small></h3>`}<div class="achl">${ACH().filter((d) => d[4] === g).map(card).join('')}</div>`).join('');
+    $('#achw').innerHTML = '';
+    $('#acht').querySelectorAll('button').forEach((b) => { const on = b.dataset.g === achTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  };
   const show = (a) => {
     const d = ACH().find((z) => z[0] === a); if (!d) return;
     const L = D.filter((x) => (x.ac || []).includes(a)).sort((p, q) => (q.km || 0) - (p.km || 0));
@@ -1178,7 +1191,9 @@ function showAch(open) {
     main.querySelectorAll('.achc').forEach((b) => b.classList.toggle('on', b.dataset.a === a));
     $('#achw').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
-  main.querySelector('.sec').addEventListener('click', (e) => { const b = e.target.closest('.achc[data-a]'); if (b) show(b.dataset.a); });
+  $('#acht').addEventListener('click', (e) => { const b = e.target.closest('button[data-g]'); if (!b) return; achTab = b.dataset.g; draw(); });
+  $('#achbox').addEventListener('click', (e) => { const b = e.target.closest('.achc[data-a]'); if (b) show(b.dataset.a); });
+  draw();
   if (open) show(open);
 }
 

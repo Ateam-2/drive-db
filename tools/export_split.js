@@ -236,7 +236,7 @@ window.CARSIM = { FREE_CARS, SC_CARS, carSVG, carFor, byKind: (k) => ALL.get(k) 
       // 日本地図（現在地）・実績・みんなのできごと
       const rk = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'ranks.js'), 'utf8'), rk);
       const route = readJson(path.join(dir, 'data', 'cache', 'japan-route.json'), null);
-      const f = require('./stream_fun').build({ dir, st, idOf: (ch) => idOfCh(cfg, ch), labelOf: (r) => r.nick || r.name, stops: route.stops, tiers: rk.window.RANKS.TIERS, chars: Object.keys(names), streaksOf: require('./stream_more').streaks, today: day });
+      const f = require('./stream_fun').build({ dir, st, idOf: (ch) => idOfCh(cfg, ch), labelOf: (r) => r.nick || r.name, stops: route.stops, tiers: rk.window.RANKS.TIERS, chars: Object.keys(names), charNames: Object.fromEntries(Object.entries(names).map(([k, v]) => [k, v.n])), stateDir: STATE, streaksOf: require('./stream_more').streaks, today: day });
       for (const [i, o] of f.byId) byId.set(i, { ...(byId.get(i) || {}), ...o });
       Object.assign(more, f.meta);
     } catch (e) { log('日本地図・実績・できごとを作れませんでした: ' + (e && e.stack || e)); }
