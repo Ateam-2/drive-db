@@ -88,7 +88,7 @@
   // 期間が終わっても、持っている飾りはずっと使える。新しく出るのと、かけらでの交換は期間中だけ
   const SEASONS = {
     winter: { n: '冬限定', icon: '❄', from: '12-01', to: '02-28' },
-    newyear: { n: 'お正月限定', icon: '🎍', from: '12-26', to: '01-15' },
+    newyear: { n: 'お正月限定', icon: '🎍', from: '12-26', to: '01-15', debut: '2026-12-26' }, // debut：初登場の日。それまでは図鑑・持ち物・サイトに出さない（2026-12-22）
     // 2026-12-21：日本一周を完走した人だけの飾り。ガチャでは出ない・かけらでも交換できない（ゴールしたときに自動でもらえる）
     goal: { n: '日本一周記念', en: 'Finisher only', icon: '🗼', never: true },
   };
@@ -135,6 +135,9 @@
   const mdNow = (t = Date.now()) => { const d = new Date(t + 9 * 3600e3); return String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); };
   const inSeason = (key, t) => { const S = SEASONS[key]; if (!S || S.never) return false; const m = mdNow(t); return S.from <= S.to ? m >= S.from && m <= S.to : m >= S.from || m <= S.to; };
   const available = (x, t) => !x.season || inSeason(x.season, t); // 今ガチャで出る・交換できるか
+  // 2026-12-22：図鑑・持ち物の数・データベースサイトに出すか。期間に debut（初登場の日 YYYY-MM-DD）があれば、その日まではかくす（持っている人には出す）
+  const ymdNow = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
+  const shown = (x, t) => { const S = x && x.season ? SEASONS[x.season] : null; return !S || !S.debut || ymdNow(t) >= S.debut; };
   const seasonOf = (x) => (x && x.season ? SEASONS[x.season] : null);
   const activeSeasons = (t) => Object.keys(SEASONS).filter((k) => inSeason(k, t));
   // 1回引く（rand は 0〜1 の乱数）
@@ -154,5 +157,9 @@
   }
   function slotOf(word) { const k = nk(word); for (const [s, ws] of Object.entries(SLOT_WORDS)) if (ws.some((w) => nk(w) === k)) return s; return null; }
   const GOAL_ITEMS = ITEMS.filter((x) => x.season === 'goal');
-  window.GACHA = { GOAL_ITEMS, COST, SHARD, RATE, KIND, KIND_EN, ITEMS, BY_ID, BY_RAR, TOTAL: ITEMS.length, draw, findByName, slotOf, SEASONS, PICKUP, inSeason, available, seasonOf, activeSeasons };
+  // 2026-12-22：データベースサイト（このファイルの写しを lib/gacha.js として使う）では、初登場前の飾りを一覧から外す。
+  // 配信の画面（localhost）とノートPCの書き出し（location なし）では全部のまま。BY_ID は全部入りなので、持っている飾りの名前は引ける
+  const ON_SITE = typeof location !== 'undefined' && !!location.hostname && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const LIST = ON_SITE ? ITEMS.filter((x) => shown(x)) : ITEMS;
+  window.GACHA = { shown, GOAL_ITEMS, COST, SHARD, RATE, KIND, KIND_EN, ITEMS: LIST, ALL_ITEMS: ITEMS, BY_ID, BY_RAR, TOTAL: LIST.length, draw, findByName, slotOf, SEASONS, PICKUP, inSeason, available, seasonOf, activeSeasons };
 })();
