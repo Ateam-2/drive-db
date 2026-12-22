@@ -709,26 +709,51 @@ function bindArrivals(S) {
   });
 }
 
-// ---------- 好感度の絵（本人だけ。開放した段階まで） ----------
+// ---------- 好感度の絵（本人だけ。開放した段階まで。1段階に代表の1枚） ----------
+// 2026-12-22：差分を全部見せるのをやめて、段階ごとに1枚（meta.affRep：となりの段階と似ない絵を選んだもの。なければ番号のいちばん小さい絵）。残りの差分は配信でのお楽しみ
 let galChar = null, galLv = 1;
+const GAL_COL = { reimu: ['#d7263d', '#ffd1d8'], marisa: ['#d9a400', '#fff0b8'], sakuya: ['#5f83c4', '#dfe8fb'], remilia: ['#a01d48', '#e9c8ff'], youmu: ['#3a9a6a', '#dcf5e8'], cirno: ['#2aa3dc', '#d6f2ff'], flandre: ['#e0393e', '#ffe27a'], sanae: ['#2e9a73', '#cfe9ff'], suwako: ['#c99a1a', '#e2d2ff'], tenshi: ['#3b86dc', '#ffd2c6'], shinki: ['#b8336a', '#d9ccff'] };
+const galRep = (a) => (a || []).slice().sort((x, y) => (+x || 0) - (+y || 0) || String(x).localeCompare(String(y)))[0];
+const galSrc = (c, l, imgs) => { const p = ((M.affRep || {})[c] || {})[l], n = p != null && (imgs[l] || []).includes(String(p)) ? String(p) : galRep(imgs[l]); return n == null ? '' : `/api/aff-img?c=${encodeURIComponent(c)}&lv=${l}&n=${encodeURIComponent(n)}`; };
 function galleryHtml(S) {
   return `<div class="tabs" id="gc">${Object.keys(CH).map((c) => `<button type="button" data-c="${c}" class="${c === galChar ? 'on' : ''}">${esc(CH[c])}</button>`).join('')}</div><div id="gv"></div>`;
 }
-function drawGallery(S) {
+function drawGallery(S, dir = 0) {
   const el = $('#gv'); if (!el) return;
   if (!galChar) { el.innerHTML = '<p class="note">キャラを選ぶと、開放した段階の絵が見られます。</p>'; return; }
   const p = (S.a || {})[galChar] || 0, lv = affLv(p), imgs = (M.affImg || {})[galChar] || {};
-  if (galLv > lv) galLv = lv;
-  const meta = (M.chars || []).find((m) => m.k === galChar);
-  el.innerHTML = `<p class="note">${esc(CH[galChar])}の好感度は Lv${lv}（${num(p)}個）。Lv${lv}までの絵が見られます。</p>
-    <div class="lvs" id="gl">${Array.from({ length: 20 }, (_, i) => i + 1).map((l) => l <= lv ? `<button type="button" data-l="${l}" class="${l === galLv ? 'on' : ''}">Lv${l}</button>` : `<button type="button" disabled title="まだ開放していません">🔒</button>`).join('')}</div>
-    <h3 style="margin:12px 0 6px">Lv${galLv}${meta && meta.titles[galLv - 1] ? `「${esc(meta.titles[galLv - 1])}」` : ''}</h3>
-    <div class="gal">${(imgs[galLv] || []).map((n) => `<img alt="${esc(CH[galChar])} Lv${galLv}" loading="lazy" src="/api/aff-img?c=${galChar}&lv=${galLv}&n=${encodeURIComponent(n)}">`).join('') || '<p class="note">この段階の絵はありません。</p>'}</div>`;
-  $('#gl').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (!b) return; galLv = +b.dataset.l; drawGallery(S); });
+  if (galLv > lv) galLv = lv; if (galLv < 1) galLv = 1;
+  const meta = (M.chars || []).find((m) => m.k === galChar), tt = (l) => (meta && meta.titles[l - 1]) || '';
+  const [c1, c2] = GAL_COL[galChar] || ['#8a5a44', '#f4e2d6'], src = galSrc(galChar, galLv, imgs);
+  const nx = lv < 20 ? TH[lv + 1] - p : 0, pr = lv < 20 ? ((p - TH[lv]) / (TH[lv + 1] - TH[lv])) * 100 : 100;
+  el.innerHTML = `<div class="gx" style="--c1:${c1};--c2:${c2}">
+    <div class="gx-stage" id="gxs" tabindex="0" aria-label="${esc(CH[galChar])}の絵。左右のキーで段階を変えられます">
+      <div class="gx-fig">${src ? `<img class="gx-img${dir ? (dir > 0 ? ' in-r' : ' in-l') : ' in'}" alt="${esc(CH[galChar])} Lv${galLv}${tt(galLv) ? '「' + esc(tt(galLv)) + '」' : ''}" src="${src}">` : '<p class="note">この段階の絵はありません。</p>'}</div>
+      <div class="gx-info">
+        <div class="gx-name">${esc((meta && meta.full) || CH[galChar])}</div>
+        <div class="gx-lv"><small>Lv</small>${galLv}<span>/ 20</span></div>
+        ${tt(galLv) ? `<div class="gx-title">「${esc(tt(galLv))}」</div>` : ''}
+        <div class="gx-prog"><div><b>好感度 Lv${lv}</b><span>${num(p)}個</span></div><div class="gx-bar"><i style="width:${pct(pr)}"></i></div>
+          <small>${lv < 20 ? `次の絵（Lv${lv + 1}）まで、おみやげあと ${num(nx)} 個` : 'すべての絵を開放しました'}</small></div>
+        <div class="gx-nav"><button type="button" data-d="-1" aria-label="前の段階"${galLv <= 1 ? ' disabled' : ''}>‹</button><button type="button" data-d="1" aria-label="次の段階"${galLv >= lv ? ' disabled' : ''}>›</button></div>
+      </div>
+    </div>
+    <ol class="gx-strip" id="gxl">${Array.from({ length: 20 }, (_, i) => i + 1).map((l) => {
+      if (l > lv) return `<li class="lock"><span class="gx-q" aria-hidden="true"></span><b>Lv${l}</b><small>${l === lv + 1 ? `あと${num(TH[l] - p)}個` : `${num(TH[l])}個`}</small></li>`;
+      const s = galSrc(galChar, l, imgs);
+      return `<li><button type="button" data-l="${l}" class="${l === galLv ? 'on' : ''}" aria-label="Lv${l}${tt(l) ? '「' + esc(tt(l)) + '」' : ''}">${s ? `<img alt="" loading="lazy" src="${s}">` : ''}<b>Lv${l}</b></button></li>`;
+    }).join('')}</ol>
+    <p class="note">段階ごとに代表の1枚を見られます。ほかの表情や姿は、配信の助手席でのお楽しみです。</p>
+  </div>`;
+  const go = (l, d) => { if (l < 1 || l > lv || l === galLv) return; galLv = l; drawGallery(S, d); const z = $('#gxs'); if (z) z.focus({ preventScroll: true }); };
+  $('#gxl').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) go(+b.dataset.l, +b.dataset.l > galLv ? 1 : -1); });
+  el.querySelector('.gx-nav').addEventListener('click', (e) => { const b = e.target.closest('button[data-d]'); if (b) go(galLv + +b.dataset.d, +b.dataset.d); });
+  $('#gxs').addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(galLv + 1, 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(galLv - 1, -1); } });
+  const on = $('#gxl .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 function bindGallery(S) {
   const t = $('#gc'); if (!t) return;
-  // はじめは、いちばん仲良しのキャラ（助手席のキャラがいればそのキャラ）
+  // はじめは、いちばん仲良しのキャラ（助手席のキャラがいればそのキャラ）。段階は今のレベル
   if (!galChar) { const best = Object.entries(S.a || {}).sort((x, y) => y[1] - x[1])[0]; galChar = (S.st && CH[S.st] ? S.st : best ? best[0] : Object.keys(CH)[0]); galLv = affLv(((S.a || {})[galChar]) || 0); t.querySelectorAll('button').forEach((y) => y.classList.toggle('on', y.dataset.c === galChar)); }
   t.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; galChar = b.dataset.c; galLv = affLv(((S.a || {})[galChar]) || 0); t.querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === b)); drawGallery(S); });
   drawGallery(S);

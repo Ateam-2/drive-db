@@ -1,7 +1,8 @@
-// GET /api/aff-img?c=reimu&lv=6&n=2：好感度の絵（2026-12-20）
+// GET /api/aff-img?c=reimu&lv=6&n=1：好感度の絵（2026-12-20。12/22から段階ごとに代表の1枚だけ）
 // ログインして連携した本人が、そのキャラの好感度でその段階まで開放しているときだけ返す。
 import { json, readSession } from '../_lib/util.js';
 import { ensureImgTable } from './admin/img.js';
+import { AFF_REP } from '../_lib/aff_rep.js';
 
 const TH = [0, 0, 20, 50, 100, 170, 240, 320, 400, 500, 610, 720, 830, 960, 1090, 1230, 1370, 1520, 1670, 1830, 2000];
 const lvOf = (p) => { let lv = 1; while (lv < 20 && p >= TH[lv + 1]) lv++; return lv; };
@@ -20,6 +21,12 @@ export async function onRequestGet({ request, env }) {
   // 好感度 Lv1 は誰でも（まだ渡していないキャラも、最初の絵は見られる）
   if (lv > 1 && (!(pts > 0) || lvOf(pts) < lv)) return json({ error: 'locked' }, 403);
   await ensureImgTable(env.DB);
+  // 2026-12-22：見せるのは段階ごとに代表の1枚（_lib/aff_rep.js。となりの段階と似ない絵）だけ。ほかの差分は配信でのお楽しみ
+  const ns = await env.DB.prepare('SELECT n FROM aff_img WHERE c = ?1 AND lv = ?2').bind(c, lv).all();
+  const have = (ns.results || []).map((x) => String(x.n)).sort((x, y) => (+x || 0) - (+y || 0) || x.localeCompare(y));
+  const pick = AFF_REP[c] && AFF_REP[c][lv];
+  const rep = pick && have.includes(String(pick)) ? String(pick) : have[0];
+  if (rep !== n) return json({ error: 'not found' }, 404);
   const img = await env.DB.prepare('SELECT data FROM aff_img WHERE c = ?1 AND lv = ?2 AND n = ?3').bind(c, lv, n).first();
   if (!img) return json({ error: 'not found' }, 404);
   const d = img.data;

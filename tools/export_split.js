@@ -374,9 +374,17 @@ function sendPublic(cfg, src, out, ex) {
   // 念のため：全員分の drivers.json がリポジトリに入っていたら送らない
   const tracked = git(repo, 'ls-files');
   if (/(^|\/)drivers\.json$/m.test(tracked)) throw new Error('リポジトリに drivers.json が入っています。本人用データが公開されるので送るのをやめました。');
-  git(repo, 'add', 'public/data', 'public/lib', 'public/img');
+  // 2026-12-22：データだけでなく、ノートPCで直した画面（public）・道具（tools・docs）・サーバーの処理（functions）も一緒に送る。
+  // 本人用データや合言葉は .gitignore で外れているが、念のため、入れる前にもう一度たしかめる
+  git(repo, 'add', 'public', 'tools', 'docs', 'functions');
+  const staged = git(repo, 'diff', '--cached', '--name-only');
+  if (/(^|\/)(drivers\.json|config\.json|\.dev\.vars)$|(^|\/)(state|members|node_modules)\//m.test(staged) || /\.private\.json$/m.test(staged)) {
+    git(repo, 'reset', '-q');
+    throw new Error('送ってはいけないファイル（本人用データ・設定）が入りそうだったので、送るのをやめました:\n' + staged);
+  }
   try { git(repo, 'diff', '--cached', '--quiet'); log('公開用: 変更なし'); return; } catch { /* 変更あり */ }
-  git(repo, 'commit', '-q', '-m', `データ更新 ${new Date().toISOString().slice(0, 16)}`);
+  const code = staged.split(/\r?\n/).some((f) => f && !/^public\/(data|lib|img)\//.test(f));
+  git(repo, 'commit', '-q', '-m', `${code ? 'サイト・データ更新' : 'データ更新'} ${new Date().toISOString().slice(0, 16)}`);
   try { git(repo, 'push', '-q'); } catch {
     git(repo, 'pull', '-q', '--rebase', '--autostash');
     git(repo, 'push', '-q');

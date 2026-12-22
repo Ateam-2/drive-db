@@ -211,6 +211,8 @@ function build({ dir, st, labelOf, idOf, today, gachaItems, totalKm, todayKm }) 
     for (const [lv, a] of Object.entries(L)) if (Array.isArray(a) && a.length) affImg[c][lv] = a.map((x) => String(x[0]));
   }
   out.meta.affImg = affImg;
+  // 段階ごとに見せる代表の1枚（となりの段階と似ないように選んだもの。tools/aff_rep.json）
+  out.meta.affRep = readJson(path.join(__dirname, 'aff_rep.json'), {});
   return out;
 }
 
