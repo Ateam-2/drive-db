@@ -572,3 +572,84 @@ GA.label = (k, text = 'こよみ') => {
 };
 }
 })();
+
+// ==== 2026-12-26：お正月限定のURレア2種（元日 2027-01-01 から出る。一覧は gacha.js、初登場の日は gacha.js の DEBUT） ====
+(function () {
+'use strict';
+const GA = window.GACHA_ART; if (!GA) return;
+const SH = GA.SH;
+const O = 'stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"';
+const both = (s) => `<g ${O}>${s}</g>${s}`;
+const spark = (x, y, s = 1, c = '#fff', o = 1) => `<path opacity="${o}" d="M${x} ${y - 5 * s} Q${x + s} ${y - s} ${x + 5 * s} ${y} Q${x + s} ${y + s} ${x} ${y + 5 * s} Q${x - s} ${y + s} ${x - 5 * s} ${y} Q${x - s} ${y - s} ${x} ${y - 5 * s}Z" fill="${c}"/>`;
+const rng = (seed) => { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+const flowSVG = (inner, dur = 2.8) => `<div class="tflow" style="--fd:${dur}s"><svg width="140" height="450" viewBox="0 -150 140 450">${[-150, 0, 150].map((o) => `<g transform="translate(0,${o})">${inner}</g>`).join('')}</svg></div>`;
+const pts = (shape, n, seed = 3, spread = 30, sz = 1) => { const r = rng(seed); let out = ''; for (let i = 0; i < n; i++) { const y = (i + r() * .6) / n * 150, x = 70 + (r() - .5) * (spread + 30), s = sz * (1.2 - r() * .4); out += SH[shape](+x.toFixed(1), +y.toFixed(1), s, Math.round(r() * 360), 1, i); } return out; };
+const orbit = (n, r, f) => [...Array(n)].map((_, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; return f(110 + Math.cos(a) * r, 110 + Math.sin(a) * r * .95, i); }).join('');
+const GOLD = '#f2c230', DGOLD = '#b8860b', RED = '#d8283a';
+
+// ---- 粒の形（名前がぶつからないように ur_ を付ける） ----
+Object.assign(SH, {
+  ur_koban: (x, y, s, r, o, i) => `<g transform="translate(${x},${y}) rotate(${(r % 40) - 20}) scale(${s})" opacity="${o}"><ellipse rx="5.4" ry="8" fill="${GOLD}" stroke="#fff" stroke-width="2.2" paint-order="stroke"/><ellipse rx="5.4" ry="8" fill="none" stroke="${DGOLD}" stroke-width="1"/><path d="M-3 -4 H3 M-3 -1.4 H3 M-3 1.2 H3 M-3 3.8 H3" stroke="${DGOLD}" stroke-width=".7"/>${i % 2 ? spark(5, -7, .45) : ''}</g>`,
+  ur_kumo: (x, y, s, r, o, i) => `<g transform="translate(${x},${y}) scale(${s * (i % 2 ? -1 : 1)},${s})" opacity="${o}">${both(`<path d="M-14 4 Q-16 -3 -9 -3 Q-8 -9 -1 -8 Q3 -12 8 -7 Q15 -7 14 0 Q16 4 11 5 Z" fill="#fff4c8" stroke="${DGOLD}" stroke-width="1"/>`)}<path d="M-8 1 Q-2 -2 4 1 Q8 3 11 1" stroke="${GOLD}" stroke-width="1.2" fill="none"/></g>`,
+  // 七福神の光の玉（7色）
+  ur_fuku: (x, y, s, r, o, i) => { const c = ['#ff5a6a', '#ffa53a', '#ffe14d', '#6ad07a', '#4ab4ff', '#7a7aff', '#c87aff'][i % 7]; return `<g transform="translate(${x},${y}) scale(${s})" opacity="${o}"><circle r="8" fill="${c}" opacity=".35"/><circle r="5.2" fill="${c}" stroke="#fff" stroke-width="1.8"/><circle cx="-1.6" cy="-1.8" r="1.6" fill="#fff" opacity=".85"/></g>`; },
+  // 初日の光の筋
+  ur_hikari: (x, y, s, r, o, i) => `<g transform="translate(${x},${y}) scale(${s})" opacity="${o}"><path d="M0 -14 L2.2 0 L0 14 L-2.2 0Z" fill="${i % 2 ? '#ffe9a0' : '#ffb04a'}" stroke="#fff" stroke-width="1" paint-order="stroke"/>${spark(0, 0, .6, '#fff')}</g>`,
+});
+
+// ---- オーラ（URの下に敷く光。ガチャの一覧には出ない） ----
+const waves = (c, n = 3) => [...Array(n)].map((_, k) => `<ellipse cx="110" cy="110" rx="${58 + k * 16}" ry="${54 + k * 15}" fill="none" stroke="${c}" stroke-width="${2.6 - k * .6}" opacity="${.8 - k * .22}"/>`).join('');
+const sunrise = () => `<g opacity=".95">${[...Array(13)].map((_, k) => { const a = (-180 + k * 15) * Math.PI / 180; return `<path d="M110 150 L${(110 + Math.cos(a - .05) * 100).toFixed(1)} ${(150 + Math.sin(a - .05) * 100).toFixed(1)} L${(110 + Math.cos(a + .05) * 100).toFixed(1)} ${(150 + Math.sin(a + .05) * 100).toFixed(1)}Z" fill="#ffd27a" opacity=".45"/>`; }).join('')}<path d="M62 150 A48 48 0 0 1 158 150Z" fill="#ff7a3a" opacity=".55"/><path d="M76 150 A34 34 0 0 1 144 150Z" fill="#ff5a2a" opacity=".75"/></g>`;
+Object.assign(GA.AURA, {
+  ur_takara: { n: '宝船の金の海', s: 'rgba(255,196,70,.8)', p: () => waves('#f2c230', 3) + waves('#fff3c0', 2) + spark(110, 26, 1.2, '#fff') + spark(40, 120, .8, '#ffe9a0') + spark(182, 104, .9, '#fff') },
+  ur_hinode: { n: '初日の出', s: 'rgba(255,140,60,.8)', p: () => sunrise() + SH.ur_kumo(46, 96, 1.2, 0, 1, 0) + SH.ur_kumo(176, 88, 1.1, 0, 1, 1) + SH.ur_kumo(160, 168, .9, 0, 1, 0) + SH.ur_kumo(58, 172, .85, 0, 1, 1) + spark(110, 40, 1.2, '#fff') + spark(70, 56, .7, '#ffe9a0') + spark(152, 52, .8, '#fff') },
+});
+
+// ---- UR①：七福神の宝船（村紗水蜜）。屋根に大きな宝船、まわりを小判と七福神の光がめぐる、しっぽは波と小判 ----
+const ship = () => `<svg class="roof" width="96" height="76" viewBox="0 0 92 72" style="left:-6px;top:-34px">
+${both(`<path d="M44 4 V50" stroke="#6a3a1a" stroke-width="3"/>`)}
+${both(`<path d="M20 8 H68 Q73 27 68 44 H20 Q15 27 20 8Z" fill="#fff8e8" stroke="#c8202e" stroke-width="1.4"/>`)}
+<path d="M20 16 H68 M20 37 H68" stroke="#e8c060" stroke-width="2"/>
+<circle cx="44" cy="26.5" r="9" fill="${RED}" stroke="${GOLD}" stroke-width="1.6"/><text x="44" y="31" font-size="12" font-weight="900" fill="#fff3b0" text-anchor="middle" font-family="serif">宝</text>
+${both(`<path d="M4 46 H88 L80 62 Q46 71 12 62Z" fill="#c8202e" stroke="#7a1010" stroke-width="1.4"/>`)}
+<path d="M8 52 H84" stroke="${GOLD}" stroke-width="2.4"/><path d="M13 58 H79" stroke="#7a1010" stroke-width="1" opacity=".6"/>
+${both(`<path d="M82 46 Q93 37 90 28 Q86 35 79 40Z" fill="${GOLD}" stroke="${DGOLD}" stroke-width="1"/>`)}
+${both(`<path d="M10 46 Q2 40 4 32 Q8 38 13 41Z" fill="${GOLD}" stroke="${DGOLD}" stroke-width="1"/>`)}
+${SH.ur_koban(26, 44, .7, 10, 1, 0)}${SH.ur_koban(62, 44, .7, -10, 1, 1)}${SH.ur_koban(44, 43, .62, 0, 1, 2)}
+${spark(12, 14, .8, '#ffe9a0')}${spark(78, 8, .7, '#fff')}${spark(86, 22, .5, '#fff')}</svg>`;
+const wave = (y, c, w) => `<path d="M30 ${y} q10 -10 20 0 q10 10 20 0 q10 -10 20 0 q10 10 20 0" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+GA.UR.takarabune7 = {
+  aura: 'ur_takara',
+  roof: ship,
+  under: () => `<svg class="aurap orb" width="220" height="220" viewBox="0 0 220 220" style="z-index:4">${orbit(7, 86, (x, y, i) => SH.ur_koban(x, y, 1.05, i * 30, 1, i))}${orbit(7, 62, (x, y, i) => SH.ur_fuku(x, y, .9, 0, 1, (i + 3) % 7))}</svg>`,
+  tail: () => flowSVG([0, 50, 100].map((y) => `<g transform="translate(0,${y})">${wave(10, '#fff', 6)}${wave(10, '#3a8ad0', 3)}${wave(32, '#fff', 5)}${wave(32, '#6ab4e0', 2.4)}</g>`).join('') + pts('ur_koban', 8, 731, 40, .9), 2.6),
+};
+
+// ---- UR②：初日の出と龍神。屋根に燃える宝珠、そのまわりを龍がうねりながら追いかける、しっぽは初日の光と金の雲 ----
+const DG = '#2fa58a', DGD = '#17604f', BELLY = '#ffe39a';
+const pearl = () => `<svg class="roof" width="70" height="60" viewBox="0 0 70 60" style="left:8px;top:-14px">
+${SH.ur_kumo(17, 48, 1.05, 0, 1, 0)}${SH.ur_kumo(53, 49, 1, 0, 1, 1)}
+${both(`<path d="M35 6 C 40 14, 48 16, 47 26 C 52 22, 52 16, 50 12 C 58 20, 56 34, 46 40 H24 C 14 34, 12 20, 20 12 C 18 16, 18 22, 23 26 C 22 16, 30 14, 35 6Z" fill="#ffb04a" stroke="#e0701a" stroke-width="1.2"/>`)}
+<path d="M35 14 C 38 20, 43 22, 42 30 H28 C 27 22, 32 20, 35 14Z" fill="#ffe14d" opacity=".9"/>
+${both(`<circle cx="35" cy="34" r="11" fill="#fff6d0" stroke="${GOLD}" stroke-width="2"/>`)}
+<circle cx="35" cy="34" r="7.5" fill="#ffe9a0" opacity=".8"/><circle cx="31" cy="30" r="3.2" fill="#fff"/>
+${spark(8, 20, .8, '#ffe9a0')}${spark(62, 14, .7, '#fff')}${spark(58, 34, .5, '#fff')}</svg>`;
+// 龍の体：輪の上をうねりながら回る（頭から尾まで約3/4周）
+const dragonRing = () => {
+  const N = 64, R = 84, pts2 = [];
+  for (let i = 0; i <= N; i++) { const t = i / N, a = -Math.PI / 2 + t * Math.PI * 1.5, rr = R + Math.sin(t * Math.PI * 5) * 4.5; pts2.push([110 + Math.cos(a) * rr, 110 + Math.sin(a) * rr * .95]); }
+  const d = 'M' + pts2.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' L');
+  const [hx, hy] = pts2[N], [px, py] = pts2[N - 2], ang = Math.atan2(hy - py, hx - px) * 180 / Math.PI;
+  const [tx, ty] = pts2[0];
+  return `<path d="${d}" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${DG}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${BELLY}" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>`
+    + `<g transform="translate(${tx.toFixed(1)},${ty.toFixed(1)}) rotate(-90) scale(1.3)">${both(`<path d="M0 0 L-12 -7 L-8 0 L-12 7Z" fill="#ff8a4a" stroke="#c8501a" stroke-width="1"/>`)}</g>`
+    + `<g transform="translate(${hx.toFixed(1)},${hy.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(1.7)">${both(`<path d="M-6 -7 C 2 -10, 12 -6, 14 0 C 12 6, 2 9, -6 7Z" fill="${DG}" stroke="${DGD}" stroke-width="1.2"/>`)}<path d="M2 -8 L-2 -16 M6 -7 L6 -15" stroke="#ffd27a" stroke-width="2.4" stroke-linecap="round"/><circle cx="6" cy="-2.4" r="1.8" fill="#fff"/><circle cx="6.5" cy="-2.2" r="1" fill="#3a1a1a"/><path d="M14 2 C 20 4, 22 9, 18 13" stroke="#ffe39a" stroke-width="1.2" fill="none"/></g>`
+;
+};
+GA.UR.hatsuryu = {
+  aura: 'ur_hinode',
+  roof: pearl,
+  under: () => `<svg class="aurap orb" width="220" height="220" viewBox="0 0 220 220" style="z-index:4">${dragonRing()}</svg>`,
+  tail: () => flowSVG(pts('ur_hikari', 10, 741, 44, 1.1) + pts('ur_kumo', 5, 743, 40, .85) + [50, 90].map((x, i) => `<path d="M${x} 0 V150" stroke="${i ? '#ffe9a0' : '#ffb04a'}" stroke-width="${3 - i}" opacity=".55"/>`).join(''), 2.4),
+};
+})();

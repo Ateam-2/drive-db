@@ -241,12 +241,18 @@
     ['frame', 'shichifuku', 'R', '七福神', 'Seven Lucky Gods', '', 'newyear'],
     ['frame', 'hitsuji', 'R', '未年の年賀状', 'Year of the Sheep', '', 'newyear'],
     ['frame', 'hinode', 'R', '初日の出', 'First Sunrise', '', 'newyear'],
+    // 2026-12-26：お正月限定のURレア2種。元日（2027-01-01）から出る（下の DEBUT）。絵は gacha_winter.js の最後
+    ['ur', 'takarabune7', 'UR', '七福神の宝船', 'Seven Lucky Gods Ship', '村紗水蜜', 'newyear'],
+    ['ur', 'hatsuryu', 'UR', '初日の出と龍神', 'Dragon of the First Sunrise', '', 'newyear'],
     // 2026-12-21：日本一周を完走した人だけ（絵は gacha_winter.js の最後）
     ['roof', 'tower', 'SR', '東京タワー', 'Tokyo Tower', '', 'goal'],
     ['aura', 'goalfete', 'SR', '完走の紙吹雪', 'Finish Confetti', '', 'goal'],
     ['frame', 'hall', 'SR', '殿堂入りの札', 'Hall of Fame Tag', '', 'goal'],
   ];
   const ITEMS = L.concat(W).map(([kind, key, rar, n, en, src, season]) => ({ id: kind + ':' + key, kind, key, rar, n, en, src: src || '', season: season || '' }));
+  // 2026-12-26：飾りごとの初登場の日（期間の debut より後に出すもの）。この日までは図鑑・持ち物・サイトに出さず、ガチャでも出ない
+  const DEBUT = { 'ur:takarabune7': '2027-01-01', 'ur:hatsuryu': '2027-01-01' };
+  ITEMS.forEach((x) => { if (DEBUT[x.id]) x.debut = DEBUT[x.id]; });
   // 2026-12-05：名前を短くした（画面の図鑑で読みやすいように）。前の名前は on / oen に残して、探すときに使う
   const SHORT = {"roof:ribbon": ["紅白リボン", "Shrine Bow"], "roof:hat": ["魔女帽子", "Witch Hat"], "roof:bunny": ["うさ耳", "Bunny Ears"], "roof:cat": ["猫耳", "Cat Ears"], "roof:ghost": ["半霊", "Half Ghost"], "roof:bat": ["コウモリ羽", "Bat Wings"], "roof:sakura": ["桜かんむり", "Sakura Crown"], "roof:maidcap": ["カチューシャ", "Maid Band"], "roof:frog": ["カエル髪飾り", "Frog Clips"], "roof:suwa": ["目玉帽子", "Eyeball Hat"], "roof:kasa": ["からかさ", "Kasa Ghost"], "roof:flame": ["不死鳥の羽", "Phoenix"], "roof:peach": ["桃の髪飾り", "Peach Clip"], "roof:horns": ["鬼の角", "Oni Horns"], "roof:koishi": ["閉じた目", "Closed Eye"], "roof:muff": ["ヘッドホン", "Headphones"], "roof:tokin": ["ときん", "Tokin"], "roof:mystia": ["小鳥の羽耳", "Bird Ears"], "roof:kyuuri": ["きゅうり", "Cucumber"], "roof:carrot": ["にんじん", "Carrot"], "roof:moon": ["月飾り", "Moon Charm"], "roof:parasol": ["日傘", "Parasol"], "roof:dog": ["たれ犬耳", "Dog Ears"], "roof:hina": ["大リボン", "Big Ribbon"], "roof:bamboo": ["竹と月", "Bamboo Moon"], "roof:shield": ["もみじの盾", "Leaf Shield"], "roof:sunflower": ["ひまわり", "Sunflower"], "roof:hagoromo": ["羽衣", "Hagoromo"], "roof:mouse": ["ねずみ耳", "Mouse Ears"], "roof:crow": ["カラス羽", "Crow Wings"], "roof:satori": ["第三の目", "Third Eye"], "roof:pagoda": ["宝塔", "Pagoda"], "roof:snowman": ["氷精だるま", "Snow Fairy"], "roof:winterhat": ["冬帽子", "Winter Hat"], "roof:teacup": ["紅茶", "Black Tea"], "roof:onbashira": ["御柱門松", "Kadomatsu"], "tail:petal": ["桜の花びら", "Petals"], "tail:steam": ["コーヒー湯気", "Coffee Steam"], "tail:shoot": ["流れ星", "Meteors"], "tail:crescent": ["三日月", "Moons"], "tail:ribbon": ["リボン", "Ribbons"], "tail:paw": ["猫の足あと", "Paw Prints"], "tail:snowball": ["もみじ雪玉", "Snowballs"], "tail:mikan": ["冬眠みかん", "Mikan"], "tail:botan": ["桜ぼたん雪", "Sakura Snow"], "tail:yakiimo": ["焼きいも", "Yakiimo"], "tail:muffler": ["白黒マフラー", "Scarf"], "tail:tsubaki": ["寒椿", "Camellias"], "aura:red": ["紅魔館の紅", "Scarlet"], "aura:koyo": ["紅葉", "Autumn"], "aura:himawari": ["ひまわり色", "Sunny Yellow"], "aura:night": ["夜空の紫", "Night Purple"], "aura:yinyang": ["陰陽", "Yin-Yang"], "aura:cloud": ["天界の雲", "Heaven Cloud"], "aura:silver": ["星屑の銀", "Silver Dust"], "aura:ginsekai": ["銀世界", "Snowscape"], "frame:gingham": ["ギンガム", "Gingham"], "frame:chalk": ["カフェの黒板", "Chalkboard"], "frame:momiji": ["紅葉の枠", "Maple Tag"], "frame:asanoha": ["麻の葉", "Asanoha"], "frame:yagasuri": ["矢絣", "Yagasuri"], "frame:yinyang": ["陰陽の枠", "Yin-Yang Tag"], "frame:rainbow": ["虹の枠", "Rainbow Tag"], "frame:kotatsu": ["こたつ布団", "Kotatsu"], "frame:mizuhiki": ["紅白水引", "Mizuhiki"], "ur:goldyy": ["金の陰陽玉", "Gold Yin-Yang"], "ur:hakkero": ["八卦炉ビーム", "Hakkero Beam"], "ur:sakurafull": ["桜吹雪", "Sakura Storm"], "ur:danmakuring": ["弾幕リング", "Danmaku Ring"], "ur:blizzard": ["ブリザード", "Blizzard"]};
   for (const x of ITEMS) { const t = SHORT[x.id]; if (t) { x.on = x.n; x.oen = x.en; x.n = t[0]; x.en = t[1]; } }
@@ -255,10 +261,10 @@
   // 日本時間の「月-日」で期間を判定（年をまたぐ期間にも対応）
   const mdNow = (t = Date.now()) => { const d = new Date(t + 9 * 3600e3); return String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); };
   const inSeason = (key, t) => { const S = SEASONS[key]; if (!S || S.never) return false; const m = mdNow(t); return S.from <= S.to ? m >= S.from && m <= S.to : m >= S.from || m <= S.to; };
-  const available = (x, t) => !x.season || inSeason(x.season, t); // 今ガチャで出る・交換できるか
+  const available = (x, t) => (!x.season || inSeason(x.season, t)) && shown(x, t); // 今ガチャで出る・交換できるか（2026-12-26：初登場前は出さない）
   // 2026-12-22：図鑑・持ち物の数・データベースサイトに出すか。期間に debut（初登場の日 YYYY-MM-DD）があれば、その日まではかくす（持っている人には出す）
   const ymdNow = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
-  const shown = (x, t) => { const S = x && x.season ? SEASONS[x.season] : null; return !S || !S.debut || ymdNow(t) >= S.debut; };
+  const shown = (x, t) => { const S = x && x.season ? SEASONS[x.season] : null; return (!S || !S.debut || ymdNow(t) >= S.debut) && (!x || !x.debut || ymdNow(t) >= x.debut); };
   const seasonOf = (x) => (x && x.season ? SEASONS[x.season] : null);
   const activeSeasons = (t) => Object.keys(SEASONS).filter((k) => inSeason(k, t));
   // 1回引く（rand は 0〜1 の乱数）
