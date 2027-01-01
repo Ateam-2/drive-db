@@ -100,6 +100,7 @@ function route() {
   else if (v === 'deco') showDeco(h.split('-')[1]);
   else if (v === 'sim' || h.startsWith('sim-')) showSim(h.startsWith('sim-') ? h.slice(4) : '');
   else if (v === 'commands') showCommands();
+  else if (v === 'songs') showSongs();
   else if (v === 'updates') showUpdates();
   else if (v === 'space') showSpace();
   else if (v === 'dan') showDan();
@@ -553,7 +554,7 @@ function showSim(id) {
     $('#cmds').innerHTML = `<b>この姿にするコマンド</b><p class="note" style="margin:2px 0 6px">チャットには1回に1つずつ送ってください。続けて送るときは8秒あけます。</p>
       ${lines.map((l, i) => `<div class="cl"><code>${esc(l)}</code><button type="button" class="cbtn" data-i="${i}">コピー</button></div>`).join('') || '<span class="note">飾りを選ぶとここに出ます</span>'}
       ${SIM.eq.ur ? '<p class="note" style="margin:4px 0 0">URレアをつけると、屋根・しっぽ・オーラの見た目はURレアのものになります。</p>' : ''}
-      ${miss.length ? `<p class="note" style="margin:4px 0 0">まだ持っていない飾り：${miss.map((it) => esc(it.n)).join('、')}（<code>!ガチャ</code> か、かけら10個で <code>!こうかん 名前</code>）</p>` : ''}
+      ${miss.length ? `<p class="note" style="margin:4px 0 0">まだ持っていない飾り：${miss.map((it) => esc(it.n)).join('、')}（<code>!ガチャ</code> か、かけら10個で <code>!こうかん 名前</code>。URレアはURかけら3個）</p>` : ''}
       ${SIM.who ? `<p class="note" style="margin:4px 0 0">車は乗った時間（レベル）で育ちます。今の車：${esc(carName(BY.get(SIM.who)))}</p>` : ''}`;
     $('#cmds').querySelectorAll('.cbtn').forEach((b) => b.addEventListener('click', () => {
       const done = (t) => { $('#cmds').querySelectorAll('.cbtn').forEach((y) => { y.textContent = 'コピー'; y.classList.remove('ok'); }); b.textContent = t; b.classList.add('ok'); };
@@ -626,7 +627,7 @@ function showCommands() {
   const C = [
     ['走る', [['!乗る 作業名', '!ride', '車に乗って日本一周に参加（作業名はなくてもOK）'], ['!作業 作業名', '!task', '作業名を変える'], ['!降りる', '!leave', '車を降りる']]],
     ['見る', [['!現在地', '!where', '今どの町にいるか'], ['!ステータス', '!status', 'レベル・順位・おみやげの数'], ['!順位', '!rank', '今日・今週・今月・通算の順位と距離']]],
-    ['ガチャ', [['!豆', '!beans', '豆の数（走った1kmで1粒）'], ['!ガチャ', '!gacha', '豆150粒で1回'], ['!もちもの', '!items', '持っている飾りの一覧'], ['!つける 名前', '!equip', '飾りをつける'], ['!はずす しっぽ', '!unequip', '屋根／しっぽ／オーラ／名札／全部 をはずす'], ['!こうかん 名前', '!trade', 'かけら10個で好きな飾りと交換（URレア以外）']]],
+    ['ガチャ', [['!豆', '!beans', '豆の数（走った1kmで1粒）'], ['!ガチャ', '!gacha', '豆150粒で1回'], ['!10連', '!gacha10', '豆1500粒で10回まとめて（確率は1回ずつと同じ）'], ['!もちもの', '!items', '持っている飾りの一覧'], ['!つける 名前', '!equip', '飾りをつける'], ['!はずす しっぽ', '!unequip', '屋根／しっぽ／オーラ／名札／全部 をはずす'], ['!こうかん 名前', '!trade', 'かけら10個で好きな飾りと交換。URレアはURかけら3個で交換']]],
     ['図鑑', [['!屋根 !しっぽ !オーラ !名札 !UR', '!roof !tail !aura !frame !ur', 'その場所の飾りを全部見る（持っている物はくっきり）']]],
     ['好感度', [['!乗せる 霊夢', '!invite reimu', 'キャラを助手席に乗せる（乗せ換えは5分に1回）'], ['!渡す 10', '!give 10', 'おみやげを渡す（数なしで1個、「全部」で全部）'], ['!降ろす', '!dropoff', '助手席のキャラを降ろす'], ['!好感度', '!affection', '全キャラの好感度の一覧'], ['!絵 霊夢 6', '!art reimu 6', '今の段階までの好きな絵にする']]],
     ['その他', [['!名前 ○○', '!name', '表示する名前を変える'], ['!色 赤', '!color red', '車の色を変える'], ['!データ削除', '!deletedata', '自分の記録を消す（サイトの本人用データと連携も消えます）'], ['!連携 123456', '!link 123456', 'サイトの「自分のページ」とつなぐ（6桁はサイトで出す）']]],
@@ -634,6 +635,21 @@ function showCommands() {
   main.innerHTML = `<section class="sec"><h2>コマンド</h2><p class="note">配信のチャットに打つだけ。「!」の代わりに「/」でも使えます。英語のコマンドだと英語で答えます。</p>
   ${C.map(([g, rows]) => `<h3 style="margin:18px 0 6px">${g}</h3><div class="scroll"><table><thead><tr><th>コマンド</th><th>英語</th><th>できること</th></tr></thead><tbody>${rows.map((r) => `<tr><td><code>${esc(r[0])}</code></td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`).join('')}
   <p class="note" style="margin-top:18px">乗っている時間で距離・レベル・豆がたまります。乗車1分で経験値1、Lv10はおよそ81時間です。</p></section>`;
+}
+
+// ---------- 曲リスト（2027-01-02）：配信で流れている曲。書き出しのたびに配信の曲目リストから作る（M.songs） ----------
+const SONG_ORDER = ['紅魔郷', '妖々夢', '萃夢想', '永夜抄', '花映塚', '文花帖', '風神録', '緋想天', '地霊殿', '星蓮船', '非想天則', 'ダブルスポイラー', '妖精大戦争', '神霊廟', '心綺楼', '輝針城', '深秘録', '紺珠伝', '憑依華', '天空璋', '鬼形獣', '虹龍洞', '獣王園', '錦上京', '靈異伝', '封魔録', '夢時空', '幻想郷', '怪綺談', '蓬莱人形', '蓮台野夜行', '夢違科学世紀', '卯酉東海道', '大空魔術', '鳥船遺跡'];
+function showSongs() {
+  const S = (M.songs || []).slice();
+  if (!S.length) { main.innerHTML = '<section class="sec"><h2>曲リスト</h2><p class="note">まだありません。次の更新で出ます。</p></section>'; return; }
+  const rank = (g) => { const i = SONG_ORDER.indexOf(g); return i < 0 ? 999 : i; };
+  const groups = new Map();
+  for (const x of S) { const g = x.g || 'そのほか'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
+  const gs = [...groups.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0], 'ja'));
+  const nm = (t) => t.replace(/^【[^】]+】/, '');
+  main.innerHTML = `<section class="sec"><h2>曲リスト <small class="note">全${S.length}曲</small></h2>
+  <p class="note">24時間ドライブ配信で流れている、Ateam のカフェアレンジです（シャッフルで流れます）。キャラの名前がある曲は、流れると配信の右下にそのキャラが出てきます。曲が増えると、ここにも自動で増えます。</p>
+  ${gs.map(([g, xs]) => `<h3 style="margin:18px 0 6px">${esc(g)} <small class="note">${xs.length}曲</small></h3><div class="scroll"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:58%"><col></colgroup><tbody>${xs.map((x) => `<tr><td>${esc(nm(x.t))}</td><td class="note">${esc((x.c || []).join('・'))}</td></tr>`).join('')}</tbody></table></div>`).join('')}</section>`;
 }
 
 // ---------- 段位図鑑（2026-12-20） ----------

@@ -1,10 +1,11 @@
 // ガチャ：飾りの一覧・レア度・抽選
 // ・豆は走った1kmごとに1粒（距離やランキングとは別。使っても距離は減らない）
-// ・1回 COST 粒。ダブったら「かけら」1個。かけら SHARD 個で好きな飾り（URレア以外）と交換
+// ・1回 COST 粒。ダブったら「かけら」（ノーマル1・レア2・Sレア5個＝SHARD_BY）。かけら SHARD 個で好きな飾り（URレア以外）と交換
+// ・2027-01-02：URレアのダブりは「URかけら」1個。URかけら UR_SHARD 個で好きなURレアと交換。10連ガチャ（確率は1回ずつと同じ）
 // ・飾りは4か所（屋根・しっぽ・オーラ・名札）。URレアは特別セットで、つけると屋根・しっぽ・オーラの見た目を上書きする
 (function () {
   'use strict';
-  const COST = 150, SHARD = 10;
+  const COST = 150, SHARD = 10, SHARD_BY = { N: 1, R: 2, SR: 5 }, UR_SHARD = 3, TEN = 10; // 2027-01-02：かけらをレア度で・URかけら・10連
   const RATE = { N: 60, R: 30, SR: 9, UR: 1 }; // 出る確率（%）
   const KIND = { roof: '屋根の飾り', tail: 'しっぽ', aura: 'オーラ', frame: '名札の枠', ur: 'URレア' };
   const KIND_EN = { roof: 'Roof', tail: 'Trail', aura: 'Aura', frame: 'Name Tag', ur: 'Ultra Rare' };
@@ -288,5 +289,5 @@
   // 配信の画面（localhost）とノートPCの書き出し（location なし）では全部のまま。BY_ID は全部入りなので、持っている飾りの名前は引ける
   const ON_SITE = typeof location !== 'undefined' && !!location.hostname && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const LIST = ON_SITE ? ITEMS.filter((x) => shown(x)) : ITEMS;
-  window.GACHA = { shown, GOAL_ITEMS, COST, SHARD, RATE, KIND, KIND_EN, ITEMS: LIST, ALL_ITEMS: ITEMS, BY_ID, BY_RAR, TOTAL: LIST.length, draw, findByName, slotOf, SEASONS, PICKUP, inSeason, available, seasonOf, activeSeasons };
+  window.GACHA = { shown, GOAL_ITEMS, COST, SHARD, SHARD_BY, UR_SHARD, TEN, RATE, KIND, KIND_EN, ITEMS: LIST, ALL_ITEMS: ITEMS, BY_ID, BY_RAR, TOTAL: LIST.length, draw, findByName, slotOf, SEASONS, PICKUP, inSeason, available, seasonOf, activeSeasons };
 })();

@@ -131,6 +131,23 @@ function sliceBetween(src, start, end) {
   if (b < 0) throw new Error('app.js に見つかりません: ' + end);
   return src.slice(a, b);
 }
+// 2027-01-02：曲の一覧。[{ t: 曲名, g: 作品, c: [キャラの名前] }]。作品は「【紅魔郷】…」の【】の中
+function songList(cfg) {
+  const dir = cfg.exportCwd; if (!dir) return [];
+  const vm = require('vm'), box = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(dir, 'music', 'playlist.js'), 'utf8'), box);
+  try { vm.runInNewContext(fs.readFileSync(path.join(dir, 'character', 'character.js'), 'utf8'), box); } catch (e) { /* キャラなしでも出す */ }
+  const PL = box.window.PLAYLIST || [], CH = box.window.CHARACTER || {}, cast = new Map((CH.cast || []).map((c) => [c.key, c.name]));
+  const seen = new Set(), out = [];
+  for (const x of PL) {
+    const t = String(x.title || x.file || '').replace(/\.(wav|mp3|m4a|ogg|flac|mp4|webm)$/i, '').trim(); if (!t || seen.has(t)) continue; seen.add(t);
+    const g = (t.match(/^【([^】]+)】/) || [])[1] || '';
+    const k = Object.keys(CH.songs || {}).find((w) => w && t.includes(w));
+    const c = k ? [].concat(CH.songs[k]).map((y) => cast.get(y)).filter(Boolean) : [];
+    out.push({ t, g, c });
+  }
+  return out;
+}
 function streamExtras(cfg) {
   const dir = cfg.exportCwd;
   if (!dir) throw new Error('config.json の exportCwd（配信フォルダ）がありません');
@@ -347,6 +364,8 @@ function sendPublic(cfg, src, out, ex) {
   const site = path.join(repo, 'public');
   if (!fs.existsSync(path.join(site, 'index.html'))) throw new Error(`repoDir に public/index.html が見つかりません: ${repo}`);
   writeJson(path.join(site, 'data', 'public.json'), out.pub);
+  // 2027-01-02：配信で流れる曲の一覧（music/playlist.js と character/character.js から。ファイル名は出さない）
+  try { out.meta.songs = songList(cfg); } catch (e) { log('曲の一覧を読めませんでした（今回はなしで書き出します）: ' + e.message); }
   writeJson(path.join(site, 'data', 'meta.json'), out.meta);
   // 配信の絵や段位の部品（export_site.js が写したもの）があれば、サイトにも写す
   for (const f of LIB_FILES) {
